@@ -1,0 +1,130 @@
+[
+  {
+    "src": "/images/workspace.webp",
+    "alt": "An open laptop on a bright table beside a coffee mug and a small vase",
+    "caption": "A clean desk is the beginning of a longer thought.",
+    "width": 1400,
+    "height": 933,
+    "format": "webp"
+  },
+  {
+    "src": "/images/desk-coffee.webp",
+    "alt": "A black ceramic coffee mug beside a blurred laptop on an office desk",
+    "caption": "The first cup of the day, still warm.",
+    "width": 1400,
+    "height": 935,
+    "format": "webp"
+  },
+  {
+    "src": "/images/ai-network.webp",
+    "alt": "Abstract neural network illustration showing data flowing between nodes",
+    "caption": "Neural networks visualised as connected data flows.",
+    "width": 1400,
+    "height": 788,
+    "format": "webp"
+  },
+  {
+    "src": "/images/microchip.webp",
+    "alt": "Macro photograph of a circuit board lit with warm heatmap colours",
+    "caption": "The hardware layer underneath every automation.",
+    "width": 1400,
+    "height": 933,
+    "format": "webp"
+  },
+  {
+    "src": "/images/code-face.webp",
+    "alt": "A person with binary code projected across their face in low light",
+    "caption": "Writing software is a way of reading a problem carefully.",
+    "width": 1400,
+    "height": 933,
+    "format": "webp"
+  },
+  {
+    "src": "/images/swiss-lake.webp",
+    "alt": "Aerial view of a turquoise alpine lake surrounded by green mountains",
+    "caption": "Lake Molveno at first light.",
+    "width": 1400,
+    "height": 933,
+    "format": "webp"
+  },
+  {
+    "src": "/images/italy-lake.webp",
+    "alt": "Aerial view of Lake Molveno at twilight with the Dolomites behind it",
+    "caption": "Evening on Lake Molveno in the Dolomites.",
+    "width": 1400,
+    "height": 787,
+    "format": "webp"
+  },
+  {
+    "src": "/images/patagonia.webp",
+    "alt": "Snow-capped mountains reflected in a still Patagonian lake",
+    "caption": "Still water in Patagonia.",
+    "width": 1400,
+    "height": 931,
+    "format": "webp"
+  },
+  {
+    "src": "/images/salad-bowls.webp",
+    "alt": "Three bowls of mixed chopped vegetables on a wooden table",
+    "caption": "Three colourful salads for the week ahead.",
+    "width": 1400,
+    "height": 934,
+    "format": "webp"
+  },
+  {
+    "src": "/images/smoothie-bowl.webp",
+    "alt": "A smoothie bowl topped with sliced bananas, plums and coconut flakes",
+    "caption": "Breakfast, assembled rather than ordered.",
+    "width": 1400,
+    "height": 934,
+    "format": "webp"
+  },
+  {
+    "src": "/images/breakfast-bowl.webp",
+    "alt": "A wooden bowl of berries, cashews and coconut slices on a table",
+    "caption": "A simple breakfast bowl of berries and cashews.",
+    "width": 1400,
+    "height": 933,
+    "format": "webp"
+  },
+  {
+    "src": "/images/author-elena.webp",
+    "alt": "Black and white studio portrait of Elena Marchetti in a blazer",
+    "caption": "",
+    "width": 600,
+    "height": 900,
+    "format": "webp"
+  },
+  {
+    "src": "/images/author-daniel.webp",
+    "alt": "Studio portrait of Daniel Okafor looking into the camera",
+    "caption": "",
+    "width": 600,
+    "height": 854,
+    "format": "webp"
+  },
+  {
+    "src": "/images/author-kenji.webp",
+    "alt": "Portrait of Kenji Sato in business attire adjusting his tie",
+    "caption": "",
+    "width": 600,
+    "height": 900,
+    "format": "webp"
+  },
+  {
+    "src": "/images/author-theo.webp",
+    "alt": "Portrait of Theo Bennett against a dark background",
+    "caption": "",
+    "width": 600,
+    "height": 900,
+    "format": "webp"
+  },
+  {
+    "src": "/images/author-sam.webp",
+    "alt": "Black and white portrait of Sam Whitfield",
+    "caption": "",
+    "width": 600,
+    "height": 900,
+    "format": "webp"
+  }
+]

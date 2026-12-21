@@ -1,0 +1,150 @@
+import { useParams, useSearchParams } from "react-router-dom";
+import { BlogCard } from "@/components/ui/BlogCard";
+import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Sidebar } from "@/components/ui/Sidebar";
+import { useCatalog } from "@/context/CatalogContext";
+import { useLanguage } from "@/context/LanguageContext";
+import {
+  getCategoryBySlugFromCatalog,
+  getPublishedPostsFromCatalog,
+  getTrendingPostsFromCatalog,
+} from "@/lib/catalog-helpers";
+import { Link } from "@/lib/next-compat";
+import { NotFoundPage } from "@/pages/StaticPages";
+
+export function CategoryPage() {
+  const { slug = "" } = useParams();
+  const [searchParams] = useSearchParams();
+  const { catalog } = useCatalog();
+  const { tx } = useLanguage();
+  if (!catalog) return null;
+
+  const category = getCategoryBySlugFromCatalog(catalog, slug);
+  if (!category) return <NotFoundPage />;
+
+  const parent = category.parentId
+    ? catalog.categories.find((item) => item.id === category.parentId) ?? null
+    : null;
+  const children = catalog.categories.filter((item) => item.parentId === category.id);
+  const childIds = children.map((c) => c.id);
+  const allowedIds = new Set([category.id, ...childIds]);
+
+  const allPosts = getPublishedPostsFromCatalog(catalog).filter((post) =>
+    allowedIds.has(post.category.id),
+  );
+
+  const sub = searchParams.get("sub") ?? "";
+  const pageParam = Number(searchParams.get("page") ?? "1");
+  const filtered = sub ? allPosts.filter((post) => post.category.slug === sub) : allPosts;
+  const perPage = 6;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  const currentPage = Math.min(Math.max(1, Number.isFinite(pageParam) ? pageParam : 1), totalPages);
+  const visible = filtered.slice((currentPage - 1) * perPage, currentPage * perPage);
+
+  const trending = getTrendingPostsFromCatalog(catalog, 4);
+  const settings = catalog.settings;
+  const adCode = settings.ad_sidebar_enabled === "true" ? settings.ad_sidebar_code : "";
+
+  const pageHref = (page: number) => {
+    const params = new URLSearchParams();
+    if (sub) params.set("sub", sub);
+    if (page > 1) params.set("page", String(page));
+    const qs = params.toString();
+    return `/category/${slug}${qs ? `?${qs}` : ""}`;
+  };
+
+  return (
+    <div className="shell py-8">
+      <Breadcrumbs
+        items={[
+          parent ? { label: parent.name, href: `/category/${parent.slug}` } : { label: "Categories" },
+          { label: category.name },
+        ]}
+      />
+
+      <header className="mt-6 border-b border-line pb-8">
+        <p className="eyebrow">{parent ? tx(parent.name) : "Category"}</p>
+        <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-4xl">{tx(category.name)}</h1>
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">{tx(category.description)}</p>
+        <p className="mt-3 text-xs text-slate-500">
+          {filtered.length} {filtered.length === 1 ? "article" : "articles"}
+          {sub ? " in this sub-category" : ""}
+        </p>
+      </header>
+
+      {children.length ? (
+        <nav aria-label="Sub-categories" className="mt-5 flex flex-wrap items-center gap-2">
+          <Link
+            href={`/category/${slug}`}
+            className={
+              sub === ""
+                ? "rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-white"
+                : "rounded-full border border-line px-3.5 py-1.5 text-xs font-semibold text-muted hover:border-brand hover:text-brand"
+            }
+          >
+            All {category.name}
+          </Link>
+          {children.map((child) => (
+            <Link
+              key={child.id}
+              href={`/category/${slug}?sub=${child.slug}`}
+              className={
+                sub === child.slug
+                  ? "rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-white"
+                  : "rounded-full border border-line px-3.5 py-1.5 text-xs font-semibold text-muted hover:border-brand hover:text-brand"
+              }
+            >
+              {child.name}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
+
+      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div>
+          {visible.length ? (
+            <div className="grid gap-6 sm:grid-cols-2">
+              {visible.map((post) => (
+                <BlogCard key={post.id} post={post} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-line bg-white p-10 text-center">
+              <h2 className="font-serif text-xl text-ink">Nothing here yet</h2>
+              <p className="mt-2 text-sm text-muted">
+                We are still writing in this section. Try another sub-category or browse the latest
+                stories.
+              </p>
+              <Link href="/" className="btn btn-secondary mt-5">
+                Back to the homepage
+              </Link>
+            </div>
+          )}
+
+          {totalPages > 1 ? (
+            <nav aria-label="Pagination" className="mt-10 flex items-center justify-between border-t border-line pt-6 text-sm">
+              <Link
+                href={pageHref(Math.max(1, currentPage - 1))}
+                aria-disabled={currentPage === 1}
+                className={`btn btn-secondary ${currentPage === 1 ? "pointer-events-none opacity-40" : ""}`}
+              >
+                Previous
+              </Link>
+              <span className="text-xs text-slate-500">
+                Page {currentPage} of {totalPages}
+              </span>
+              <Link
+                href={pageHref(Math.min(totalPages, currentPage + 1))}
+                aria-disabled={currentPage === totalPages}
+                className={`btn btn-secondary ${currentPage === totalPages ? "pointer-events-none opacity-40" : ""}`}
+              >
+                Next
+              </Link>
+            </nav>
+          ) : null}
+        </div>
+        <Sidebar posts={trending} adCode={adCode} />
+      </div>
+    </div>
+  );
+}

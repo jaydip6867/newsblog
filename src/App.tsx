@@ -1,0 +1,87 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { DevSwitcher } from "@/components/ui/DevSwitcher";
+import { CatalogProvider } from "@/context/CatalogContext";
+import { LanguageProvider } from "@/context/LanguageContext";
+import {
+  AdminCategoriesPage,
+  AdminDashboardPage,
+  AdminLayout,
+  AdminMediaPage,
+  AdminMessagesPage,
+  AdminPagesPage,
+  AdminPostsPage,
+  AdminSettingsPage,
+  AdminUsersPage,
+} from "@/pages/AdminPages";
+import { AuthorPage } from "@/pages/AuthorPage";
+import { BlogDetailPage } from "@/pages/BlogDetailPage";
+import { CategoryPage } from "@/pages/CategoryPage";
+import { HomePage } from "@/pages/HomePage";
+import { SearchPage } from "@/pages/SearchPage";
+import { SiteLayout } from "@/pages/SiteLayout";
+import { AboutPage, ContactPage, LegalRoutePage, NotFoundPage } from "@/pages/StaticPages";
+import {
+  WriterDashboardPage,
+  WriterEditorPage,
+  WriterLayout,
+  WriterLoginPage,
+  WriterPostsPage,
+  WriterProfilePage,
+  WriterSignupPage,
+} from "@/pages/WriterPages";
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <LanguageProvider>
+        <CatalogProvider>
+        <Routes>
+          <Route element={<SiteLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/blog/:slug" element={<BlogDetailPage />} />
+            <Route path="/category/:slug" element={<CategoryPage />} />
+            <Route path="/author/:username" element={<AuthorPage />} />
+            <Route path="/search" element={<SearchPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route
+              path="/privacy-policy"
+              element={<LegalRoutePage slug="privacy-policy" eyebrow="Legal" />}
+            />
+            <Route path="/terms" element={<LegalRoutePage slug="terms" eyebrow="Legal" />} />
+            <Route
+              path="/disclaimer"
+              element={<LegalRoutePage slug="disclaimer" eyebrow="Legal" />}
+            />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+
+          <Route path="/writer/login" element={<WriterLoginPage />} />
+          <Route path="/writer/signup" element={<WriterSignupPage />} />
+
+          <Route path="/writer" element={<WriterLayout />}>
+            <Route index element={<Navigate to="/writer/dashboard" replace />} />
+            <Route path="dashboard" element={<WriterDashboardPage />} />
+            <Route path="posts" element={<WriterPostsPage />} />
+            <Route path="editor" element={<WriterEditorPage />} />
+            <Route path="profile" element={<WriterProfilePage />} />
+          </Route>
+
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<Navigate to="/admin/dashboard" replace />} />
+            <Route path="dashboard" element={<AdminDashboardPage />} />
+            <Route path="posts" element={<AdminPostsPage />} />
+            <Route path="categories" element={<AdminCategoriesPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="media" element={<AdminMediaPage />} />
+            <Route path="messages" element={<AdminMessagesPage />} />
+            <Route path="pages" element={<AdminPagesPage />} />
+            <Route path="settings" element={<AdminSettingsPage />} />
+          </Route>
+        </Routes>
+          <DevSwitcher />
+        </CatalogProvider>
+      </LanguageProvider>
+    </BrowserRouter>
+  );
+}

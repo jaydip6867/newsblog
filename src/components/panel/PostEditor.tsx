@@ -1,0 +1,616 @@
+﻿"use client";
+
+import { useRouter } from "@/lib/next-compat";
+import { useMemo, useRef, useState } from "react";
+import {
+  Eye,
+  ImagePlus,
+  LoaderCircle,
+  Save,
+  Send,
+  ShieldCheck,
+  Upload,
+} from "lucide-react";
+import { ArticleBody } from "@/components/ui/ArticleBody";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import {
+  markdownToBlocks,
+  runSeoChecks,
+  slugify,
+  tocFromBlocks,
+  wordCount,
+} from "@/lib/content";
+import type { CategoryItem, MediaItem, PostDetail, TagItem } from "@/lib/types";
+import { ImagePickerModal } from "./ImagePickerModal";
+import { RichTextToolbar, type EditorAction } from "./RichTextToolbar";
+import { SeoChecker } from "./SeoChecker";
+import { Modal } from "./Modal";
+
+type Props = {
+  post: PostDetail | null;
+  userId: number;
+  categories: CategoryItem[];
+  tags: TagItem[];
+  media: MediaItem[];
+};
+
+export function PostEditor({ post, userId, categories, tags, media }: Props) {
+  const router = useRouter();
+  const editorRef = useRef<HTMLTextAreaElement>(null);
+
+  const [title, setTitle] = useState(post?.title ?? "");
+  const [slug, setSlug] = useState(post?.slug ?? "");
+  const [slugTouched, setSlugTouched] = useState(Boolean(post));
+  const [body, setBody] = useState(post ? post.content.map((block) => blockMarkdown(block)).join("\n\n") : "");
+  const [excerpt, setExcerpt] = useState(post?.excerpt ?? "");
+  const [categoryId, setCategoryId] = useState<number>(post?.category.id ?? categories[0]?.id ?? 1);
+  const [tagInput, setTagInput] = useState(post?.tags.map((tag) => tag.name).join(", ") ?? "");
+  const [featuredImage, setFeaturedImage] = useState(post?.image ?? "");
+  const [featuredAlt, setFeaturedAlt] = useState(post?.imageAlt ?? "");
+  const [featuredCaption, setFeaturedCaption] = useState(post?.imageCaption ?? "");
+  const [featuredFile, setFeaturedFile] = useState<File | null>(null);
+  const [featuredPreview, setFeaturedPreview] = useState(post?.image ?? "");
+  const [metaTitle, setMetaTitle] = useState(post?.metaTitle ?? "");
+  const [metaDescription, setMetaDescription] = useState(post?.metaDescription ?? "");
+  const [originality, setOriginality] = useState(Boolean(post));
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [imageOpen, setImageOpen] = useState(false);
+  const [insertTarget, setInsertTarget] = useState<"body" | "featured">("body");
+
+  const blocks = useMemo(() => markdownToBlocks(body), [body]);
+  const checks = useMemo(
+    () =>
+      runSeoChecks({
+        title,
+        metaTitle: metaTitle || title,
+        metaDescription,
+        content: blocks,
+      }),
+    [title, metaTitle, metaDescription, blocks],
+  );
+  const words = useMemo(() => wordCount(blocks), [blocks]);
+  const toc = useMemo(() => tocFromBlocks(blocks), [blocks]);
+  const slugPreview = slug || slugify(title) || "your-post-url";
+  const parents = categories.filter((category) => !category.parentId);
+
+  function updateSlug(nextTitle: string) {
+    setTitle(nextTitle);
+    if (!slugTouched) setSlug(slugify(nextTitle));
+  }
+
+  function selectText(textarea: HTMLTextAreaElement, start: number, end: number) {
+    window.setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(start, end);
+    }, 0);
+  }
+
+  function blockPrefix(prefix: string, placeholder: string) {
+    const textarea = editorRef.current;
+    if (!textarea) return;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selected = body.slice(start, end) || placeholder;
+    const insert = `${prefix}${selected}\n`;
+    setBody(body.slice(0, start) + insert + body.slice(end));
+    selectText(textarea, start + prefix.length, start + prefix.length + selected.length);
+  }
+
+  function wrap(before: string, after: string, placeholder: string) {
+    const textarea = editorRef.current;
+    if (!textarea) return;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selected = body.slice(start, end) || placeholder;
+    const insert = `${before}${selected}${after}`;
+    setBody(body.slice(0, start) + insert + body.slice(end));
+    selectText(textarea, start + before.length, start + before.length + selected.length);
+  }
+
+  function applyAction(action: EditorAction) {
+    switch (action) {
+      case "h2":
+        blockPrefix("## ", "Section heading");
+        break;
+      case "h3":
+        blockPrefix("### ", "Sub-section");
+        break;
+      case "h4":
+        blockPrefix("#### ", "Detail heading");
+        break;
+      case "bold":
+        wrap("**", "**", "bold text");
+        break;
+      case "italic":
+        wrap("*", "*", "italic text");
+        break;
+      case "ul":
+        blockPrefix("- ", "List item");
+        break;
+      case "ol":
+        blockPrefix("1. ", "List item");
+        break;
+      case "quote":
+        blockPrefix("> ", "A personal thought, in your own words");
+        break;
+      case "link":
+        wrap("[", "](https://)", "link text");
+        break;
+      case "table":
+        blockPrefix(
+          "| Item | Detail |\n| --- | --- |\n| Example | Add a row |",
+          "",
+        );
+        break;
+      case "ad":
+        blockPrefix("[AD]", "");
+        break;
+      case "image":
+        setInsertTarget("body");
+        setImageOpen(true);
+        break;
+      default:
+        break;
+    }
+  }
+
+  function insertImage(image: { src: string; alt: string; caption: string }) {
+    if (insertTarget === "featured") {
+      setFeaturedImage(image.src);
+      setFeaturedAlt(image.alt);
+      setFeaturedCaption(image.caption);
+      setFeaturedPreview(image.src);
+      return;
+    }
+    const snippet = `\n\n![${image.alt}](${image.src} "${image.caption}")\n`;
+    setBody(body ? `${body}${snippet}` : snippet.trim());
+  }
+
+  function onFeaturedFile(file: File | null) {
+    if (!file) return;
+    setFeaturedFile(file);
+    const reader = new FileReader();
+    reader.onload = () => setFeaturedPreview(String(reader.result));
+    reader.readAsDataURL(file);
+  }
+
+  async function uploadFeatured(file: File): Promise<string> {
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    const response = await fetch("/api/admin/media", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dataUrl, alt: featuredAlt, caption: featuredCaption, format: "webp" }),
+    });
+    const data = (await response.json()) as { media?: { url: string }; error?: string };
+    if (!response.ok || !data.media) throw new Error(data.error ?? "Upload failed.");
+    return data.media.url;
+  }
+
+  function validate(): string | null {
+    if (title.trim().length < 5) return "Add a title of at least five characters.";
+    if (body.trim().length < 40) return "Add some article content before saving.";
+    if (!categoryId) return "Choose a category and sub-category.";
+    if (!originality) return "Confirm that the article is original work.";
+    if (featuredImage && featuredAlt.trim().length < 3) return "Add alt text to the featured image.";
+    return null;
+  }
+
+  async function save(action: "draft" | "submit") {
+    setError("");
+    setMessage("");
+    const problem = validate();
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    setBusy(true);
+    try {
+      let imageUrl = featuredImage;
+      if (featuredFile) imageUrl = await uploadFeatured(featuredFile);
+      const payload = {
+        title: title.trim(),
+        slug: slug || slugify(title),
+        excerpt: excerpt.trim(),
+        content: body,
+        categoryId,
+        tags: tagInput
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter(Boolean),
+        featuredImage: imageUrl,
+        featuredAlt: featuredAlt.trim(),
+        featuredCaption: featuredCaption.trim(),
+        metaTitle: metaTitle.trim() || title.trim(),
+        metaDescription: metaDescription.trim(),
+        authorId: userId,
+        ...(action === "submit"
+          ? { action: "submit" }
+          : post && (post.status === "rejected" || post.status === "pending")
+            ? { status: "draft" }
+            : {}),
+      };
+      const response = await fetch(post ? `/api/admin/posts?id=${post.id}` : "/api/admin/posts", {
+        method: post ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await response.json()) as {
+        message?: string;
+        error?: string;
+        post?: { id: number; slug: string };
+      };
+      if (!response.ok) {
+        setError(data.error ?? "Could not save the post.");
+        return;
+      }
+      setMessage(
+        action === "submit"
+          ? "Submitted for review. An editor will take a look."
+          : data.message ?? "Draft saved.",
+      );
+      if (!post && data.post) {
+        router.push(`/writer/editor?post=${data.post.id}`);
+      } else {
+        router.refresh();
+      }
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="space-y-4">
+        <div className="card p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="post-title" className="text-xs font-semibold text-ink">
+              Post title <span className="font-normal text-slate-500">— auto-rendered as a single <code>&lt;h1&gt;</code></span>
+            </label>
+            {post ? <StatusBadge status={post.status} /> : <span className="text-[11px] text-slate-500">New draft</span>}
+          </div>
+          <input
+            id="post-title"
+            value={title}
+            onChange={(event) => updateSlug(event.target.value)}
+            placeholder="A clear, specific title"
+            className="mt-2 w-full border-0 border-b border-line bg-transparent pb-2 font-serif text-2xl text-ink placeholder:text-slate-300 focus:border-brand focus:outline-none sm:text-3xl"
+          />
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+            <span className="font-mono text-slate-400">meridian.press/blog/</span>
+            <input
+              value={slugPreview}
+              onChange={(event) => {
+                setSlugTouched(true);
+                setSlug(slugify(event.target.value));
+              }}
+              className="min-w-0 flex-1 rounded border border-transparent bg-slate-50 px-1.5 py-1 font-mono text-xs text-ink focus:border-brand focus:outline-none"
+              aria-label="URL slug"
+            />
+          </div>
+        </div>
+
+        <div className="card p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold text-ink">Article body</h2>
+            <span className="text-[11px] text-slate-500">
+              {words} words · {blocks.length} blocks · {toc.length} sections
+            </span>
+          </div>
+          <div className="mt-3">
+            <RichTextToolbar onAction={applyAction} />
+          </div>
+          <label htmlFor="post-body" className="sr-only">
+            Article body
+          </label>
+          <textarea
+            id="post-body"
+            ref={editorRef}
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            rows={22}
+            className="mt-3 w-full resize-y rounded-lg border border-line bg-white p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-slate-300 focus:border-brand focus:outline-none"
+            placeholder={"## Start with a section\n\nWrite the first paragraph…\n\n> Add a personal thought here\n\n![Alt text](/images/desk-coffee.webp \"Caption text\")"}
+          />
+          <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+            Semantic editor: <code>##</code> for <code>&lt;h2&gt;</code>, <code>###</code> for{" "}
+            <code>&lt;h3&gt;</code>, <code>&gt;</code> for a <code>&lt;blockquote&gt;</code>,{" "}
+            <code>![alt](src &quot;caption&quot;)</code> for figures, <code>[AD]</code> for an in-article
+            ad slot. Bold, italic and links use standard Markdown markers.
+          </p>
+        </div>
+
+        <div className="card p-4 sm:p-5">
+          <h2 className="text-xs font-semibold text-ink">Excerpt</h2>
+          <p className="mt-1 text-[11px] text-slate-500">
+            Shown on cards and at the top of the article. Aim for 150–180 characters.
+          </p>
+          <label htmlFor="post-excerpt" className="sr-only">
+            Excerpt
+          </label>
+          <textarea
+            id="post-excerpt"
+            value={excerpt}
+            onChange={(event) => setExcerpt(event.target.value)}
+            rows={3}
+            className="field mt-3 resize-y"
+            placeholder="One clear sentence about what this article covers."
+          />
+        </div>
+      </div>
+
+      <div className="space-y-4 xl:sticky xl:top-24 xl:self-start">
+        <div className="card p-4">
+          <h2 className="text-xs font-semibold text-ink">Publication</h2>
+          <div className="mt-3">
+            <label htmlFor="post-category" className="mb-1 block text-[11px] font-semibold text-slate-500">
+              Category &amp; sub-category
+            </label>
+            <select
+              id="post-category"
+              value={categoryId}
+              onChange={(event) => setCategoryId(Number(event.target.value))}
+              className="field"
+            >
+              {parents.map((parent) => (
+                <optgroup key={parent.id} label={parent.name}>
+                  <option value={parent.id}>{parent.name} (parent)</option>
+                  {categories
+                    .filter((category) => category.parentId === parent.id)
+                    .map((child) => (
+                      <option key={child.id} value={child.id}>
+                        {child.name}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
+          <div className="mt-3">
+            <label htmlFor="post-tags" className="mb-1 block text-[11px] font-semibold text-slate-500">
+              Tags
+            </label>
+            <input
+              id="post-tags"
+              value={tagInput}
+              onChange={(event) => setTagInput(event.target.value)}
+              className="field"
+              placeholder="seo, writing, slow-living"
+            />
+            <p className="mt-1 text-[10px] text-slate-500">
+              Available: {tags.slice(0, 5).map((tag) => tag.name).join(", ")}…
+            </p>
+          </div>
+        </div>
+
+        <div className="card p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold text-ink">Featured image</h2>
+            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-500">
+              WebP
+            </span>
+          </div>
+          {featuredPreview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={featuredPreview}
+              alt={featuredAlt || "Featured image preview"}
+              className="mt-3 aspect-[16/10] w-full rounded-lg border border-line object-cover"
+            />
+          ) : (
+            <div className="mt-3 flex aspect-[16/10] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line bg-slate-50 text-slate-400">
+              <ImagePlus className="h-5 w-5" />
+              <span className="text-[11px]">No image yet</span>
+            </div>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <label className="btn btn-secondary cursor-pointer text-xs">
+              <Upload className="h-3.5 w-3.5" />
+              Upload
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(event) => onFeaturedFile(event.target.files?.[0] ?? null)}
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                setInsertTarget("featured");
+                setImageOpen(true);
+              }}
+              className="btn btn-secondary text-xs"
+            >
+              Choose from library
+            </button>
+          </div>
+          <p className="mt-2 text-[10px] text-slate-500">Uploads are converted to WebP automatically.</p>
+          <div className="mt-3 space-y-2">
+            <div>
+              <label htmlFor="featured-alt" className="mb-1 block text-[11px] font-semibold text-slate-500">
+                Alt text <span className="text-red-600">*</span>
+              </label>
+              <input
+                id="featured-alt"
+                value={featuredAlt}
+                onChange={(event) => setFeaturedAlt(event.target.value)}
+                className="field"
+                placeholder="Describe the image"
+              />
+            </div>
+            <div>
+              <label htmlFor="featured-caption" className="mb-1 block text-[11px] font-semibold text-slate-500">
+                Caption
+              </label>
+              <input
+                id="featured-caption"
+                value={featuredCaption}
+                onChange={(event) => setFeaturedCaption(event.target.value)}
+                className="field"
+                placeholder="Optional figcaption"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="card p-4">
+          <h2 className="text-xs font-semibold text-ink">Search settings</h2>
+          <div className="mt-3 space-y-3">
+            <div>
+              <div className="mb-1 flex items-center justify-between">
+                <label htmlFor="meta-title" className="text-[11px] font-semibold text-slate-500">
+                  Meta title
+                </label>
+                <span className="text-[10px] text-slate-400">{metaTitle.length || title.length}/60</span>
+              </div>
+              <input
+                id="meta-title"
+                value={metaTitle}
+                onChange={(event) => setMetaTitle(event.target.value)}
+                className="field"
+                placeholder={title || "Meta title"}
+              />
+            </div>
+            <div>
+              <div className="mb-1 flex items-center justify-between">
+                <label htmlFor="meta-description" className="text-[11px] font-semibold text-slate-500">
+                  Meta description
+                </label>
+                <span className="text-[10px] text-slate-400">{metaDescription.length}/160</span>
+              </div>
+              <textarea
+                id="meta-description"
+                value={metaDescription}
+                onChange={(event) => setMetaDescription(event.target.value)}
+                rows={3}
+                className="field resize-y"
+                placeholder="A summary for search results (120–155 characters)."
+              />
+            </div>
+          </div>
+          <div className="mt-3">
+            <SeoChecker checks={checks} />
+          </div>
+        </div>
+
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line bg-white p-3">
+          <input
+            type="checkbox"
+            checked={originality}
+            onChange={(event) => setOriginality(event.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-line text-brand focus:ring-brand"
+          />
+          <span className="text-[11px] leading-relaxed text-ink">
+            <span className="font-semibold">Originality confirmation.</span> I confirm this article is my
+            own work, does not reproduce another source, and that all images are licensed or created by me.
+          </span>
+        </label>
+
+        {error ? (
+          <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
+            {error}
+          </p>
+        ) : null}
+        {message ? (
+          <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700" role="status">
+            {message}
+          </p>
+        ) : null}
+
+        <div className="space-y-2">
+          <button type="button" onClick={() => setPreviewOpen(true)} className="btn btn-secondary w-full">
+            <Eye className="h-4 w-4" />
+            Preview article
+          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => save("draft")} disabled={busy} className="btn btn-secondary">
+              {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              Save as draft
+            </button>
+            <button type="button" onClick={() => save("submit")} disabled={busy} className="btn btn-primary">
+              {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              Submit for review
+            </button>
+          </div>
+          <p className="flex items-start gap-1.5 text-[10px] leading-relaxed text-slate-500">
+            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            Writers cannot publish directly. Submissions go to an editor for review.
+          </p>
+        </div>
+      </div>
+
+      <ImagePickerModal
+        open={imageOpen}
+        onClose={() => setImageOpen(false)}
+        images={media}
+        onSelect={insertImage}
+      />
+
+      <Modal
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        title="Article preview"
+        description="This is how the post renders with semantic HTML."
+        wide
+      >
+        <div className="rounded-xl border border-line bg-canvas p-5 sm:p-8">
+          <p className="eyebrow">
+            {categories.find((category) => category.id === categoryId)?.name ?? "Uncategorised"}
+          </p>
+          <h1 className="mt-2 font-serif text-3xl leading-tight text-ink">{title || "Untitled post"}</h1>
+          <p className="mt-3 text-sm leading-relaxed text-muted">{excerpt}</p>
+          <p className="mt-3 text-[11px] text-slate-500">
+            {userId ? "By you" : ""} · {words} words · {checks.length} SEO checks
+          </p>
+          <div className="my-6 border-t border-line" />
+          {blocks.length ? (
+            <ArticleBody blocks={blocks} showAds={false} />
+          ) : (
+            <p className="text-sm text-slate-500">Start writing to see the preview.</p>
+          )}
+        </div>
+      </Modal>
+    </div>
+  );
+}
+
+function blockMarkdown(block: import("@/lib/content").Block): string {
+  switch (block.type) {
+    case "h2":
+      return `## ${block.text}`;
+    case "h3":
+      return `### ${block.text}`;
+    case "h4":
+      return `#### ${block.text}`;
+    case "p":
+      return block.text;
+    case "ul":
+      return block.items.map((item) => `- ${item}`).join("\n");
+    case "ol":
+      return block.items.map((item, index) => `${index + 1}. ${item}`).join("\n");
+    case "quote":
+      return `> ${block.text}`;
+    case "image":
+      return `![${block.alt}](${block.src}${block.caption ? ` "${block.caption}"` : ""})`;
+    case "table":
+      return [
+        `| ${block.head.join(" | ")} |`,
+        `| ${block.head.map(() => "---").join(" | ")} |`,
+        ...block.rows.map((row) => `| ${row.join(" | ")} |`),
+      ].join("\n");
+    case "ad":
+      return "[AD]";
+    default:
+      return "";
+  }
+}

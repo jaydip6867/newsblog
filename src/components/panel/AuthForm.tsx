@@ -1,0 +1,269 @@
+"use client";
+
+import { useCatalog } from "@/context/CatalogContext";
+import { Link } from "@/lib/next-compat";
+import { useRouter } from "@/lib/next-compat";
+import { useState } from "react";
+import { ImagePlus, LoaderCircle, Lock, Mail, UserRound, X } from "lucide-react";
+
+export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+  const router = useRouter();
+  const { refresh } = useCatalog();
+  const isLogin = mode === "login";
+  const [email, setEmail] = useState(isLogin ? "elena@meridian.press" : "");
+  const [password, setPassword] = useState(isLogin ? "demo1234" : "");
+  const [avatarDataUrl, setAvatarDataUrl] = useState<string>("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError("Profile image must be under 10 MB.");
+      return;
+    }
+    setError("");
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setAvatarDataUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`/api/auth/${isLogin ? "login" : "signup"}`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: data.get("name"),
+          email,
+          password,
+          ...(isLogin ? {} : { avatarDataUrl }),
+        }),
+      });
+      const payload = (await response.json()) as {
+        error?: string;
+        message?: string;
+        user?: { role: string };
+      };
+      if (!response.ok) {
+        setError(payload.error ?? "Something went wrong. Please try again.");
+        return;
+      }
+      if (isLogin) {
+        setNotice(payload.message ?? "Signed in.");
+        await refresh();
+        router.push(payload.user?.role === "admin" ? "/admin/dashboard" : "/writer/dashboard");
+      } else {
+        setNotice(payload.message ?? "Account created.");
+        form.reset();
+        setPassword("");
+        setAvatarDataUrl("");
+        await refresh();
+        window.setTimeout(() => router.push("/writer/dashboard"), 900);
+      }
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
+      <div className="mx-auto max-w-md">
+        <Link href="/" className="flex items-center justify-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink font-serif text-lg text-white">
+            M
+          </span>
+          <span className="font-serif text-xl font-semibold tracking-tight text-ink">Meridian Press</span>
+        </Link>
+
+        <div className="card mt-6 p-6 sm:p-7">
+          <p className="eyebrow">Writer panel</p>
+          <h1 className="mt-1 font-serif text-2xl text-ink">
+            {isLogin ? "Welcome back" : "Join the writers"}
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            {isLogin
+              ? "Sign in to write, edit and submit your articles for review."
+              : "Create a contributor account. Every submission is reviewed by an editor."}
+          </p>
+
+          <form onSubmit={submit} className="mt-5 space-y-4">
+            {!isLogin ? (
+              <>
+                <div>
+                  <span className="mb-1.5 block text-xs font-semibold text-ink">
+                    Profile photo <span className="font-normal text-muted">(optional)</span>
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-line bg-slate-100">
+                      {avatarDataUrl ? (
+                        <img
+                          src={avatarDataUrl}
+                          alt="Profile preview"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <UserRound className="h-6 w-6 text-slate-400" aria-hidden="true" />
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="btn btn-secondary cursor-pointer py-1.5 text-xs">
+                        <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                        {avatarDataUrl ? "Change photo" : "Upload photo"}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleAvatarChange}
+                          className="sr-only"
+                        />
+                      </label>
+                      {avatarDataUrl ? (
+                        <button
+                          type="button"
+                          onClick={() => setAvatarDataUrl("")}
+                          className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-muted hover:bg-slate-100 hover:text-ink"
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                          Remove
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="auth-name" className="mb-1.5 block text-xs font-semibold text-ink">
+                    Full name
+                  </label>
+                  <div className="relative">
+                    <UserRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                    <input
+                      id="auth-name"
+                      name="name"
+                      required
+                      className="field pl-9"
+                      placeholder="Jane Doe"
+                      autoComplete="name"
+                    />
+                  </div>
+                </div>
+              </>
+            ) : null}
+            <div>
+              <label htmlFor="auth-email" className="mb-1.5 block text-xs font-semibold text-ink">
+                Email address
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                <input
+                  id="auth-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  className="field pl-9"
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                />
+              </div>
+            </div>
+            <div>
+              <label htmlFor="auth-password" className="mb-1.5 block text-xs font-semibold text-ink">
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                <input
+                  id="auth-password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className="field pl-9"
+                  placeholder={isLogin ? "Your password" : "At least 8 characters"}
+                  autoComplete={isLogin ? "current-password" : "new-password"}
+                />
+              </div>
+            </div>
+
+            {error ? (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
+                {error}
+              </p>
+            ) : null}
+            {notice ? (
+              <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700" role="status">
+                {notice}
+              </p>
+            ) : null}
+
+            <button type="submit" disabled={busy} className="btn btn-primary w-full">
+              {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
+              {isLogin ? "Sign in" : "Create account"}
+            </button>
+          </form>
+
+          {!isLogin ? (
+            <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
+              Email verification: after you sign up we send a verification link to your inbox. You can
+              explore the editor now, but accounts must be verified before publishing.
+            </p>
+          ) : (
+            <p className="mt-4 text-[11px] text-slate-500">
+              Demo account: <span className="font-mono">elena@meridian.press</span> /{" "}
+              <span className="font-mono">demo1234</span>
+            </p>
+          )}
+
+          <div className="mt-5 border-t border-line pt-4 text-center text-xs text-muted">
+            {isLogin ? (
+              <>
+                New to Meridian Press?{" "}
+                <Link href="/writer/signup" className="font-semibold text-brand hover:underline">
+                  Create an account
+                </Link>
+              </>
+            ) : (
+              <>
+                Already have an account?{" "}
+                <Link href="/writer/login" className="font-semibold text-brand hover:underline">
+                  Sign in
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] text-slate-500">
+          <Link href="/" className="hover:text-brand">
+            Back to the site
+          </Link>
+          <Link href="/admin/dashboard" className="hover:text-brand">
+            Admin preview
+          </Link>
+          <Link href="/privacy-policy" className="hover:text-brand">
+            Privacy
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

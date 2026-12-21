@@ -1,0 +1,295 @@
+"use client";
+
+import { Link } from "@/lib/next-compat";
+import { usePathname } from "@/lib/next-compat";
+import { useEffect, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { ChevronDown, Menu, PenLine, Search, X, Zap } from "lucide-react";
+import { LANGUAGES, useLanguage } from "@/context/LanguageContext";
+import type { CategoryItem, UserListItem } from "@/lib/types";
+
+type HeaderProps = {
+  parents: CategoryItem[];
+  childrenByParent: Record<string, CategoryItem[]>;
+  user: UserListItem | null;
+  latestBrief?: { title: string; slug: string } | null;
+};
+
+export function SiteHeader({ parents, childrenByParent, user, latestBrief }: HeaderProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
+  const { lang, setLang, t, tx } = useLanguage();
+  const pathname = usePathname();
+  const navigate = useNavigate();
+
+  function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = query.trim();
+    navigate(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search");
+    setMobileOpen(false);
+  }
+
+  useEffect(() => {
+    setMobileOpen(false);
+    setCategoriesOpen(null);
+  }, [pathname]);
+
+  const dashboardHref = user?.role === "admin" ? "/admin/dashboard" : "/writer/dashboard";
+
+  return (
+    <>
+      <div className="hidden border-b border-slate-800 bg-ink text-[0.8rem] text-slate-200 md:block">
+        <div className="shell flex min-h-9 items-center justify-between gap-4 py-1.5">
+          <div className="flex min-w-0 items-center gap-2.5 overflow-hidden">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded bg-accent px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-[0.05em] text-white">
+              <Zap className="h-3 w-3" aria-hidden="true" />
+              {t.latestBrief}
+            </span>
+            {latestBrief ? (
+              <Link
+                href={`/blog/${latestBrief.slug}`}
+                className="truncate text-slate-50 transition-colors hover:text-blue-300"
+              >
+                {tx(latestBrief.title)}
+              </Link>
+            ) : (
+              <span className="truncate text-slate-300">Meridian Press</span>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-4 text-slate-400">
+            <Link href="/about" className="transition-colors hover:text-white">
+              {t.editorialPolicy}
+            </Link>
+            <Link href="/writer/signup" className="transition-colors hover:text-white">
+              {t.contribute}
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <header className="sticky top-0 z-40 border-b border-line bg-white/90 shadow-[0_2px_12px_rgba(15,23,42,0.04)] backdrop-blur-md">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:text-white"
+        >
+          Skip to content
+        </a>
+        <div className="shell">
+          <div className="flex h-[60px] items-center justify-between gap-2 sm:h-[68px] sm:gap-3">
+            <Link
+              href="/"
+              className="flex shrink-0 items-center gap-2 font-display text-lg font-bold tracking-tight text-ink sm:gap-2.5 sm:text-[1.25rem]"
+              aria-label="Meridian Press home"
+            >
+              <span className="brand-badge-gradient grid h-[34px] w-[34px] shrink-0 place-items-center rounded-lg font-display text-[1.05rem] font-bold text-white">
+                MP
+              </span>
+              <span className="hidden sm:inline">Meridian Press</span>
+            </Link>
+
+            <nav aria-label="Primary" className="hidden items-center gap-1.5 xl:flex 2xl:gap-2.5">
+              {parents.map((parent) => {
+                const children = childrenByParent[parent.slug] ?? [];
+                const isOpen = categoriesOpen === parent.id;
+                const isActive = pathname.startsWith(`/category/${parent.slug}`);
+                return (
+                  <div
+                    key={parent.id}
+                    className="relative"
+                    onMouseEnter={() => setCategoriesOpen(parent.id)}
+                    onMouseLeave={() => setCategoriesOpen(null)}
+                  >
+                    <Link
+                      href={`/category/${parent.slug}`}
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-[0.84rem] font-semibold transition-colors 2xl:px-3 2xl:text-[0.88rem] ${
+                        isActive
+                          ? "bg-brand-soft text-brand"
+                          : "text-muted hover:bg-brand-soft hover:text-brand"
+                      }`}
+                    >
+                      {tx(parent.name)}
+                      {children.length > 0 ? (
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </Link>
+                    {children.length > 0 && isOpen ? (
+                      <div className="absolute left-0 top-full z-50 min-w-[215px] pt-1.5">
+                        <div className="rounded-[12px] border border-line bg-white p-1.5 shadow-[0_8px_24px_rgba(15,23,42,0.08)]">
+                          <Link
+                            href={`/category/${parent.slug}`}
+                            className="block rounded-md px-3 py-1.5 text-[0.87rem] font-semibold text-ink hover:bg-surface-muted hover:text-brand"
+                          >
+                            {t.all} {tx(parent.name)}
+                          </Link>
+                          {children.map((child) => (
+                            <Link
+                              key={child.id}
+                              href={`/category/${child.slug}`}
+                              className="block rounded-md px-3 py-1.5 text-[0.87rem] text-muted hover:bg-surface-muted hover:text-brand"
+                            >
+                              {tx(child.name)}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+              <Link
+                href="/about"
+                className={`whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-[0.84rem] font-semibold transition-colors 2xl:px-3 2xl:text-[0.88rem] ${
+                  pathname === "/about"
+                    ? "bg-brand-soft text-brand"
+                    : "text-muted hover:bg-brand-soft hover:text-brand"
+                }`}
+              >
+                {t.about}
+              </Link>
+              <Link
+                href="/contact"
+                className={`whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-[0.84rem] font-semibold transition-colors 2xl:px-3 2xl:text-[0.88rem] ${
+                  pathname === "/contact"
+                    ? "bg-brand-soft text-brand"
+                    : "text-muted hover:bg-brand-soft hover:text-brand"
+                }`}
+              >
+                {t.contact}
+              </Link>
+            </nav>
+
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <div className="lang-switcher" role="group" aria-label="Language switcher">
+                {LANGUAGES.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    title={item.title}
+                    onClick={() => setLang(item.code)}
+                    aria-pressed={lang === item.code}
+                    className={`lang-btn ${lang === item.code ? "active" : ""}`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              <form
+                onSubmit={handleSearchSubmit}
+                role="search"
+                className="hidden items-center gap-1.5 rounded-lg border border-line bg-surface-muted px-3 py-[0.32rem] xl:flex"
+              >
+                <Search className="h-[15px] w-[15px] shrink-0 text-muted" aria-hidden="true" />
+                <label htmlFor="header-search" className="sr-only">
+                  {t.searchPlaceholder}
+                </label>
+                <input
+                  id="header-search"
+                  name="q"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t.searchPlaceholder}
+                  className="w-[120px] bg-transparent text-[0.86rem] text-ink placeholder:text-slate-400 focus:outline-none 2xl:w-[145px]"
+                />
+              </form>
+
+              <Link
+                href="/writer/login"
+                className="btn btn-primary hidden h-9 whitespace-nowrap px-3 text-xs sm:inline-flex"
+              >
+                <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
+                {user ? t.writer : t.writeLogin}
+              </Link>
+
+            <button
+              type="button"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink xl:hidden"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((open) => !open)}
+            >
+              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+
+        {mobileOpen ? (
+          <div className="border-t border-line py-4 xl:hidden">
+            <form action="/search" role="search" className="mb-4">
+              <label htmlFor="mobile-search" className="sr-only">
+                Search articles
+              </label>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                <input
+                  id="mobile-search"
+                  name="q"
+                  type="search"
+                  placeholder="Search articles"
+                  className="field pl-9"
+                />
+              </div>
+            </form>
+            <nav aria-label="Mobile" className="space-y-1">
+              <Link href="/" className="block rounded-md px-2 py-2 text-sm font-semibold text-ink">
+                Home
+              </Link>
+              <details className="group rounded-md">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-2 py-2 text-sm font-semibold text-ink">
+                  Categories
+                  <ChevronDown className="h-4 w-4 group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div className="mt-1 space-y-3 border-l border-line pl-4">
+                  {parents.map((parent) => (
+                    <div key={parent.id}>
+                      <Link
+                        href={`/category/${parent.slug}`}
+                        className="block text-sm font-medium text-ink"
+                      >
+                        {parent.name}
+                      </Link>
+                      <div className="mt-1 space-y-1">
+                        {(childrenByParent[parent.slug] ?? []).map((child) => (
+                          <Link
+                            key={child.id}
+                            href={`/category/${child.slug}`}
+                            className="block text-[13px] text-muted"
+                          >
+                            {child.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </details>
+              <Link href="/category/opinion" className="block rounded-md px-2 py-2 text-sm font-semibold text-ink">
+                Opinion
+              </Link>
+              <Link href="/about" className="block rounded-md px-2 py-2 text-sm font-semibold text-ink">
+                About
+              </Link>
+              <Link href="/contact" className="block rounded-md px-2 py-2 text-sm font-semibold text-ink">
+                Contact
+              </Link>
+            </nav>
+            <div className="mt-4 flex flex-col gap-2">
+              <Link href="/writer/signup" className="btn btn-primary w-full">
+                Write with Us
+              </Link>
+              <Link href={user ? dashboardHref : "/writer/login"} className="btn btn-secondary w-full">
+                {user ? `Open ${user.role} dashboard` : "Login"}
+              </Link>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </header>
+    </>
+  );
+}

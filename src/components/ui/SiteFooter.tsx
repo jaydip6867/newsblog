@@ -1,0 +1,123 @@
+import { Link } from "@/lib/next-compat";
+import { useLanguage } from "@/context/LanguageContext";
+import type { CategoryItem } from "@/lib/types";
+import { AdSlot } from "./AdSlot";
+
+export function SiteFooter({ categories }: { categories: CategoryItem[] }) {
+  const { t, tx } = useLanguage();
+  const parents = categories.filter((category) => !category.parentId);
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="mt-16">
+      <div className="shell pb-8">
+        <AdSlot variant="footer" />
+      </div>
+
+      <div className="bg-ink pb-8 pt-12 text-slate-300">
+        <div className="shell">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+            <div>
+              <Link
+                href="/"
+                className="mb-3 inline-flex items-center gap-2.5 font-display text-[1.2rem] font-bold text-white"
+              >
+                <span className="brand-badge-gradient grid h-[34px] w-[34px] place-items-center rounded-lg font-display text-[1.05rem] font-bold text-white">
+                  MP
+                </span>
+                <span>Meridian Press</span>
+              </Link>
+              <p className="m-0 max-w-[340px] text-[0.9rem] leading-relaxed text-slate-400">
+                {t.footerDesc}
+              </p>
+            </div>
+
+            <nav aria-label="Sections">
+              <h2 className="mt-0 mb-3 font-display text-[0.95rem] font-bold text-white">
+                {t.sections}
+              </h2>
+              <ul className="space-y-1.5">
+                {parents.map((parent) => (
+                  <li key={parent.id}>
+                    <Link
+                      href={`/category/${parent.slug}`}
+                      className="block text-[0.9rem] text-slate-400 transition-colors hover:text-white"
+                    >
+                      {tx(parent.name)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <nav aria-label="Compliance and info">
+              <h2 className="mt-0 mb-3 font-display text-[0.95rem] font-bold text-white">
+                {t.complianceInfo}
+              </h2>
+              <ul className="space-y-1.5 text-[0.9rem]">
+                <li>
+                  <Link href="/about" className="block text-slate-400 transition-colors hover:text-white">
+                    {t.aboutUs}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/contact" className="block text-slate-400 transition-colors hover:text-white">
+                    {t.contactUs}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/privacy-policy" className="block text-slate-400 transition-colors hover:text-white">
+                    {t.privacyPolicy}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms" className="block text-slate-400 transition-colors hover:text-white">
+                    {t.terms}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/disclaimer" className="block text-slate-400 transition-colors hover:text-white">
+                    {t.disclaimer}
+                  </Link>
+                </li>
+              </ul>
+            </nav>
+
+            <nav aria-label="Platform and SEO">
+              <h2 className="mt-0 mb-3 font-display text-[0.95rem] font-bold text-white">
+                {t.platformSeo}
+              </h2>
+              <ul className="space-y-1.5 text-[0.9rem]">
+                <li>
+                  <Link href="/writer" className="block text-slate-400 transition-colors hover:text-white">
+                    {t.writerPanel}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/admin" className="block text-slate-400 transition-colors hover:text-white">
+                    {t.adminPanel}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/sitemap.xml" className="block text-slate-400 transition-colors hover:text-white">
+                    {t.dynamicSitemap}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/robots.txt" className="block text-slate-400 transition-colors hover:text-white">
+                    {t.robotsTxt}
+                  </Link>
+                </li>
+              </ul>
+            </nav>
+          </div>
+
+          <div className="mt-8 flex flex-wrap justify-between gap-2 border-t border-slate-800 pt-5 text-[0.84rem] text-slate-500">
+            <span>© {year} Meridian Press. {t.allRightsReserved}</span>
+            <span>hello@meridian.press</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

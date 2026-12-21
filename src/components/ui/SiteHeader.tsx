@@ -35,8 +35,10 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
     setCategoriesOpen(null);
   }, [pathname]);
 
-  const writerHref = user ? "/writer/dashboard" : "/writer/login";
-  const adminHref = user?.role === "admin" ? "/admin/dashboard" : "/admin/login";
+  const isWriter = user?.role === "writer";
+  const isAdmin = user?.role === "admin";
+  const writerHref = isWriter ? "/writer/dashboard" : "/writer/login";
+  const adminHref = isAdmin ? "/admin/dashboard" : "/admin/login";
 
   return (
     <>
@@ -212,7 +214,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                 className="btn btn-primary hidden h-9 whitespace-nowrap px-2.5 text-xs sm:inline-flex"
               >
                 <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
-                {user ? t.writer : t.writeLogin}
+                {isWriter ? t.writer : t.writeLogin}
               </Link>
 
               <Link
@@ -220,7 +222,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                 className="btn btn-secondary hidden h-9 whitespace-nowrap px-2.5 text-xs sm:inline-flex"
               >
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                {user?.role === "admin" ? t.admin : t.adminLogin}
+                {isAdmin ? t.admin : t.adminLogin}
               </Link>
 
             <button
@@ -298,11 +300,11 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
             <div className="mt-4 flex flex-col gap-2">
               <Link href={writerHref} className="btn btn-primary w-full">
                 <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
-                {user ? t.writer : t.writeLogin}
+                {isWriter ? t.writer : t.writeLogin}
               </Link>
               <Link href={adminHref} className="btn btn-secondary w-full">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                {user?.role === "admin" ? t.admin : t.adminLogin}
+                {isAdmin ? t.admin : t.adminLogin}
               </Link>
             </div>
           </div>

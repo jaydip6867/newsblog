@@ -337,7 +337,7 @@ export function AdminPostsManager({
               </div>
             ) : (
               <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
-                <Link href={`/writer/editor?post=${review.id}`} className="btn btn-secondary">
+                <Link href={`/admin/editor?post=${review.id}`} className="btn btn-secondary">
                   <Pencil className="h-4 w-4" />
                   Edit
                 </Link>

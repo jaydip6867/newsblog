@@ -72,6 +72,7 @@ export function App() {
             <Route index element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="dashboard" element={<AdminDashboardPage />} />
             <Route path="posts" element={<AdminPostsPage />} />
+            <Route path="editor" element={<WriterEditorPage />} />
             <Route path="categories" element={<AdminCategoriesPage />} />
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="media" element={<AdminMediaPage />} />

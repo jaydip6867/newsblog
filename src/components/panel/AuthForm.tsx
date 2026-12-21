@@ -15,7 +15,7 @@ export function AuthForm({
   panel?: "writer" | "admin";
 }) {
   const router = useRouter();
-  const { refresh } = useCatalog();
+  const { user: currentUser, refresh } = useCatalog();
   const isLogin = mode === "login";
   const isAdminPanel = panel === "admin" && isLogin;
   const [email, setEmail] = useState("");
@@ -78,13 +78,13 @@ export function AuthForm({
           setError("This account does not have admin access. Please sign in with an administrator account.");
           return;
         }
+        if (!isAdminPanel && payload.user?.role !== "writer") {
+          setError("This is an administrator account. Please sign in through Admin Login.");
+          return;
+        }
         setNotice(payload.message ?? "Signed in.");
         await refresh();
-        if (isAdminPanel) {
-          router.push("/admin/dashboard");
-        } else {
-          router.push(payload.user?.role === "admin" ? "/admin/dashboard" : "/writer/dashboard");
-        }
+        router.push(isAdminPanel ? "/admin/dashboard" : "/writer/dashboard");
       } else {
         setNotice(payload.message ?? "Account created.");
         form.reset();
@@ -122,6 +122,24 @@ export function AuthForm({
                 ? "Sign in to write, edit and submit your articles for review."
                 : "Create a contributor account. Every submission is reviewed by an editor."}
           </p>
+
+          {isLogin && currentUser && ((isAdminPanel && currentUser.role !== "admin") || (!isAdminPanel && currentUser.role !== "writer")) ? (
+            <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs text-blue-900">
+              Currently signed in as{" "}
+              <span className="font-semibold">
+                {currentUser.name} ({currentUser.role})
+              </span>
+              . Sign in with {isAdminPanel ? "an administrator" : "a writer"} account to open this
+              panel, or{" "}
+              <Link
+                href={currentUser.role === "admin" ? "/admin/dashboard" : "/writer/dashboard"}
+                className="font-semibold underline"
+              >
+                return to your {currentUser.role} dashboard
+              </Link>
+              .
+            </div>
+          ) : null}
 
           <form onSubmit={submit} className="mt-5 space-y-4">
             {!isLogin ? (

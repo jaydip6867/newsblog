@@ -17,25 +17,21 @@ function usePanelUser() {
 export function WriterLoginPage() {
   const { user, loading } = useCatalog();
   if (loading) return <div className="p-10 text-center text-sm text-muted">Loading…</div>;
-  if (user) {
-    return (
-      <Navigate to={user.role === "admin" ? "/admin/dashboard" : "/writer/dashboard"} replace />
-    );
-  }
+  if (user?.role === "writer") return <Navigate to="/writer/dashboard" replace />;
   return <AuthForm mode="login" panel="writer" />;
 }
 
 export function WriterSignupPage() {
   const { user, loading } = useCatalog();
   if (loading) return <div className="p-10 text-center text-sm text-muted">Loading…</div>;
-  if (user) return <Navigate to="/writer/dashboard" replace />;
+  if (user?.role === "writer") return <Navigate to="/writer/dashboard" replace />;
   return <AuthForm mode="signup" panel="writer" />;
 }
 
 export function WriterLayout() {
   const { catalog, user, loading } = useCatalog();
   if (loading) return <div className="p-10 text-center text-sm text-muted">Loading…</div>;
-  if (!user) return <Navigate to="/writer/login" replace />;
+  if (!user || user.role !== "writer") return <Navigate to="/writer/login" replace />;
   if (!catalog) return null;
   return (
     <PanelShell role="writer" user={user}>

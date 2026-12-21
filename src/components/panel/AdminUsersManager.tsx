@@ -3,6 +3,7 @@
 import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
 import { Ban, Check, LoaderCircle, Plus, ShieldCheck, Trash } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import { formatDate } from "@/lib/content";
 import type { UserListItem } from "@/lib/types";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -22,7 +23,7 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
     setMessage("");
     setError("");
     try {
-      const response = await fetch(`/api/admin/users?id=${id}`, {
+      const response = await apiFetch(`/api/admin/users?id=${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -45,7 +46,7 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
     if (!window.confirm(`Delete ${user.name}? Their posts will be removed too.`)) return;
     setBusy(true);
     try {
-      const response = await fetch(`/api/admin/users?id=${user.id}`, { method: "DELETE" });
+      const response = await apiFetch(`/api/admin/users?id=${user.id}`, { method: "DELETE" });
       if (!response.ok) {
         const data = (await response.json()) as { error?: string };
         setError(data.error ?? "Delete failed.");
@@ -63,7 +64,7 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/users", {
+      const response = await apiFetch("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),

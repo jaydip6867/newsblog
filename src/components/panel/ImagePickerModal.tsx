@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { LoaderCircle, Search } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import type { MediaItem } from "@/lib/types";
 import { Modal } from "./Modal";
 
@@ -71,7 +72,7 @@ export function ImagePickerModal({
     setError("");
     try {
       if (urlMode) {
-        await fetch("/api/admin/media", {
+        await apiFetch("/api/admin/media", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url: src, alt: alt.trim(), caption: caption.trim(), format: "webp" }),

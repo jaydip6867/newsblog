@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { LoaderCircle, MessageSquare } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import { formatDate } from "@/lib/content";
 import type { CommentItem } from "@/lib/types";
 
@@ -22,7 +23,7 @@ export function Comments({
     setState("loading");
     setMessage("");
     try {
-      const response = await fetch("/api/public/comment", {
+      const response = await apiFetch("/api/public/comment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

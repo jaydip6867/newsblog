@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { apiFetch } from "@/lib/api";
 import { Check, LoaderCircle, Send } from "lucide-react";
 
 export function ContactForm() {
@@ -14,7 +15,7 @@ export function ContactForm() {
     setState("loading");
     setMessage("");
     try {
-      const response = await fetch("/api/public/message", {
+      const response = await apiFetch("/api/public/message", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

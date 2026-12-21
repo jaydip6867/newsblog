@@ -3,6 +3,7 @@
 import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
 import { Inbox, Mail, Search, Trash } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/content";
 import type { MessageItem } from "@/lib/types";
@@ -28,7 +29,7 @@ export function AdminMessagesInbox({ messages }: { messages: MessageItem[] }) {
   async function select(message: MessageItem) {
     setSelectedId(message.id);
     if (!message.read) {
-      await fetch(`/api/admin/messages?id=${message.id}`, {
+      await apiFetch(`/api/admin/messages?id=${message.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ read: true }),
@@ -41,7 +42,7 @@ export function AdminMessagesInbox({ messages }: { messages: MessageItem[] }) {
     if (!selected) return;
     setBusy(true);
     try {
-      await fetch(`/api/admin/messages?id=${selected.id}`, {
+      await apiFetch(`/api/admin/messages?id=${selected.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ read: !selected.read }),
@@ -57,7 +58,7 @@ export function AdminMessagesInbox({ messages }: { messages: MessageItem[] }) {
     if (!window.confirm("Delete this message?")) return;
     setBusy(true);
     try {
-      await fetch(`/api/admin/messages?id=${selected.id}`, { method: "DELETE" });
+      await apiFetch(`/api/admin/messages?id=${selected.id}`, { method: "DELETE" });
       setSelectedId(null);
       router.refresh();
     } finally {

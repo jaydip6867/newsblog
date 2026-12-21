@@ -4,6 +4,7 @@ import { Link } from "@/lib/next-compat";
 import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
 import { LoaderCircle, MessageSquare, Pencil, Trash } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import { formatDate } from "@/lib/content";
 import type { PostDetail } from "@/lib/types";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -19,7 +20,7 @@ export function WriterPostsTable({ posts }: { posts: PostDetail[] }) {
     if (!window.confirm(`Delete “${post.title}”? This cannot be undone.`)) return;
     setBusy(true);
     try {
-      await fetch(`/api/admin/posts?id=${post.id}`, { method: "DELETE" });
+      await apiFetch(`/api/admin/posts?id=${post.id}`, { method: "DELETE" });
       router.refresh();
     } finally {
       setBusy(false);

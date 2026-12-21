@@ -1,5 +1,6 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
 import { useCatalog } from "@/context/CatalogContext";
 import { Link } from "@/lib/next-compat";
 import { useRouter } from "@/lib/next-compat";
@@ -46,9 +47,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/auth/${isLogin ? "login" : "signup"}`, {
+      const response = await apiFetch(`/api/auth/${isLogin ? "login" : "signup"}`, {
         method: "POST",
-        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: data.get("name"),

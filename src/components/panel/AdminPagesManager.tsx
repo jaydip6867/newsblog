@@ -4,6 +4,7 @@ import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
 import { Eye, LoaderCircle, Save } from "lucide-react";
 import { ArticleBody } from "@/components/ui/ArticleBody";
+import { apiFetch } from "@/lib/api";
 import { blocksToMarkdown, formatDate, markdownToBlocks } from "@/lib/content";
 import type { PageItem } from "@/lib/types";
 import { Modal } from "./Modal";
@@ -36,7 +37,7 @@ export function AdminPagesManager({ pages }: { pages: PageItem[] }) {
     setMessage("");
     setError("");
     try {
-      const response = await fetch(`/api/admin/pages?id=${selected.slug}`, {
+      const response = await apiFetch(`/api/admin/pages?id=${selected.slug}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: title.trim(), description: description.trim(), content }),

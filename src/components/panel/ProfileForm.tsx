@@ -3,6 +3,7 @@
 import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
 import { ImagePlus, LoaderCircle, Save } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import type { UserListItem } from "@/lib/types";
 
 export function ProfileForm({ user }: { user: UserListItem }) {
@@ -41,7 +42,7 @@ export function ProfileForm({ user }: { user: UserListItem }) {
         reader.readAsDataURL(file);
       });
       setAvatarDataUrl(dataUrl);
-      const response = await fetch(`/api/admin/users?id=${user.id}`, {
+      const response = await apiFetch(`/api/admin/users?id=${user.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ avatarDataUrl: dataUrl }),
@@ -72,7 +73,7 @@ export function ProfileForm({ user }: { user: UserListItem }) {
     setMessage("");
     setError("");
     try {
-      const response = await fetch(`/api/admin/users?id=${user.id}`, {
+      const response = await apiFetch(`/api/admin/users?id=${user.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

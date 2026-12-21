@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { apiFetch } from "@/lib/api";
 import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 
 export function NewsletterForm({ compact = false }: { compact?: boolean }) {
@@ -13,7 +14,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
     setState("loading");
     setMessage("");
     try {
-      const response = await fetch("/api/public/newsletter", {
+      const response = await apiFetch("/api/public/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),

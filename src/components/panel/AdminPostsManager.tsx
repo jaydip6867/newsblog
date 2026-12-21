@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { Check, CircleX, LoaderCircle, Pencil, Search, Star, Trash } from "lucide-react";
 import { ArticleBody } from "@/components/ui/ArticleBody";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { apiFetch } from "@/lib/api";
 import { formatDate, runSeoChecks } from "@/lib/content";
 import { cn } from "@/lib/cn";
 import type { PostDetail, PostStatus } from "@/lib/types";
@@ -58,7 +59,7 @@ export function AdminPostsManager({
     setError("");
     setMessage("");
     try {
-      const response = await fetch(`/api/admin/posts?id=${id}`, {
+      const response = await apiFetch(`/api/admin/posts?id=${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -84,7 +85,7 @@ export function AdminPostsManager({
     if (!window.confirm(`Delete “${post.title}”? This cannot be undone.`)) return;
     setBusy(true);
     try {
-      const response = await fetch(`/api/admin/posts?id=${post.id}`, { method: "DELETE" });
+      const response = await apiFetch(`/api/admin/posts?id=${post.id}`, { method: "DELETE" });
       if (!response.ok) {
         const data = (await response.json()) as { error?: string };
         setError(data.error ?? "Delete failed.");

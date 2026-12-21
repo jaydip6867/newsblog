@@ -3,6 +3,7 @@
 import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
 import { Check, ImagePlus, LoaderCircle, Pencil, Search, Trash } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import type { MediaItem } from "@/lib/types";
 import { Modal } from "./Modal";
@@ -34,7 +35,7 @@ export function AdminMediaManager({ media }: { media: MediaItem[] }) {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/media", {
+      const response = await apiFetch("/api/admin/media", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
@@ -61,7 +62,7 @@ export function AdminMediaManager({ media }: { media: MediaItem[] }) {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(`/api/admin/media?id=${editing.id}`, {
+      const response = await apiFetch(`/api/admin/media?id=${editing.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: form.url, alt: form.alt, caption: form.caption }),
@@ -85,7 +86,7 @@ export function AdminMediaManager({ media }: { media: MediaItem[] }) {
     if (!window.confirm("Delete this image from the media library?")) return;
     setBusy(true);
     try {
-      await fetch(`/api/admin/media?id=${item.id}`, { method: "DELETE" });
+      await apiFetch(`/api/admin/media?id=${item.id}`, { method: "DELETE" });
       setMessage("Image deleted.");
       router.refresh();
     } finally {

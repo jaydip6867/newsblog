@@ -3,6 +3,7 @@
 import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
 import { FolderTree, LoaderCircle, Pencil, Plus, Tag, Trash } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import type { CategoryItem, PostDetail, TagItem } from "@/lib/types";
 import { Modal } from "./Modal";
@@ -58,7 +59,7 @@ export function AdminCategoriesManager({
         parentId: form.parentId,
         ...(form.id ? { action: "update" } : {}),
       };
-      const response = await fetch(
+      const response = await apiFetch(
         form.id ? `/api/admin/categories?id=${form.id}` : "/api/admin/categories",
         {
           method: form.id ? "PATCH" : "POST",
@@ -85,7 +86,7 @@ export function AdminCategoriesManager({
     if (!window.confirm(`Delete “${category.name}”? Its articles will be moved to the parent.`)) return;
     setBusy(true);
     try {
-      const response = await fetch(`/api/admin/categories?id=${category.id}`, {
+      const response = await apiFetch(`/api/admin/categories?id=${category.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "delete" }),
@@ -108,7 +109,7 @@ export function AdminCategoriesManager({
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/tags", {
+      const response = await apiFetch("/api/admin/tags", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: tagName.trim() }),
@@ -132,7 +133,7 @@ export function AdminCategoriesManager({
     if (!window.confirm(`Delete tag “${tag.name}”?`)) return;
     setBusy(true);
     try {
-      await fetch(`/api/admin/tags?id=${tag.id}`, {
+      await apiFetch(`/api/admin/tags?id=${tag.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "delete" }),

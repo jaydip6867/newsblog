@@ -3,6 +3,7 @@
 import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
 import { Check, ExternalLink, LoaderCircle, Save, ShieldCheck } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/cn";
 
 const TABS = ["Head scripts", "ads.txt", "Ad slots", "SEO status"] as const;
@@ -44,7 +45,7 @@ export function AdminSettingsManager({ settings }: { settings: Record<string, st
     setError("");
     setValues((current) => ({ ...current, ...patch }));
     try {
-      const response = await fetch("/api/admin/settings", {
+      const response = await apiFetch("/api/admin/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ settings: patch }),

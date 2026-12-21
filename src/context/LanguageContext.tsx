@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { apiFetch } from "@/lib/api";
 import type { Block } from "@/lib/content";
 
 export type LangCode = "en" | "hi" | "gu";
@@ -224,7 +225,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
       setTranslating(true);
       try {
-        const res = await fetch("/api/translate", {
+        const res = await apiFetch("/api/translate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ target, texts: missing }),

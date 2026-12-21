@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Upload,
 } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import { ArticleBody } from "@/components/ui/ArticleBody";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
@@ -184,7 +185,7 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
-    const response = await fetch("/api/admin/media", {
+    const response = await apiFetch("/api/admin/media", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ dataUrl, alt: featuredAlt, caption: featuredCaption, format: "webp" }),
@@ -237,7 +238,7 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
             ? { status: "draft" }
             : {}),
       };
-      const response = await fetch(post ? `/api/admin/posts?id=${post.id}` : "/api/admin/posts", {
+      const response = await apiFetch(post ? `/api/admin/posts?id=${post.id}` : "/api/admin/posts", {
         method: post ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

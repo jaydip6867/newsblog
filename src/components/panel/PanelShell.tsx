@@ -20,6 +20,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import type { UserListItem } from "@/lib/types";
 
 type Icon = ComponentType<{ className?: string }>;
@@ -51,7 +52,7 @@ function LogoutButton() {
   async function logout() {
     setBusy(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await apiFetch("/api/auth/logout", { method: "POST" });
       router.push("/writer/login");
       router.refresh();
     } finally {

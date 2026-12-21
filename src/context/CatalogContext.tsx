@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { apiFetch } from "@/lib/api";
 import type { Catalog, UserListItem } from "@/lib/types";
 
 type CatalogContextValue = {
@@ -19,7 +20,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     try {
-      const response = await fetch("/api/catalog", { credentials: "include" });
+      const response = await apiFetch("/api/catalog");
       if (!response.ok) {
         throw new Error(`Failed to load data (${response.status})`);
       }

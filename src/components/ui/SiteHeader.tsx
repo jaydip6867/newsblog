@@ -89,7 +89,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
               <span className="hidden sm:inline">Meridian Press</span>
             </Link>
 
-            <nav aria-label="Primary" className="hidden items-center gap-1.5 xl:flex 2xl:gap-2.5">
+            <nav aria-label="Primary" className="hidden items-center gap-0.5 xl:flex 2xl:gap-2">
               {parents.map((parent) => {
                 const children = childrenByParent[parent.slug] ?? [];
                 const isOpen = categoriesOpen === parent.id;
@@ -103,7 +103,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                   >
                     <Link
                       href={`/category/${parent.slug}`}
-                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-[0.84rem] font-semibold transition-colors 2xl:px-3 2xl:text-[0.88rem] ${
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-[7px] px-2 py-1.5 text-[0.82rem] font-semibold transition-colors 2xl:px-3 2xl:text-[0.88rem] ${
                         isActive
                           ? "bg-brand-soft text-brand"
                           : "text-muted hover:bg-brand-soft hover:text-brand"
@@ -143,7 +143,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
               })}
               <Link
                 href="/about"
-                className={`whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-[0.84rem] font-semibold transition-colors 2xl:px-3 2xl:text-[0.88rem] ${
+                className={`whitespace-nowrap rounded-[7px] px-2 py-1.5 text-[0.82rem] font-semibold transition-colors 2xl:px-3 2xl:text-[0.88rem] ${
                   pathname === "/about"
                     ? "bg-brand-soft text-brand"
                     : "text-muted hover:bg-brand-soft hover:text-brand"
@@ -153,7 +153,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
               </Link>
               <Link
                 href="/contact"
-                className={`whitespace-nowrap rounded-[7px] px-2.5 py-1.5 text-[0.84rem] font-semibold transition-colors 2xl:px-3 2xl:text-[0.88rem] ${
+                className={`whitespace-nowrap rounded-[7px] px-2 py-1.5 text-[0.82rem] font-semibold transition-colors 2xl:px-3 2xl:text-[0.88rem] ${
                   pathname === "/contact"
                     ? "bg-brand-soft text-brand"
                     : "text-muted hover:bg-brand-soft hover:text-brand"
@@ -179,10 +179,18 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                 ))}
               </div>
 
+              <Link
+                href="/search"
+                aria-label={t.searchPlaceholder}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-muted text-muted transition-colors hover:text-brand 2xl:hidden"
+              >
+                <Search className="h-[15px] w-[15px]" aria-hidden="true" />
+              </Link>
+
               <form
                 onSubmit={handleSearchSubmit}
                 role="search"
-                className="hidden items-center gap-1.5 rounded-lg border border-line bg-surface-muted px-3 py-[0.32rem] xl:flex"
+                className="hidden items-center gap-1.5 rounded-lg border border-line bg-surface-muted px-3 py-[0.32rem] 2xl:flex"
               >
                 <Search className="h-[15px] w-[15px] shrink-0 text-muted" aria-hidden="true" />
                 <label htmlFor="header-search" className="sr-only">

@@ -1,4 +1,4 @@
-import { Outlet } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
 import { CheckCircle2, Clock, FileText, Users } from "lucide-react";
 import { AdminCategoriesManager } from "@/components/panel/AdminCategoriesManager";
 import { AdminMediaManager } from "@/components/panel/AdminMediaManager";
@@ -7,26 +7,23 @@ import { AdminPagesManager } from "@/components/panel/AdminPagesManager";
 import { AdminPostsManager } from "@/components/panel/AdminPostsManager";
 import { AdminSettingsManager } from "@/components/panel/AdminSettingsManager";
 import { AdminUsersManager } from "@/components/panel/AdminUsersManager";
+import { AuthForm } from "@/components/panel/AuthForm";
 import { KpiCard } from "@/components/panel/KpiCard";
 import { PanelShell } from "@/components/panel/PanelShell";
 import { useCatalog } from "@/context/CatalogContext";
 
-function useAdminUser() {
-  const { catalog, user } = useCatalog();
-  if (!catalog) return null;
-  if (user && user.role === "admin") return user;
-  return (
-    catalog.users.find((u) => u.role === "admin" && u.status === "active") ??
-    catalog.users.find((u) => u.status === "active") ??
-    null
-  );
+export function AdminLoginPage() {
+  const { user, loading } = useCatalog();
+  if (loading) return <div className="p-10 text-center text-sm text-muted">Loading…</div>;
+  if (user?.role === "admin") return <Navigate to="/admin/dashboard" replace />;
+  return <AuthForm mode="login" panel="admin" />;
 }
 
 export function AdminLayout() {
-  const { catalog, loading } = useCatalog();
-  const user = useAdminUser();
-  if (loading && !catalog) return <div className="p-10 text-center text-sm text-muted">Loading…</div>;
-  if (!catalog || !user) return null;
+  const { catalog, user, loading } = useCatalog();
+  if (loading) return <div className="p-10 text-center text-sm text-muted">Loading…</div>;
+  if (!user || user.role !== "admin") return <Navigate to="/admin/login" replace />;
+  if (!catalog) return null;
   return (
     <PanelShell role="admin" user={user}>
       <Outlet />

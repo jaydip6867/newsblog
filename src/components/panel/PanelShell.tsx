@@ -20,6 +20,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { useCatalog } from "@/context/CatalogContext";
 import { apiFetch } from "@/lib/api";
 import type { UserListItem } from "@/lib/types";
 
@@ -45,16 +46,17 @@ const NAV: Record<"admin" | "writer", NavEntry[]> = {
   ],
 };
 
-function LogoutButton() {
+function LogoutButton({ role }: { role: "admin" | "writer" }) {
   const router = useRouter();
+  const { refresh } = useCatalog();
   const [busy, setBusy] = useState(false);
 
   async function logout() {
     setBusy(true);
     try {
       await apiFetch("/api/auth/logout", { method: "POST" });
-      router.push("/writer/login");
-      router.refresh();
+      await refresh();
+      router.push(role === "admin" ? "/admin/login" : "/writer/login");
     } finally {
       setBusy(false);
     }
@@ -162,7 +164,7 @@ export function PanelShell({
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             View site
           </Link>
-          <LogoutButton />
+          <LogoutButton role={role} />
         </div>
       </div>
     </>

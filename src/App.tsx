@@ -1,11 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { DevSwitcher } from "@/components/ui/DevSwitcher";
 import { CatalogProvider } from "@/context/CatalogContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import {
   AdminCategoriesPage,
   AdminDashboardPage,
   AdminLayout,
+  AdminLoginPage,
   AdminMediaPage,
   AdminMessagesPage,
   AdminPagesPage,
@@ -58,6 +58,7 @@ export function App() {
 
           <Route path="/writer/login" element={<WriterLoginPage />} />
           <Route path="/writer/signup" element={<WriterSignupPage />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
 
           <Route path="/writer" element={<WriterLayout />}>
             <Route index element={<Navigate to="/writer/dashboard" replace />} />
@@ -79,7 +80,6 @@ export function App() {
             <Route path="settings" element={<AdminSettingsPage />} />
           </Route>
         </Routes>
-          <DevSwitcher />
         </CatalogProvider>
       </LanguageProvider>
     </BrowserRouter>

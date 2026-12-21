@@ -4,7 +4,7 @@ import { Link } from "@/lib/next-compat";
 import { usePathname } from "@/lib/next-compat";
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, Menu, PenLine, Search, X, Zap } from "lucide-react";
+import { ChevronDown, Menu, PenLine, Search, ShieldCheck, X, Zap } from "lucide-react";
 import { LANGUAGES, useLanguage } from "@/context/LanguageContext";
 import type { CategoryItem, UserListItem } from "@/lib/types";
 
@@ -35,7 +35,8 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
     setCategoriesOpen(null);
   }, [pathname]);
 
-  const dashboardHref = user?.role === "admin" ? "/admin/dashboard" : "/writer/dashboard";
+  const writerHref = user ? "/writer/dashboard" : "/writer/login";
+  const adminHref = user?.role === "admin" ? "/admin/dashboard" : "/admin/login";
 
   return (
     <>
@@ -199,11 +200,19 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
               </form>
 
               <Link
-                href="/writer/login"
-                className="btn btn-primary hidden h-9 whitespace-nowrap px-3 text-xs sm:inline-flex"
+                href={writerHref}
+                className="btn btn-primary hidden h-9 whitespace-nowrap px-2.5 text-xs sm:inline-flex"
               >
                 <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
                 {user ? t.writer : t.writeLogin}
+              </Link>
+
+              <Link
+                href={adminHref}
+                className="btn btn-secondary hidden h-9 whitespace-nowrap px-2.5 text-xs sm:inline-flex"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                {user?.role === "admin" ? t.admin : t.adminLogin}
               </Link>
 
             <button
@@ -279,11 +288,13 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
               </Link>
             </nav>
             <div className="mt-4 flex flex-col gap-2">
-              <Link href="/writer/signup" className="btn btn-primary w-full">
-                Write with Us
+              <Link href={writerHref} className="btn btn-primary w-full">
+                <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
+                {user ? t.writer : t.writeLogin}
               </Link>
-              <Link href={user ? dashboardHref : "/writer/login"} className="btn btn-secondary w-full">
-                {user ? `Open ${user.role} dashboard` : "Login"}
+              <Link href={adminHref} className="btn btn-secondary w-full">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                {user?.role === "admin" ? t.admin : t.adminLogin}
               </Link>
             </div>
           </div>

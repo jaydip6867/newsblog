@@ -7,12 +7,19 @@ import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
 import { ImagePlus, LoaderCircle, Lock, Mail, UserRound, X } from "lucide-react";
 
-export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+export function AuthForm({
+  mode,
+  panel = "writer",
+}: {
+  mode: "login" | "signup";
+  panel?: "writer" | "admin";
+}) {
   const router = useRouter();
   const { refresh } = useCatalog();
   const isLogin = mode === "login";
-  const [email, setEmail] = useState(isLogin ? "elena@meridian.press" : "");
-  const [password, setPassword] = useState(isLogin ? "demo1234" : "");
+  const isAdminPanel = panel === "admin" && isLogin;
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [avatarDataUrl, setAvatarDataUrl] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -54,7 +61,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           name: data.get("name"),
           email,
           password,
-          ...(isLogin ? {} : { avatarDataUrl }),
+          ...(isLogin ? { panel } : { avatarDataUrl }),
         }),
       });
       const payload = (await response.json()) as {
@@ -67,9 +74,17 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         return;
       }
       if (isLogin) {
+        if (isAdminPanel && payload.user?.role !== "admin") {
+          setError("This account does not have admin access. Please sign in with an administrator account.");
+          return;
+        }
         setNotice(payload.message ?? "Signed in.");
         await refresh();
-        router.push(payload.user?.role === "admin" ? "/admin/dashboard" : "/writer/dashboard");
+        if (isAdminPanel) {
+          router.push("/admin/dashboard");
+        } else {
+          router.push(payload.user?.role === "admin" ? "/admin/dashboard" : "/writer/dashboard");
+        }
       } else {
         setNotice(payload.message ?? "Account created.");
         form.reset();
@@ -96,14 +111,16 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </Link>
 
         <div className="card mt-6 p-6 sm:p-7">
-          <p className="eyebrow">Writer panel</p>
+          <p className="eyebrow">{isAdminPanel ? "Admin panel" : "Writer panel"}</p>
           <h1 className="mt-1 font-serif text-2xl text-ink">
-            {isLogin ? "Welcome back" : "Join the writers"}
+            {isAdminPanel ? "Admin sign in" : isLogin ? "Welcome back" : "Join the writers"}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {isLogin
-              ? "Sign in to write, edit and submit your articles for review."
-              : "Create a contributor account. Every submission is reviewed by an editor."}
+            {isAdminPanel
+              ? "Sign in with an administrator account to manage posts, writers and settings."
+              : isLogin
+                ? "Sign in to write, edit and submit your articles for review."
+                : "Create a contributor account. Every submission is reviewed by an editor."}
           </p>
 
           <form onSubmit={submit} className="mt-5 space-y-4">
@@ -226,15 +243,17 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               Email verification: after you sign up we send a verification link to your inbox. You can
               explore the editor now, but accounts must be verified before publishing.
             </p>
-          ) : (
-            <p className="mt-4 text-[11px] text-slate-500">
-              Demo account: <span className="font-mono">elena@meridian.press</span> /{" "}
-              <span className="font-mono">demo1234</span>
-            </p>
-          )}
+          ) : null}
 
           <div className="mt-5 border-t border-line pt-4 text-center text-xs text-muted">
-            {isLogin ? (
+            {isAdminPanel ? (
+              <>
+                Writing an article instead?{" "}
+                <Link href="/writer/login" className="font-semibold text-brand hover:underline">
+                  Go to writer login
+                </Link>
+              </>
+            ) : isLogin ? (
               <>
                 New to Meridian Press?{" "}
                 <Link href="/writer/signup" className="font-semibold text-brand hover:underline">
@@ -256,9 +275,15 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           <Link href="/" className="hover:text-brand">
             Back to the site
           </Link>
-          <Link href="/admin/dashboard" className="hover:text-brand">
-            Admin preview
-          </Link>
+          {isAdminPanel ? (
+            <Link href="/writer/login" className="hover:text-brand">
+              Writer login
+            </Link>
+          ) : (
+            <Link href="/admin/login" className="hover:text-brand">
+              Admin login
+            </Link>
+          )}
           <Link href="/privacy-policy" className="hover:text-brand">
             Privacy
           </Link>

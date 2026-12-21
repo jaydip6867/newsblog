@@ -1,4 +1,4 @@
-import { Outlet, useSearchParams } from "react-router-dom";
+import { Navigate, Outlet, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Clock, Eye, FileText, PenLine } from "lucide-react";
 import { AuthForm } from "@/components/panel/AuthForm";
 import { KpiCard } from "@/components/panel/KpiCard";
@@ -9,30 +9,34 @@ import { WriterPostsTable } from "@/components/panel/WriterPostsTable";
 import { useCatalog } from "@/context/CatalogContext";
 import { Link } from "@/lib/next-compat";
 
-function usePanelUser(role: "admin" | "writer") {
-  const { catalog, user } = useCatalog();
-  if (!catalog) return null;
-  if (user && (role === "admin" ? user.role === "admin" : true)) return user;
-  return (
-    catalog.users.find((u) => u.role === role && u.status === "active") ??
-    catalog.users.find((u) => u.status === "active") ??
-    null
-  );
+function usePanelUser() {
+  const { user } = useCatalog();
+  return user;
 }
 
 export function WriterLoginPage() {
-  return <AuthForm mode="login" />;
+  const { user, loading } = useCatalog();
+  if (loading) return <div className="p-10 text-center text-sm text-muted">Loading…</div>;
+  if (user) {
+    return (
+      <Navigate to={user.role === "admin" ? "/admin/dashboard" : "/writer/dashboard"} replace />
+    );
+  }
+  return <AuthForm mode="login" panel="writer" />;
 }
 
 export function WriterSignupPage() {
-  return <AuthForm mode="signup" />;
+  const { user, loading } = useCatalog();
+  if (loading) return <div className="p-10 text-center text-sm text-muted">Loading…</div>;
+  if (user) return <Navigate to="/writer/dashboard" replace />;
+  return <AuthForm mode="signup" panel="writer" />;
 }
 
 export function WriterLayout() {
-  const { catalog, loading } = useCatalog();
-  const user = usePanelUser("writer");
-  if (loading && !catalog) return <div className="p-10 text-center text-sm text-muted">Loading…</div>;
-  if (!catalog || !user) return null;
+  const { catalog, user, loading } = useCatalog();
+  if (loading) return <div className="p-10 text-center text-sm text-muted">Loading…</div>;
+  if (!user) return <Navigate to="/writer/login" replace />;
+  if (!catalog) return null;
   return (
     <PanelShell role="writer" user={user}>
       <Outlet />
@@ -42,7 +46,7 @@ export function WriterLayout() {
 
 export function WriterDashboardPage() {
   const { catalog } = useCatalog();
-  const user = usePanelUser("writer");
+  const user = usePanelUser();
   if (!catalog || !user) return null;
   const mine = catalog.posts.filter((p) => p.author.id === user.id);
   const published = mine.filter((p) => p.status === "published").length;
@@ -77,7 +81,7 @@ export function WriterDashboardPage() {
 
 export function WriterPostsPage() {
   const { catalog } = useCatalog();
-  const user = usePanelUser("writer");
+  const user = usePanelUser();
   if (!catalog || !user) return null;
   const mine = catalog.posts.filter((p) => p.author.id === user.id);
   return (
@@ -99,7 +103,7 @@ export function WriterPostsPage() {
 export function WriterEditorPage() {
   const [searchParams] = useSearchParams();
   const { catalog } = useCatalog();
-  const user = usePanelUser("writer");
+  const user = usePanelUser();
   if (!catalog || !user) return null;
   const rawId = searchParams.get("post") ?? searchParams.get("id");
   const editId = rawId ? Number(rawId) : NaN;
@@ -119,7 +123,7 @@ export function WriterEditorPage() {
 }
 
 export function WriterProfilePage() {
-  const user = usePanelUser("writer");
+  const user = usePanelUser();
   if (!user) return null;
   return <ProfileForm user={user} />;
 }

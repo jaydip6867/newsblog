@@ -2,7 +2,7 @@
 
 import { Link } from "@/lib/next-compat";
 import { usePathname, useRouter } from "@/lib/next-compat";
-import { useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import {
   Bell,
   ExternalLink,
@@ -73,6 +73,105 @@ function LogoutButton({ role }: { role: "admin" | "writer" }) {
       <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
       {busy ? "Signing out…" : "Sign out"}
     </button>
+  );
+}
+
+function ProfileMenu({
+  role,
+  user,
+}: {
+  role: "admin" | "writer";
+  user: UserListItem;
+}) {
+  const router = useRouter();
+  const { refresh } = useCatalog();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onDocClick(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  async function logout() {
+    setBusy(true);
+    try {
+      await apiFetch("/api/auth/logout", { method: "POST" });
+      await refresh();
+      setOpen(false);
+      router.push(role === "admin" ? "/admin/login" : "/writer/login");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const dashboardHref = role === "admin" ? "/admin/dashboard" : "/writer/dashboard";
+
+  return (
+    <div ref={menuRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Open profile menu"
+        className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-line transition hover:ring-2 hover:ring-brand/25 focus:outline-none focus:ring-2 focus:ring-brand/40"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={user.avatar ?? "/images/author-elena.webp"}
+          alt={user.name}
+          width={600}
+          height={900}
+          className="h-full w-full object-cover"
+        />
+      </button>
+
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-50 mt-2 w-52 overflow-hidden rounded-xl border border-line bg-white py-1.5 shadow-[0_12px_30px_rgba(15,23,42,0.12)]"
+        >
+          <div className="border-b border-line px-3.5 py-2">
+            <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
+            <p className="truncate text-[11px] text-slate-500">{user.email || `${role} account`}</p>
+          </div>
+          <Link
+            href={dashboardHref}
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-slate-50 hover:text-brand"
+          >
+            <LayoutDashboard className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+            Dashboard
+          </Link>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={logout}
+            disabled={busy}
+            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+          >
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            {busy ? "Signing out…" : "Sign out"}
+          </button>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -231,17 +330,7 @@ export function PanelShell({
                 <Bell className="h-4 w-4" />
                 <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-brand" />
               </button>
-              <Link href={role === "admin" ? "/admin/dashboard" : "/writer/dashboard"} className="flex items-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={user.avatar ?? "/images/author-elena.webp"}
-                  alt={user.name}
-                  width={600}
-                  height={900}
-                  className="h-9 w-9 rounded-full border border-line object-cover"
-                />
-              </Link>
-              <LogoutButton role={role} />
+              <ProfileMenu role={role} user={user} />
             </div>
           </div>
         </header>

@@ -2,9 +2,9 @@
 
 import { Link } from "@/lib/next-compat";
 import { usePathname } from "@/lib/next-compat";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, LogOut, Menu, PenLine, Search, ShieldCheck, X, Zap } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, PenLine, Search, ShieldCheck, X, Zap } from "lucide-react";
 import { useCatalog } from "@/context/CatalogContext";
 import { LANGUAGES, useLanguage } from "@/context/LanguageContext";
 import { apiFetch } from "@/lib/api";
@@ -21,7 +21,9 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
   const [mobileOpen, setMobileOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState<number | null>(null);
   const [query, setQuery] = useState("");
+  const [profileOpen, setProfileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
   const { refresh } = useCatalog();
   const { lang, setLang, t, tx, translating } = useLanguage();
   const pathname = usePathname();
@@ -48,7 +50,26 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
   useEffect(() => {
     setMobileOpen(false);
     setCategoriesOpen(null);
+    setProfileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!profileOpen) return;
+    function onDocClick(event: MouseEvent) {
+      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+        setProfileOpen(false);
+      }
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setProfileOpen(false);
+    }
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [profileOpen]);
 
   const isWriter = user?.role === "writer";
   const isAdmin = user?.role === "admin";
@@ -224,35 +245,85 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                 />
               </form>
 
-              <Link
-                href={writerHref}
-                className="btn btn-primary hidden h-9 whitespace-nowrap px-2.5 text-xs sm:inline-flex"
-              >
-                <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
-                {isWriter ? t.writer : t.writeLogin}
-              </Link>
+              {!user ? (
+                <>
+                  <Link
+                    href={writerHref}
+                    className="btn btn-primary hidden h-9 whitespace-nowrap px-2.5 text-xs sm:inline-flex"
+                  >
+                    <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t.writeLogin}
+                  </Link>
 
-              {!isWriter ? (
-                <Link
-                  href={adminHref}
-                  className="btn btn-secondary hidden h-9 whitespace-nowrap px-2.5 text-xs sm:inline-flex"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  {isAdmin ? t.admin : t.adminLogin}
-                </Link>
-              ) : null}
-
-              {user ? (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  disabled={loggingOut}
-                  className="btn btn-secondary hidden h-9 whitespace-nowrap px-2.5 text-xs text-red-600 hover:bg-red-50 sm:inline-flex"
-                >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t.logout}
-                </button>
-              ) : null}
+                  <Link
+                    href={adminHref}
+                    className="btn btn-secondary hidden h-9 whitespace-nowrap px-2.5 text-xs sm:inline-flex"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t.adminLogin}
+                  </Link>
+                </>
+              ) : (
+                <div ref={profileRef} className="relative hidden sm:block">
+                  <button
+                    type="button"
+                    onClick={() => setProfileOpen((v) => !v)}
+                    aria-haspopup="menu"
+                    aria-expanded={profileOpen}
+                    aria-label="Open profile menu"
+                    className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-line transition hover:ring-2 hover:ring-brand/25 focus:outline-none focus:ring-2 focus:ring-brand/40"
+                  >
+                    <img
+                      src={user.avatar ?? "/images/author-elena.webp"}
+                      alt={user.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                  {profileOpen ? (
+                    <div
+                      role="menu"
+                      className="absolute right-0 top-full z-50 mt-2 w-52 overflow-hidden rounded-xl border border-line bg-white py-1.5 shadow-[0_12px_30px_rgba(15,23,42,0.12)]"
+                    >
+                      <div className="border-b border-line px-3.5 py-2">
+                        <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
+                        <p className="truncate text-[11px] text-slate-500">
+                          {user.email || (isAdmin ? t.admin : t.writer)}
+                        </p>
+                      </div>
+                      <Link
+                        href={isAdmin ? "/admin/dashboard" : "/writer/dashboard"}
+                        role="menuitem"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-slate-50 hover:text-brand"
+                      >
+                        <LayoutDashboard className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                        Dashboard
+                      </Link>
+                      {isAdmin ? (
+                        <Link
+                          href="/writer/login"
+                          role="menuitem"
+                          onClick={() => setProfileOpen(false)}
+                          className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-slate-50 hover:text-brand"
+                        >
+                          <PenLine className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                          {t.writeLogin}
+                        </Link>
+                      ) : null}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                        className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+                      >
+                        <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t.logout}
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              )}
 
             <button
               type="button"

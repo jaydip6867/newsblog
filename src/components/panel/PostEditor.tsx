@@ -67,6 +67,136 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [imageOpen, setImageOpen] = useState(false);
   const [insertTarget, setInsertTarget] = useState<"body" | "featured">("body");
+  type BodySnapshot = { value: string; start: number; end: number };
+  const undoStackRef = useRef<BodySnapshot[]>([]);
+  const redoStackRef = useRef<BodySnapshot[]>([]);
+  const lastTypedRef = useRef<number>(0);
+
+  function pushUndoSnapshot(snapshot: BodySnapshot) {
+    const stack = undoStackRef.current;
+    const prev = stack[stack.length - 1];
+    if (prev && prev.value === snapshot.value) return;
+    stack.push(snapshot);
+    if (stack.length > 150) stack.shift();
+  }
+
+  function commitBody(nextValue: string, nextStart?: number, nextEnd?: number) {
+    const textarea = editorRef.current;
+    pushUndoSnapshot({
+      value: body,
+      start: textarea?.selectionStart ?? body.length,
+      end: textarea?.selectionEnd ?? body.length,
+    });
+    redoStackRef.current = [];
+    lastTypedRef.current = 0;
+    setBody(nextValue);
+    if (textarea && nextStart !== undefined) {
+      selectText(textarea, nextStart, nextEnd ?? nextStart);
+    }
+  }
+
+  function handleBodyChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
+    const next = event.target.value;
+    const now = Date.now();
+    const prevStart = Math.max(0, event.target.selectionStart - Math.max(0, next.length - body.length));
+    // Group fast character runs, but snapshot on pauses or word/line boundaries
+    const insertedChunk = next.slice(Math.max(0, event.target.selectionStart - 1), event.target.selectionStart);
+    if (now - lastTypedRef.current > 350 || /[\s.,!?;:\n]/.test(insertedChunk) || Math.abs(next.length - body.length) > 1) {
+      pushUndoSnapshot({ value: body, start: prevStart, end: prevStart });
+    }
+    lastTypedRef.current = now;
+    redoStackRef.current = [];
+    setBody(next);
+  }
+
+  function undoBody() {
+    const prev = undoStackRef.current.pop();
+    if (!prev) return;
+    const textarea = editorRef.current;
+    redoStackRef.current.push({
+      value: body,
+      start: textarea?.selectionStart ?? body.length,
+      end: textarea?.selectionEnd ?? body.length,
+    });
+    lastTypedRef.current = 0;
+    setBody(prev.value);
+    if (textarea) selectText(textarea, prev.start, prev.end);
+  }
+
+  function redoBody() {
+    const next = redoStackRef.current.pop();
+    if (!next) return;
+    const textarea = editorRef.current;
+    undoStackRef.current.push({
+      value: body,
+      start: textarea?.selectionStart ?? body.length,
+      end: textarea?.selectionEnd ?? body.length,
+    });
+    lastTypedRef.current = 0;
+    setBody(next.value);
+    if (textarea) selectText(textarea, next.start, next.end);
+  }
+
+  function renumberOrderedLists(text: string, cursorPos: number): { value: string; cursor: number } {
+    const lines = text.split("\n");
+    let offset = 0;
+    let deltaBeforeCursor = 0;
+    const counters = new Map<number, number>();
+    let inOrdered = false;
+
+    const out = lines.map((line) => {
+      const lineStart = offset;
+      offset += line.length + 1;
+      const trimmed = line.trim();
+      if (!trimmed) {
+        counters.clear();
+        inOrdered = false;
+        return line;
+      }
+      const olMatch = line.match(/^(\s*)(\d+)(\.\s+.*)$/);
+      if (olMatch) {
+        const indent = olMatch[1];
+        const level = Math.floor(indent.replace(/\t/g, "  ").length / 2);
+        const oldNum = olMatch[2];
+        const rest = olMatch[3];
+        if (!inOrdered && level > 0) {
+          counters.clear();
+        }
+        inOrdered = true;
+        for (const key of Array.from(counters.keys())) {
+          if (key > level) counters.delete(key);
+        }
+        const nextNum = (counters.get(level) ?? 0) + 1;
+        counters.set(level, nextNum);
+        const newNum = String(nextNum);
+        if (newNum !== oldNum) {
+          const numStart = lineStart + indent.length;
+          if (numStart < cursorPos) {
+            deltaBeforeCursor += newNum.length - oldNum.length;
+          }
+          return `${indent}${newNum}${rest}`;
+        }
+        return line;
+      }
+      const ulMatch = line.match(/^(\s*)[-*]\s+/);
+      if (ulMatch && inOrdered) {
+        const ulLevel = Math.floor(ulMatch[1].replace(/\t/g, "  ").length / 2);
+        if (ulLevel === 0) {
+          counters.clear();
+          inOrdered = false;
+        }
+        return line;
+      }
+      counters.clear();
+      inOrdered = false;
+      return line;
+    });
+
+    return {
+      value: out.join("\n"),
+      cursor: Math.max(0, cursorPos + deltaBeforeCursor),
+    };
+  }
 
   const blocks = useMemo(() => markdownToBlocks(body), [body]);
   const hasFeaturedImage = Boolean(featuredPreview || featuredImage);
@@ -106,8 +236,11 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
     const end = textarea.selectionEnd;
     const selected = body.slice(start, end) || placeholder;
     const insert = `${prefix}${selected}\n`;
-    setBody(body.slice(0, start) + insert + body.slice(end));
-    selectText(textarea, start + prefix.length, start + prefix.length + selected.length);
+    commitBody(
+      body.slice(0, start) + insert + body.slice(end),
+      start + prefix.length,
+      start + prefix.length + selected.length,
+    );
   }
 
   function wrap(before: string, after: string, placeholder: string) {
@@ -117,8 +250,11 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
     const end = textarea.selectionEnd;
     const selected = body.slice(start, end) || placeholder;
     const insert = `${before}${selected}${after}`;
-    setBody(body.slice(0, start) + insert + body.slice(end));
-    selectText(textarea, start + before.length, start + before.length + selected.length);
+    commitBody(
+      body.slice(0, start) + insert + body.slice(end),
+      start + before.length,
+      start + before.length + selected.length,
+    );
   }
 
   function applyListFormat(ordered: boolean) {
@@ -147,18 +283,46 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
         })
         .join("\n");
       const insert = `${prefixNewline}${formatted}\n`;
-      setBody(body.slice(0, start) + insert + body.slice(end));
-      selectText(textarea, start + prefixNewline.length, start + prefixNewline.length + formatted.length);
+      const rawNext = body.slice(0, start) + insert + body.slice(end);
+      if (ordered) {
+        const renum = renumberOrderedLists(rawNext, start + prefixNewline.length + formatted.length);
+        commitBody(renum.value, start + prefixNewline.length, renum.cursor);
+      } else {
+        commitBody(rawNext, start + prefixNewline.length, start + prefixNewline.length + formatted.length);
+      }
       return;
     }
 
     const template = ordered ? "1. First item\n2. Second item" : "- First item\n- Second item";
     const insert = `${prefixNewline}${template}\n`;
-    setBody(body.slice(0, start) + insert + body.slice(end));
-    selectText(textarea, start + prefixNewline.length + (ordered ? 3 : 2), start + prefixNewline.length + (ordered ? 13 : 12));
+    const rawNext = body.slice(0, start) + insert + body.slice(end);
+    const selStart = start + prefixNewline.length + (ordered ? 3 : 2);
+    const selEnd = start + prefixNewline.length + (ordered ? 13 : 12);
+    if (ordered) {
+      const renum = renumberOrderedLists(rawNext, selEnd);
+      const delta = renum.cursor - selEnd;
+      commitBody(renum.value, selStart + delta, renum.cursor);
+    } else {
+      commitBody(rawNext, selStart, selEnd);
+    }
   }
 
   function handleEditorKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    // Reliable Undo / Redo (Ctrl+Z / Cmd+Z / Ctrl+Y / Ctrl+Shift+Z)
+    if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+      const key = event.key.toLowerCase();
+      if (key === "z" && !event.shiftKey) {
+        event.preventDefault();
+        undoBody();
+        return;
+      }
+      if ((key === "z" && event.shiftKey) || key === "y") {
+        event.preventDefault();
+        redoBody();
+        return;
+      }
+    }
+
     const textarea = event.currentTarget;
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
@@ -173,12 +337,14 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
         event.preventDefault();
         if (event.shiftKey) {
           if (currentLine.startsWith("  ")) {
-            setBody(body.slice(0, lineStart) + currentLine.slice(2) + body.slice(lineEnd));
-            selectText(textarea, Math.max(lineStart, start - 2), Math.max(lineStart, end - 2));
+            const rawNext = body.slice(0, lineStart) + currentLine.slice(2) + body.slice(lineEnd);
+            const renum = renumberOrderedLists(rawNext, Math.max(lineStart, start - 2));
+            commitBody(renum.value, renum.cursor);
           }
         } else {
-          setBody(body.slice(0, lineStart) + "  " + currentLine + body.slice(lineEnd));
-          selectText(textarea, start + 2, end + 2);
+          const rawNext = body.slice(0, lineStart) + "  " + currentLine + body.slice(lineEnd);
+          const renum = renumberOrderedLists(rawNext, start + 2);
+          commitBody(renum.value, renum.cursor);
         }
       }
       return;
@@ -193,25 +359,24 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
       if (ulMatch) {
         const [, indent, marker, text] = ulMatch;
         if (!text.trim()) {
-          // Empty list item -> exit list
-          setBody(body.slice(0, lineStart) + body.slice(lineEnd));
-          selectText(textarea, lineStart, lineStart);
+          commitBody(body.slice(0, lineStart) + body.slice(lineEnd), lineStart);
           return;
         }
         const insert = `\n${indent}${marker} `;
-        setBody(body.slice(0, start) + insert + body.slice(end));
-        selectText(textarea, start + insert.length, start + insert.length);
+        commitBody(body.slice(0, start) + insert + body.slice(end), start + insert.length);
       } else if (olMatch) {
         const [, indent, numStr, text] = olMatch;
         if (!text.trim()) {
-          setBody(body.slice(0, lineStart) + body.slice(lineEnd));
-          selectText(textarea, lineStart, lineStart);
+          const rawNext = body.slice(0, lineStart) + body.slice(lineEnd);
+          const renum = renumberOrderedLists(rawNext, lineStart);
+          commitBody(renum.value, renum.cursor);
           return;
         }
         const nextNum = Number(numStr) + 1;
         const insert = `\n${indent}${nextNum}. `;
-        setBody(body.slice(0, start) + insert + body.slice(end));
-        selectText(textarea, start + insert.length, start + insert.length);
+        const rawNext = body.slice(0, start) + insert + body.slice(end);
+        const renum = renumberOrderedLists(rawNext, start + insert.length);
+        commitBody(renum.value, renum.cursor);
       }
     }
   }
@@ -272,7 +437,8 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
       return;
     }
     const snippet = `\n\n![${image.alt}](${image.src} "${image.caption}")\n`;
-    setBody(body ? `${body}${snippet}` : snippet.trim());
+    const next = body ? `${body}${snippet}` : snippet.trim();
+    commitBody(next, next.length);
   }
 
   function onFeaturedFile(file: File | null) {
@@ -398,9 +564,11 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
   }
 
   return (
-    <div className="space-y-5">
-      {/* Full-width Live Steps / SEO checklist bar at top-center */}
-      <SeoChecker checks={checks} variant="banner" />
+    <div className="space-y-4">
+      {/* Sticky full-width Live Steps / SEO checklist bar directly below navbar */}
+      <div className="sticky top-16 z-20 -mx-4 bg-slate-50/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <SeoChecker checks={checks} variant="banner" />
+      </div>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-4">
@@ -449,7 +617,7 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
             id="post-body"
             ref={editorRef}
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={handleBodyChange}
             onKeyDown={handleEditorKeyDown}
             rows={22}
             className="mt-3 w-full resize-y rounded-lg border border-line bg-white p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-slate-300 focus:border-brand focus:outline-none"
@@ -482,7 +650,7 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
         </div>
       </div>
 
-      <div className="space-y-4 xl:sticky xl:top-24 xl:self-start">
+      <div className="space-y-4 xl:sticky xl:top-[225px] xl:self-start">
         <div className="card p-4">
           <h2 className="text-xs font-semibold text-ink">Publication</h2>
           <div className="mt-3">

@@ -68,7 +68,7 @@ function LogoutButton({ role }: { role: "admin" | "writer" }) {
       type="button"
       onClick={logout}
       disabled={busy}
-      className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-ink disabled:opacity-60"
+      className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-white px-2.5 text-xs font-semibold text-red-600 transition hover:border-red-200 hover:bg-red-50 disabled:opacity-60"
     >
       <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
       {busy ? "Signing out…" : "Sign out"}
@@ -241,6 +241,7 @@ export function PanelShell({
                   className="h-9 w-9 rounded-full border border-line object-cover"
                 />
               </Link>
+              <LogoutButton role={role} />
             </div>
           </div>
         </header>

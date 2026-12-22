@@ -64,27 +64,28 @@ export function SeoChecker({
             {passed}/{checks.length} passing ({pct}%)
           </span>
         </div>
-        <ul className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <ul className="grid grid-cols-2 gap-1.5 p-2 sm:grid-cols-3 lg:grid-cols-5">
           {checks.map((check) => (
             <li
               key={check.id}
+              title={check.detail}
               className={cn(
-                "flex items-start gap-2 rounded-lg border px-2.5 py-2 transition-colors",
+                "flex items-center gap-1.5 rounded-lg border px-2 py-1.5 transition-colors",
                 CHIP_STYLES[check.status],
               )}
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold",
+                  "flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold",
                   ICON_STYLES[check.status],
                 )}
               >
                 {ICONS[check.status]}
               </span>
               <div className="min-w-0">
-                <p className="truncate text-[11px] font-semibold text-ink">{check.label}</p>
-                <p className="line-clamp-2 text-[10px] leading-snug text-slate-600">{check.detail}</p>
+                <p className="truncate text-[11px] font-semibold leading-tight text-ink">{check.label}</p>
+                <p className="hidden truncate text-[10px] leading-tight text-slate-600 sm:block">{check.detail}</p>
               </div>
             </li>
           ))}

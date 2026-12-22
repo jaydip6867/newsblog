@@ -3,6 +3,7 @@ import { ArrowRight, Clock, PenLine, Zap } from "lucide-react";
 import { BlogCard } from "@/components/ui/BlogCard";
 import { useCatalog } from "@/context/CatalogContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { imageSize, responsiveImageProps } from "@/lib/image-dimensions";
 import { getPublishedPostsFromCatalog } from "@/lib/catalog-helpers";
 import { Link } from "@/lib/next-compat";
 import type { PostDetail } from "@/lib/types";
@@ -63,9 +64,12 @@ export function HomePage() {
               >
                 <img
                   src={heroPost.image}
+                  {...responsiveImageProps(heroPost.image, "(max-width: 1024px) 100vw, 760px")}
                   alt={heroPost.imageAlt ?? heroPost.title}
-                  width={900}
-                  height={506}
+                  width={imageSize(heroPost.image)?.width ?? 1200}
+                  height={imageSize(heroPost.image)?.height ?? 800}
+                  fetchPriority="high"
+                  decoding="async"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
               </Link>

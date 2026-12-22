@@ -1,0 +1,249 @@
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { LoaderCircle, Lock, Mail } from "lucide-react";
+import { apiFetch } from "@/lib/api";
+import { Link } from "@/lib/next-compat";
+
+export function ForgotPasswordPage() {
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await apiFetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = (await response.json()) as { message?: string; error?: string };
+      if (!response.ok) {
+        setError(data.error ?? "Could not process your request.");
+        return;
+      }
+      setNotice(data.message ?? "If an active account matches that email, we sent a password reset link.");
+      setEmail("");
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
+      <div className="mx-auto max-w-md">
+        <Link href="/" className="flex items-center justify-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink font-serif text-lg text-white">
+            M
+          </span>
+          <span className="font-serif text-xl font-semibold tracking-tight text-ink">Meridian Press</span>
+        </Link>
+
+        <div className="card mt-6 p-6 sm:p-7">
+          <p className="eyebrow">Account recovery</p>
+          <h1 className="mt-1 font-serif text-2xl text-ink">Forgot your password?</h1>
+          <p className="mt-1 text-sm text-muted">
+            Enter your account email and we will send you a single-use reset link valid for 30 minutes.
+          </p>
+
+          <form onSubmit={submit} className="mt-5 space-y-4">
+            <div>
+              <label htmlFor="forgot-email" className="mb-1.5 block text-xs font-semibold text-ink">
+                Email address
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                <input
+                  id="forgot-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="field pl-9"
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                />
+              </div>
+            </div>
+
+            {error ? (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
+                {error}
+              </p>
+            ) : null}
+            {notice ? (
+              <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700" role="status">
+                {notice}
+              </p>
+            ) : null}
+
+            <button type="submit" disabled={busy} className="btn btn-primary w-full">
+              {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
+              Send reset link
+            </button>
+          </form>
+
+          <div className="mt-5 flex items-center justify-center gap-4 border-t border-line pt-4 text-xs text-muted">
+            <Link href="/writer/login" className="font-semibold text-brand hover:underline">
+              Writer login
+            </Link>
+            <Link href="/admin/login" className="font-semibold text-brand hover:underline">
+              Admin login
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ResetPasswordPage() {
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token") ?? "";
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+    if (!token) {
+      setError("Reset token is missing. Request a new password reset link.");
+      return;
+    }
+    if (password.length < 8) {
+      setError("Use at least 8 characters for your new password.");
+      return;
+    }
+    if (password !== confirm) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await apiFetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, password }),
+      });
+      const data = (await response.json()) as { message?: string; error?: string };
+      if (!response.ok) {
+        setError(data.error ?? "Could not reset password.");
+        return;
+      }
+      setNotice(data.message ?? "Your password has been updated. You can now sign in.");
+      setPassword("");
+      setConfirm("");
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
+      <div className="mx-auto max-w-md">
+        <Link href="/" className="flex items-center justify-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink font-serif text-lg text-white">
+            M
+          </span>
+          <span className="font-serif text-xl font-semibold tracking-tight text-ink">Meridian Press</span>
+        </Link>
+
+        <div className="card mt-6 p-6 sm:p-7">
+          <p className="eyebrow">Account recovery</p>
+          <h1 className="mt-1 font-serif text-2xl text-ink">Set a new password</h1>
+          <p className="mt-1 text-sm text-muted">
+            Choose a strong password with at least 8 characters.
+          </p>
+
+          {!token ? (
+            <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-xs text-amber-800">
+              This reset link is missing a token.{" "}
+              <Link href="/forgot-password" className="font-semibold underline">
+                Request a new reset link
+              </Link>
+              .
+            </div>
+          ) : (
+            <form onSubmit={submit} className="mt-5 space-y-4">
+              <div>
+                <label htmlFor="reset-password" className="mb-1.5 block text-xs font-semibold text-ink">
+                  New password
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                  <input
+                    id="reset-password"
+                    type="password"
+                    required
+                    minLength={8}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="field pl-9"
+                    placeholder="At least 8 characters"
+                    autoComplete="new-password"
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="reset-confirm" className="mb-1.5 block text-xs font-semibold text-ink">
+                  Confirm new password
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                  <input
+                    id="reset-confirm"
+                    type="password"
+                    required
+                    minLength={8}
+                    value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    className="field pl-9"
+                    placeholder="Re-enter your password"
+                    autoComplete="new-password"
+                  />
+                </div>
+              </div>
+
+              {error ? (
+                <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
+                  {error}
+                </p>
+              ) : null}
+              {notice ? (
+                <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700" role="status">
+                  {notice}
+                </p>
+              ) : null}
+
+              <button type="submit" disabled={busy} className="btn btn-primary w-full">
+                {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
+                Update password
+              </button>
+            </form>
+          )}
+
+          <div className="mt-5 flex items-center justify-center gap-4 border-t border-line pt-4 text-xs text-muted">
+            <Link href="/writer/login" className="font-semibold text-brand hover:underline">
+              Writer login
+            </Link>
+            <Link href="/admin/login" className="font-semibold text-brand hover:underline">
+              Admin login
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

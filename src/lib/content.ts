@@ -368,12 +368,13 @@ export function runSeoChecks(input: {
 
 export function formatDate(
   value: string | Date | null | undefined,
-  options?: { month?: "short" | "long"; year?: "numeric" | "2-digit" },
+  options?: { month?: "short" | "long"; year?: "numeric" | "2-digit"; lang?: string },
 ): string {
   if (!value) return "Draft";
   const date = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(date.getTime())) return "Draft";
-  return new Intl.DateTimeFormat("en-US", {
+  const locale = options?.lang === "hi" ? "hi-IN" : options?.lang === "gu" ? "gu-IN" : "en-US";
+  return new Intl.DateTimeFormat(locale, {
     month: options?.month ?? "long",
     day: "numeric",
     year: options?.year ?? "numeric",

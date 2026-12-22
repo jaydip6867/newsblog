@@ -1,6 +1,6 @@
 import type { Block } from "@/lib/content";
 import { assignHeadingIds } from "@/lib/content";
-import { imageSize } from "@/lib/image-dimensions";
+import { imageSize, responsiveImageProps } from "@/lib/image-dimensions";
 import { AdSlot } from "./AdSlot";
 import { RichText } from "./RichText";
 
@@ -72,6 +72,7 @@ export function ArticleBody({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={block.src}
+                  {...responsiveImageProps(block.src, "(max-width: 768px) 100vw, 720px")}
                   alt={block.alt}
                   width={size?.width}
                   height={size?.height}

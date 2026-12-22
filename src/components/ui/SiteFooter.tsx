@@ -36,12 +36,12 @@ export function SiteFooter({ categories }: { categories: CategoryItem[] }) {
               <h2 className="mt-0 mb-3 font-display text-[0.95rem] font-bold text-white">
                 {t.sections}
               </h2>
-              <ul className="space-y-1.5">
+              <ul className="space-y-0.5 sm:space-y-1.5">
                 {parents.map((parent) => (
                   <li key={parent.id}>
                     <Link
                       href={`/category/${parent.slug}`}
-                      className="block text-[0.9rem] text-slate-400 transition-colors hover:text-white"
+                      className="block py-2 text-[0.9rem] text-slate-400 transition-colors hover:text-white sm:py-0"
                     >
                       {tx(parent.name)}
                     </Link>
@@ -54,29 +54,29 @@ export function SiteFooter({ categories }: { categories: CategoryItem[] }) {
               <h2 className="mt-0 mb-3 font-display text-[0.95rem] font-bold text-white">
                 {t.complianceInfo}
               </h2>
-              <ul className="space-y-1.5 text-[0.9rem]">
+              <ul className="space-y-0.5 text-[0.9rem] sm:space-y-1.5">
                 <li>
-                  <Link href="/about" className="block text-slate-400 transition-colors hover:text-white">
+                  <Link href="/about" className="block py-2 text-slate-400 transition-colors hover:text-white sm:py-0">
                     {t.aboutUs}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="block text-slate-400 transition-colors hover:text-white">
+                  <Link href="/contact" className="block py-2 text-slate-400 transition-colors hover:text-white sm:py-0">
                     {t.contactUs}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/privacy-policy" className="block text-slate-400 transition-colors hover:text-white">
+                  <Link href="/privacy-policy" className="block py-2 text-slate-400 transition-colors hover:text-white sm:py-0">
                     {t.privacyPolicy}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/terms" className="block text-slate-400 transition-colors hover:text-white">
+                  <Link href="/terms" className="block py-2 text-slate-400 transition-colors hover:text-white sm:py-0">
                     {t.terms}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/disclaimer" className="block text-slate-400 transition-colors hover:text-white">
+                  <Link href="/disclaimer" className="block py-2 text-slate-400 transition-colors hover:text-white sm:py-0">
                     {t.disclaimer}
                   </Link>
                 </li>
@@ -87,24 +87,24 @@ export function SiteFooter({ categories }: { categories: CategoryItem[] }) {
               <h2 className="mt-0 mb-3 font-display text-[0.95rem] font-bold text-white">
                 {t.platformSeo}
               </h2>
-              <ul className="space-y-1.5 text-[0.9rem]">
+              <ul className="space-y-0.5 text-[0.9rem] sm:space-y-1.5">
                 <li>
-                  <Link href="/writer" className="block text-slate-400 transition-colors hover:text-white">
+                  <Link href="/writer" className="block py-2 text-slate-400 transition-colors hover:text-white sm:py-0">
                     {t.writerPanel}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/admin" className="block text-slate-400 transition-colors hover:text-white">
+                  <Link href="/admin" className="block py-2 text-slate-400 transition-colors hover:text-white sm:py-0">
                     {t.adminPanel}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/sitemap.xml" className="block text-slate-400 transition-colors hover:text-white">
+                  <Link href="/sitemap.xml" className="block py-2 text-slate-400 transition-colors hover:text-white sm:py-0">
                     {t.dynamicSitemap}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/robots.txt" className="block text-slate-400 transition-colors hover:text-white">
+                  <Link href="/robots.txt" className="block py-2 text-slate-400 transition-colors hover:text-white sm:py-0">
                     {t.robotsTxt}
                   </Link>
                 </li>

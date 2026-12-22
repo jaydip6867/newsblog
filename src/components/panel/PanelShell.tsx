@@ -32,6 +32,7 @@ const NAV: Record<"admin" | "writer", NavEntry[]> = {
     { label: "Dashboard", href: "/writer/dashboard", icon: LayoutDashboard },
     { label: "New post", href: "/writer/editor", icon: SquarePen },
     { label: "My posts", href: "/writer/posts", icon: FileText },
+    { label: "My media", href: "/writer/media", icon: Image },
     { label: "Profile settings", href: "/writer/profile", icon: UserRound },
   ],
   admin: [

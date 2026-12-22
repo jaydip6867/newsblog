@@ -3,16 +3,16 @@ import { Clock } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/content";
-import { imageSize } from "@/lib/image-dimensions";
+import { imageSize, responsiveImageProps } from "@/lib/image-dimensions";
 import type { PostCard } from "@/lib/types";
 
 type Variant = "hero" | "default" | "compact" | "list" | "opinion";
 
 function Meta({ post, className }: { post: PostCard; className?: string }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   return (
     <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500", className)}>
-      <time dateTime={post.publishedAt ?? undefined}>{formatDate(post.publishedAt)}</time>
+      <time dateTime={post.publishedAt ?? undefined}>{formatDate(post.publishedAt, { lang })}</time>
       <span aria-hidden="true">·</span>
       <span className="inline-flex items-center gap-1">
         <Clock className="h-3 w-3" aria-hidden="true" />
@@ -45,7 +45,7 @@ export function BlogCard({
   titleAs?: "h2" | "h3" | "h4";
   className?: string;
 }) {
-  const { t, tx } = useLanguage();
+  const { lang, t, tx } = useLanguage();
   if (variant === "opinion") {
     return (
       <article className={cn("flex h-full flex-col rounded-xl border border-white/15 bg-white/5 p-6", className)}>
@@ -57,7 +57,7 @@ export function BlogCard({
         </TitleTag>
         <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-300">{tx(post.excerpt)}</p>
         <div className="mt-auto pt-5 text-xs text-slate-400">
-          {post.author.name} · {formatDate(post.publishedAt, { month: "short", year: "2-digit" })}
+          {post.author.name} · {formatDate(post.publishedAt, { month: "short", year: "2-digit", lang })}
         </div>
       </article>
     );
@@ -136,6 +136,10 @@ export function BlogCard({
         <Link href={`/blog/${post.slug}`} className="block aspect-[16/9] overflow-hidden">
           <img
             src={post.image}
+            {...responsiveImageProps(
+              post.image,
+              isHero ? "(max-width: 1024px) 100vw, 760px" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px",
+            )}
             alt={post.imageAlt ?? post.title}
             width={size?.width}
             height={size?.height}

@@ -167,10 +167,18 @@
   box-shadow: 0 1px 4px rgba(29, 78, 216, 0.25);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .lang-btn {
-    font-size: 0.7rem;
-    padding: 0.2rem 0.42rem;
+    font-size: 0.74rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.25rem 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn {
+    min-height: 44px;
   }
 }
 

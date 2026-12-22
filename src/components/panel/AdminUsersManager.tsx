@@ -151,7 +151,7 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
                   <span className="text-sm text-ink">{user.postCount}</span>
                 </TableCell>
                 <TableCell>
-                  <StatusBadge status={user.status} label={user.status === "active" ? "Active" : "Blocked"} />
+                  <StatusBadge status={user.status ?? "active"} label={user.status === "blocked" ? "Blocked" : "Active"} />
                 </TableCell>
                 <TableCell>
                   <span className="text-xs text-muted">

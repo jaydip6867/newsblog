@@ -11,11 +11,24 @@ export function AboutPage() {
   const { t, tx } = useLanguage();
   if (!catalog) return null;
   const page = catalog.pages.find((p) => p.slug === "about");
-  const writers = catalog.users.filter((u) => u.status === "active");
+  const writers = catalog.users.filter((u) => !u.status || u.status === "active");
 
   return (
     <div>
-      {page ? <StaticPage page={page} /> : null}
+      {page ? (
+        <StaticPage page={page} />
+      ) : (
+        <section className="shell pb-4 pt-8">
+          <Breadcrumbs items={[{ label: t.about }]} />
+          <p className="eyebrow mt-6">Meridian Press</p>
+          <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-4xl">
+            {tx("About Meridian Press")}
+          </h1>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
+            {tx("An independent publication dedicated to clear, practical writing about technology, business, lifestyle and personal ideas.")}
+          </p>
+        </section>
+      )}
       <section className="shell pb-12 pt-4">
         <h2 className="font-serif text-2xl text-ink">{t.editorialTeam}</h2>
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -25,11 +38,16 @@ export function AboutPage() {
                 <img
                   src={writer.avatar ?? "/images/author-elena.webp"}
                   alt={writer.name}
+                  loading="lazy"
                   className="h-12 w-12 rounded-full object-cover"
                 />
                 <div className="min-w-0">
                   <div className="font-display font-bold text-ink">{writer.name}</div>
-                  <div className="text-xs text-muted capitalize">{writer.role === "admin" ? t.editorInChief : t.contributingWriter}</div>
+                  <div className="text-xs text-muted capitalize">
+                    {writer.title === "Editor-in-chief" || writer.role === "admin"
+                      ? t.editorInChief
+                      : t.contributingWriter}
+                  </div>
                 </div>
               </div>
               {writer.bio ? <p className="mt-3 line-clamp-2 text-sm text-muted">{tx(writer.bio)}</p> : null}

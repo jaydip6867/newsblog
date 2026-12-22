@@ -16,12 +16,13 @@ export type TagItem = { id: number; name: string; slug: string };
 export type AuthorItem = {
   id: number;
   username: string;
-  email: string;
+  email?: string;
   name: string;
   avatar: string | null;
   bio: string | null;
-  role: Role;
-  status: string;
+  role?: Role;
+  status?: string;
+  title?: string;
   website: string | null;
   twitter: string | null;
   linkedin: string | null;
@@ -70,6 +71,7 @@ export type UserListItem = AuthorItem & {
 
 export type MediaItem = {
   id: number;
+  ownerId?: number | null;
   url: string;
   alt: string;
   caption: string | null;

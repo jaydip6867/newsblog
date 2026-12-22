@@ -14,7 +14,7 @@ export function Comments({
   postSlug: string;
   comments: CommentItem[];
 }) {
-  const { t, tx } = useLanguage();
+  const { lang, t, tx } = useLanguage();
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -76,7 +76,7 @@ export function Comments({
                 <div>
                   <p className="text-sm font-semibold text-ink">{comment.name}</p>
                   <time dateTime={comment.createdAt} className="text-[11px] text-slate-500">
-                    {formatDate(comment.createdAt, { month: "short", year: "2-digit" })}
+                    {formatDate(comment.createdAt, { month: "short", year: "2-digit", lang })}
                   </time>
                 </div>
               </div>

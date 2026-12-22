@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatDate } from "@/lib/content";
 import type { PageItem } from "@/lib/types";
@@ -13,7 +14,23 @@ export function StaticPage({
   page: PageItem;
   adCodes?: Partial<Record<"header" | "sidebar" | "in-content" | "footer", string>>;
 }) {
-  const { t, tx, txBlocks } = useLanguage();
+  const { lang, t, tx, txBlocks, ensureTranslated } = useLanguage();
+
+  useEffect(() => {
+    if (lang === "en") return;
+    const texts: string[] = [page.title, page.description];
+    for (const block of page.content) {
+      if (block.type === "p" || block.type === "h2" || block.type === "h3" || block.type === "h4") {
+        texts.push(block.text);
+      } else if (block.type === "ul" || block.type === "ol") {
+        texts.push(...block.items);
+      } else if (block.type === "quote") {
+        texts.push(block.text);
+      }
+    }
+    void ensureTranslated(texts);
+  }, [page, lang, ensureTranslated]);
+
   const translatedBlocks = txBlocks(page.content);
   return (
     <div className="shell py-8">
@@ -27,7 +44,7 @@ export function StaticPage({
               <p className="mt-3 text-base leading-relaxed text-muted">{tx(page.description)}</p>
             ) : null}
             <p className="mt-4 text-xs text-slate-500">
-              {t.lastUpdated} <time dateTime={page.updatedAt}>{formatDate(page.updatedAt)}</time>
+              {t.lastUpdated} <time dateTime={page.updatedAt}>{formatDate(page.updatedAt, { lang })}</time>
             </p>
           </header>
           <div className="mt-8">

@@ -37,7 +37,15 @@ export function AuthorPage() {
               className="h-24 w-24 shrink-0 rounded-2xl border border-line object-cover sm:h-28 sm:w-28"
             />
             <div className="min-w-0">
-              <p className="eyebrow">{author.role === "admin" ? t.editorInChief : t.contributingWriter}</p>
+              <p className="eyebrow">
+                {author.title
+                  ? author.title === "Editor-in-chief"
+                    ? t.editorInChief
+                    : t.contributingWriter
+                  : author.role === "admin"
+                    ? t.editorInChief
+                    : t.contributingWriter}
+              </p>
               <h1 className="mt-1 font-serif text-3xl leading-tight text-ink sm:text-4xl">{author.name}</h1>
               <p className="mt-1 text-xs text-slate-500">@{author.username}</p>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{tx(author.bio ?? "")}</p>

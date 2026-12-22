@@ -19,7 +19,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
   const [mobileOpen, setMobileOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState<number | null>(null);
   const [query, setQuery] = useState("");
-  const { lang, setLang, t, tx } = useLanguage();
+  const { lang, setLang, t, tx, translating } = useLanguage();
   const pathname = usePathname();
   const navigate = useNavigate();
 
@@ -184,7 +184,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
               <Link
                 href="/search"
                 aria-label={t.searchPlaceholder}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-muted text-muted transition-colors hover:text-brand 2xl:hidden"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface-muted text-muted transition-colors hover:text-brand sm:h-9 sm:w-9 2xl:hidden"
               >
                 <Search className="h-[15px] w-[15px]" aria-hidden="true" />
               </Link>
@@ -227,7 +227,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
 
             <button
               type="button"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink xl:hidden"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line text-ink sm:h-9 sm:w-9 xl:hidden"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((open) => !open)}
@@ -307,6 +307,15 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
           </div>
         ) : null}
       </div>
+      {translating && lang !== "en" ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="border-t border-blue-100 bg-brand-soft/90 px-4 py-1 text-center text-[11px] font-medium text-brand"
+        >
+          {t.translating}
+        </div>
+      ) : null}
     </header>
     </>
   );

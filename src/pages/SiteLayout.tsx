@@ -48,7 +48,7 @@ export function SiteLayout() {
         user={user}
         latestBrief={latestBrief}
       />
-      <main id="main" className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         <div className="shell py-4">
           <AdSlot
             variant="header"

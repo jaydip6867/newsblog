@@ -221,9 +221,16 @@ export function AuthForm({
               </div>
             </div>
             <div>
-              <label htmlFor="auth-password" className="mb-1.5 block text-xs font-semibold text-ink">
-                Password
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="auth-password" className="block text-xs font-semibold text-ink">
+                  Password
+                </label>
+                {isLogin ? (
+                  <Link href="/forgot-password" className="text-[11px] font-semibold text-brand hover:underline">
+                    Forgot password?
+                  </Link>
+                ) : null}
+              </div>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                 <input

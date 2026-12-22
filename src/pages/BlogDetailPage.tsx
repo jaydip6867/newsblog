@@ -13,6 +13,7 @@ import { useCatalog } from "@/context/CatalogContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { getPublishedPostsFromCatalog, getRelatedPostsFromCatalog } from "@/lib/catalog-helpers";
 import { formatDate } from "@/lib/content";
+import { imageSize, responsiveImageProps } from "@/lib/image-dimensions";
 import { Link } from "@/lib/next-compat";
 import { NotFoundPage } from "@/pages/StaticPages";
 
@@ -123,13 +124,13 @@ export function BlogDetailPage() {
             </Link>
             <span aria-hidden="true">·</span>
             <span>
-              {t.published} <time dateTime={post.publishedAt ?? undefined}>{formatDate(post.publishedAt)}</time>
+              {t.published} <time dateTime={post.publishedAt ?? undefined}>{formatDate(post.publishedAt, { lang })}</time>
             </span>
             {updatedLabel ? (
               <>
                 <span aria-hidden="true">·</span>
                 <span>
-                  {t.updated} <time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>
+                  {t.updated} <time dateTime={post.updatedAt}>{formatDate(post.updatedAt, { lang })}</time>
                 </span>
               </>
             ) : null}
@@ -148,9 +149,12 @@ export function BlogDetailPage() {
           <figure className="mt-8">
             <img
               src={post.image}
+              {...responsiveImageProps(post.image, "(max-width: 1280px) 100vw, 1200px")}
               alt={post.imageAlt ?? post.title}
-              width={1400}
-              height={933}
+              width={imageSize(post.image)?.width ?? 1200}
+              height={imageSize(post.image)?.height ?? 800}
+              fetchPriority="high"
+              decoding="async"
               className="aspect-[16/9] w-full rounded-2xl border border-line object-cover"
             />
             {post.imageCaption ? (

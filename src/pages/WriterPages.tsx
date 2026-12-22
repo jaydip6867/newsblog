@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Clock, Eye, FileText, PenLine } from "lucide-react";
+import { AdminMediaManager } from "@/components/panel/AdminMediaManager";
 import { AuthForm } from "@/components/panel/AuthForm";
 import { KpiCard } from "@/components/panel/KpiCard";
 import { PanelShell } from "@/components/panel/PanelShell";
@@ -116,6 +117,13 @@ export function WriterEditorPage() {
       media={catalog.media}
     />
   );
+}
+
+export function WriterMediaPage() {
+  const { catalog } = useCatalog();
+  const user = usePanelUser();
+  if (!catalog || !user) return null;
+  return <AdminMediaManager media={catalog.media} />;
 }
 
 export function WriterProfilePage() {

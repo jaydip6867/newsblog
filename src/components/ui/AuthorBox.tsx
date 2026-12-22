@@ -27,7 +27,13 @@ export function AuthorBox({ author }: { author: AuthorItem }) {
             </Link>
           </h3>
           <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-            {author.role === "admin" ? t.editorInChief : t.contributingWriter}
+            {author.title
+              ? author.title === "Editor-in-chief"
+                ? t.editorInChief
+                : t.contributingWriter
+              : author.role === "admin"
+                ? t.editorInChief
+                : t.contributingWriter}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-muted">{tx(author.bio ?? "")}</p>
           <div className="mt-3 flex flex-wrap items-center gap-3">

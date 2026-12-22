@@ -48,7 +48,8 @@ export function SearchPage() {
     }
   }
 
-  const writers = catalog.users.filter((user) => user.role === "writer");
+  const publishedAuthorIds = new Set(published.map((post) => post.author.id));
+  const authors = catalog.users.filter((user) => publishedAuthorIds.has(user.id));
   const parents = catalog.categories.filter((item) => !item.parentId);
 
   function handleFilterSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -109,7 +110,7 @@ export function SearchPage() {
           </label>
           <select id="filter-author" name="author" defaultValue={author} className="field">
             <option value="">{t.allAuthors}</option>
-            {writers.map((writer) => (
+            {authors.map((writer) => (
               <option key={writer.id} value={writer.username}>
                 {writer.name}
               </option>

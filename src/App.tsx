@@ -17,6 +17,7 @@ import { AuthorPage } from "@/pages/AuthorPage";
 import { BlogDetailPage } from "@/pages/BlogDetailPage";
 import { CategoryPage } from "@/pages/CategoryPage";
 import { HomePage } from "@/pages/HomePage";
+import { ForgotPasswordPage, ResetPasswordPage } from "@/pages/PasswordResetPages";
 import { SearchPage } from "@/pages/SearchPage";
 import { SiteLayout } from "@/pages/SiteLayout";
 import { AboutPage, ContactPage, LegalRoutePage, NotFoundPage } from "@/pages/StaticPages";
@@ -25,6 +26,7 @@ import {
   WriterEditorPage,
   WriterLayout,
   WriterLoginPage,
+  WriterMediaPage,
   WriterPostsPage,
   WriterProfilePage,
   WriterSignupPage,
@@ -59,12 +61,15 @@ export function App() {
           <Route path="/writer/login" element={<WriterLoginPage />} />
           <Route path="/writer/signup" element={<WriterSignupPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
 
           <Route path="/writer" element={<WriterLayout />}>
             <Route index element={<Navigate to="/writer/dashboard" replace />} />
             <Route path="dashboard" element={<WriterDashboardPage />} />
             <Route path="posts" element={<WriterPostsPage />} />
             <Route path="editor" element={<WriterEditorPage />} />
+            <Route path="media" element={<WriterMediaPage />} />
             <Route path="profile" element={<WriterProfilePage />} />
           </Route>
 

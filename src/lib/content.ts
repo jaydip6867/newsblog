@@ -38,7 +38,7 @@ function splitRow(line: string): string[] {
 }
 
 function isTableSep(line: string): boolean {
-  return /^\|[\s:-]+\|$/.test(line.trim()) && line.includes("-");
+  return /^\|[\s:|-]+\|$/.test(line.trim()) && line.includes("-");
 }
 
 /** Parse the lightweight semantic markup used by writers and the CMS. */

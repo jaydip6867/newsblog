@@ -337,13 +337,21 @@ export function runSeoChecks(input: {
   const metaTitle = input.metaTitle || input.title;
   const metaDescription = input.metaDescription;
 
+  const trimmedTitle = input.title.trim();
+  const hasBodyH1 = blocks.some(
+    (b) => b.type === ("h1" as never) || (b.type === "p" && /^#\s+/.test(b.text.trim())),
+  );
   checks.push({
     id: "h1",
     label: "Single <h1> per page",
-    detail: h2 + h3 + h4 === 0 || true
-      ? "Title renders as the page's only <h1>"
-      : "Heading levels need attention",
-    status: blocks.some((b) => b.type === "h1" as never) ? "fail" : "pass",
+    detail: hasBodyH1
+      ? "Remove # H1 from the body — post title is the only <h1>"
+      : !trimmedTitle
+        ? "Add a post title (5+ chars) to create your page's <h1>"
+        : trimmedTitle.length < 5
+          ? "Title is short — aim for at least 5 characters"
+          : "Title renders as the page's only <h1>",
+    status: hasBodyH1 || !trimmedTitle ? "fail" : trimmedTitle.length < 5 ? "warn" : "pass",
   });
 
   checks.push({

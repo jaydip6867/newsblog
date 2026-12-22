@@ -273,6 +273,19 @@ function SlotEditor({
   );
 }
 
+function serializeCurationState(
+  hero: ScheduledSlot | null,
+  catSlots: Record<string, (ScheduledSlot | null)[]>,
+  parentOrder: number[],
+): string {
+  const categories: Record<string, ScheduledSlot[]> = {};
+  for (const key of Object.keys(catSlots).sort()) {
+    const list = (catSlots[key] ?? []).filter((s): s is ScheduledSlot => s !== null).slice(0, 3);
+    if (list.length) categories[key] = list;
+  }
+  return JSON.stringify({ hero: hero ?? null, categories, homeCategoryOrder: parentOrder });
+}
+
 export function AdminCurationManager({
   settings,
   categories,
@@ -305,6 +318,24 @@ export function AdminCurationManager({
     const missing = parentCategories.map((c) => c.id).filter((id) => !existing.includes(id));
     return [...existing, ...missing];
   });
+
+  const currentSnapshot = useMemo(
+    () => serializeCurationState(hero, catSlots, parentOrder),
+    [hero, catSlots, parentOrder],
+  );
+  const [savedSnapshot, setSavedSnapshot] = useState(() => {
+    const map: Record<string, (ScheduledSlot | null)[]> = {};
+    for (const cat of categories) {
+      const saved = initial.categories[String(cat.id)] ?? [];
+      map[String(cat.id)] = [saved[0] ?? null, saved[1] ?? null, saved[2] ?? null];
+    }
+    const existing = initial.homeCategoryOrder.filter((id) =>
+      parentCategories.some((c) => c.id === id),
+    );
+    const missing = parentCategories.map((c) => c.id).filter((id) => !existing.includes(id));
+    return serializeCurationState(initial.hero, map, [...existing, ...missing]);
+  });
+  const isDirty = currentSnapshot !== savedSnapshot;
 
   const [catFilter, setCatFilter] = useState<"all" | "parents" | "sub">("all");
   const [busy, setBusy] = useState(false);
@@ -408,6 +439,7 @@ export function AdminCurationManager({
         setError(data.error ?? "Could not save homepage & category layout.");
         return;
       }
+      setSavedSnapshot(currentSnapshot);
       await refresh();
       setMessage("Homepage & category schedule saved! Changes are live right now.");
     } catch {
@@ -432,10 +464,22 @@ export function AdminCurationManager({
             to normal published blogs in each category.
           </p>
         </div>
-        <button type="button" onClick={saveCuration} disabled={busy} className="btn btn-primary shrink-0">
-          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          Save schedule
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          {isDirty ? (
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
+              Unsaved changes
+            </span>
+          ) : null}
+          <button
+            type="button"
+            onClick={saveCuration}
+            disabled={busy || !isDirty}
+            className="btn btn-primary shrink-0 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            Save schedule
+          </button>
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-4">
@@ -616,8 +660,18 @@ export function AdminCurationManager({
         </div>
       </section>
 
-      <div className="flex justify-end border-t border-line pt-4">
-        <button type="button" onClick={saveCuration} disabled={busy} className="btn btn-primary">
+      <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
+        {isDirty ? (
+          <span className="text-xs font-medium text-amber-700">You have unsaved changes</span>
+        ) : (
+          <span className="text-xs text-slate-400">All changes saved</span>
+        )}
+        <button
+          type="button"
+          onClick={saveCuration}
+          disabled={busy || !isDirty}
+          className="btn btn-primary disabled:cursor-not-allowed disabled:opacity-50"
+        >
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Save schedule
         </button>

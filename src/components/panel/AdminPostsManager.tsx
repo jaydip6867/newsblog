@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { Check, CircleX, LoaderCircle, Pencil, Search, Star, Trash } from "lucide-react";
 import { ArticleBody } from "@/components/ui/ArticleBody";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { useCatalog } from "@/context/CatalogContext";
 import { apiFetch } from "@/lib/api";
 import { formatDate, runSeoChecks } from "@/lib/content";
 import { cn } from "@/lib/cn";
@@ -30,6 +31,7 @@ export function AdminPostsManager({
   initialReviewId?: number;
 }) {
   const router = useRouter();
+  const { refresh } = useCatalog();
   const [tab, setTab] = useState<"all" | PostStatus>("all");
   const [query, setQuery] = useState("");
   const [review, setReview] = useState<PostDetail | null>(
@@ -73,7 +75,7 @@ export function AdminPostsManager({
       setReview(null);
       setRejecting(false);
       setFeedback("");
-      router.refresh();
+      await refresh();
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -93,7 +95,7 @@ export function AdminPostsManager({
       }
       setMessage("Post deleted.");
       setReview(null);
-      router.refresh();
+      await refresh();
     } finally {
       setBusy(false);
     }
@@ -206,6 +208,14 @@ export function AdminPostsManager({
                 </TableCell>
                 <TableCell className="px-4">
                   <div className="flex items-center justify-end gap-1">
+                    <Link
+                      href={`/admin/editor?post=${post.id}`}
+                      className="btn btn-secondary px-2.5 text-xs"
+                      aria-label={`Edit ${post.title}`}
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      Edit
+                    </Link>
                     <button
                       type="button"
                       onClick={() => {

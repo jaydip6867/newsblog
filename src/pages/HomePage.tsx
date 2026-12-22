@@ -1,22 +1,40 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Clock, PenLine, Zap } from "lucide-react";
 import { BlogCard } from "@/components/ui/BlogCard";
 import { useCatalog } from "@/context/CatalogContext";
 import { useLanguage } from "@/context/LanguageContext";
+import {
+  orderParentCategories,
+  parseSiteCuration,
+  resolveCategoryPosts,
+  resolveHeroPost,
+} from "@/lib/curation";
 import { imageSize, responsiveImageProps } from "@/lib/image-dimensions";
 import { getPublishedPostsFromCatalog } from "@/lib/catalog-helpers";
 import { Link } from "@/lib/next-compat";
 import type { PostDetail } from "@/lib/types";
 
-function pickFeatured(posts: PostDetail[]): PostDetail[] {
-  const featured = posts.filter((post) => post.featured);
-  const rest = posts.filter((post) => !post.featured);
-  return [...featured, ...rest];
-}
-
 export function HomePage() {
-  const { catalog } = useCatalog();
+  const { catalog, refresh } = useCatalog();
   const { lang, t, tx, ensureTranslated } = useLanguage();
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const sync = () => {
+      setNowMs(Date.now());
+      if (document.visibilityState === "visible") {
+        void refresh({ passive: true });
+      }
+    };
+    const id = window.setInterval(sync, 30_000);
+    window.addEventListener("focus", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener("focus", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [refresh]);
 
   useEffect(() => {
     if (!catalog || lang === "en") return;
@@ -31,8 +49,8 @@ export function HomePage() {
   if (!catalog) return null;
 
   const posts = getPublishedPostsFromCatalog(catalog);
-  const ordered = pickFeatured(posts);
-  const heroPost = ordered[0] ?? posts[0];
+  const curation = parseSiteCuration(catalog.settings.site_curation);
+  const heroPost = resolveHeroPost(posts, curation, nowMs);
   const spotlightPosts = posts
     .filter((post) => post.featured && post.id !== heroPost?.id)
     .slice(0, 3);
@@ -41,7 +59,10 @@ export function HomePage() {
   const quickSnippets = posts.filter((post) => !usedInHero.has(post.id)).slice(0, 4);
   const latestPosts = posts.slice(0, 6);
 
-  const parents = catalog.categories.filter((category) => !category.parentId);
+  const parents = orderParentCategories(
+    catalog.categories.filter((category) => !category.parentId),
+    curation,
+  );
 
   function postsForParent(parentId: number): PostDetail[] {
     if (!catalog) return [];
@@ -49,7 +70,7 @@ export function HomePage() {
       .filter((category) => category.parentId === parentId)
       .map((category) => category.id);
     const allowed = new Set([parentId, ...childIds]);
-    return posts.filter((post) => allowed.has(post.category.id)).slice(0, 3);
+    return resolveCategoryPosts(parentId, allowed, posts, curation, nowMs).slice(0, 3);
   }
 
   return (

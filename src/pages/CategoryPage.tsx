@@ -1,9 +1,11 @@
+import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { BlogCard } from "@/components/ui/BlogCard";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Sidebar } from "@/components/ui/Sidebar";
 import { useCatalog } from "@/context/CatalogContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { parseSiteCuration, resolveCategoryPosts } from "@/lib/curation";
 import {
   getCategoryBySlugFromCatalog,
   getPublishedPostsFromCatalog,
@@ -15,8 +17,27 @@ import { NotFoundPage } from "@/pages/StaticPages";
 export function CategoryPage() {
   const { slug = "" } = useParams();
   const [searchParams] = useSearchParams();
-  const { catalog } = useCatalog();
+  const { catalog, refresh } = useCatalog();
   const { t, tx } = useLanguage();
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const sync = () => {
+      setNowMs(Date.now());
+      if (document.visibilityState === "visible") {
+        void refresh({ passive: true });
+      }
+    };
+    const id = window.setInterval(sync, 30_000);
+    window.addEventListener("focus", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener("focus", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [refresh]);
+
   if (!catalog) return null;
 
   const category = getCategoryBySlugFromCatalog(catalog, slug);
@@ -29,13 +50,14 @@ export function CategoryPage() {
   const childIds = children.map((c) => c.id);
   const allowedIds = new Set([category.id, ...childIds]);
 
-  const allPosts = getPublishedPostsFromCatalog(catalog).filter((post) =>
-    allowedIds.has(post.category.id),
-  );
-
+  const publishedPosts = getPublishedPostsFromCatalog(catalog);
+  const curation = parseSiteCuration(catalog.settings.site_curation);
   const sub = searchParams.get("sub") ?? "";
   const pageParam = Number(searchParams.get("page") ?? "1");
-  const filtered = sub ? allPosts.filter((post) => post.category.slug === sub) : allPosts;
+  const subCategory = sub ? children.find((c) => c.slug === sub) ?? null : null;
+  const filtered = subCategory
+    ? resolveCategoryPosts(subCategory.id, new Set([subCategory.id]), publishedPosts, curation, nowMs)
+    : resolveCategoryPosts(category.id, allowedIds, publishedPosts, curation, nowMs);
   const perPage = 6;
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const currentPage = Math.min(Math.max(1, Number.isFinite(pageParam) ? pageParam : 1), totalPages);

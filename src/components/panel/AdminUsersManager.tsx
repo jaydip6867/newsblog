@@ -172,7 +172,9 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
                 </TableCell>
                 <TableCell className="px-4">
                   <div className="flex items-center justify-end gap-1">
-                    {user.status === "active" ? (
+                    {user.role === "admin" ? (
+                      <span className="px-2 text-xs text-slate-400">Always active</span>
+                    ) : user.status === "active" ? (
                       <button
                         type="button"
                         onClick={() => action(user.id, { action: "deactivate" })}
@@ -196,22 +198,14 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
                     {user.role === "writer" ? (
                       <button
                         type="button"
-                        onClick={() => action(user.id, { action: "make-admin" })}
+                        onClick={() => remove(user)}
                         disabled={busy}
-                        className="btn btn-ghost px-2 text-xs"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                        aria-label={`Delete ${user.name}`}
                       >
-                        Make admin
+                        {busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Trash className="h-3.5 w-3.5" />}
                       </button>
                     ) : null}
-                    <button
-                      type="button"
-                      onClick={() => remove(user)}
-                      disabled={busy}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                      aria-label={`Delete ${user.name}`}
-                    >
-                      {busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Trash className="h-3.5 w-3.5" />}
-                    </button>
                   </div>
                 </TableCell>
               </TableRow>

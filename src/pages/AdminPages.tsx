@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { CheckCircle2, Clock, FileText, Users } from "lucide-react";
 import { AdminCategoriesManager } from "@/components/panel/AdminCategoriesManager";
+import { AdminCurationManager } from "@/components/panel/AdminCurationManager";
 import { AdminMediaManager } from "@/components/panel/AdminMediaManager";
 import { AdminMessagesInbox } from "@/components/panel/AdminMessagesInbox";
 import { AdminPagesManager } from "@/components/panel/AdminPagesManager";
@@ -133,4 +134,16 @@ export function AdminSettingsPage() {
   const { catalog } = useCatalog();
   if (!catalog) return null;
   return <AdminSettingsManager settings={catalog.settings} />;
+}
+
+export function AdminCurationPage() {
+  const { catalog } = useCatalog();
+  if (!catalog) return null;
+  return (
+    <AdminCurationManager
+      settings={catalog.settings}
+      categories={catalog.categories}
+      posts={catalog.posts}
+    />
+  );
 }

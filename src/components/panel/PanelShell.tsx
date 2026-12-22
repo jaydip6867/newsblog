@@ -11,6 +11,7 @@ import {
   Image,
   Inbox,
   LayoutDashboard,
+  LayoutTemplate,
   LogOut,
   Menu,
   Newspaper,
@@ -39,6 +40,7 @@ const NAV: Record<"admin" | "writer", NavEntry[]> = {
   admin: [
     { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
     { label: "Posts & approval", href: "/admin/posts", icon: FileText },
+    { label: "Homepage & featured", href: "/admin/featured", icon: LayoutTemplate },
     { label: "Writers", href: "/admin/users", icon: Users },
     { label: "Categories & tags", href: "/admin/categories", icon: FolderTree },
     { label: "Pages", href: "/admin/pages", icon: Newspaper },

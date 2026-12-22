@@ -570,7 +570,7 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
         authorId: userId,
         ...(action === "submit"
           ? { action: "submit" }
-          : post && (post.status === "rejected" || post.status === "pending")
+          : !isAdminEditor && post && (post.status === "rejected" || post.status === "pending")
             ? { status: "draft" }
             : {}),
       };

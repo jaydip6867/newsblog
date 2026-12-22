@@ -1,4 +1,5 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { CheckCircle2, Clock, FileText, Users } from "lucide-react";
 import { AdminCategoriesManager } from "@/components/panel/AdminCategoriesManager";
 import { AdminMediaManager } from "@/components/panel/AdminMediaManager";
@@ -56,9 +57,40 @@ export function AdminDashboardPage() {
 }
 
 export function AdminPostsPage() {
-  const { catalog } = useCatalog();
+  const { catalog, refresh } = useCatalog();
+  const location = useLocation();
+  const initialNotice = (location.state as { notice?: string } | null)?.notice ?? "";
+  const [notice, setNotice] = useState(initialNotice);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    if (initialNotice) setNotice(initialNotice);
+  }, [initialNotice]);
+
   if (!catalog) return null;
-  return <AdminPostsManager posts={catalog.posts} />;
+  return (
+    <div className="space-y-4">
+      {notice ? (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+        >
+          <span>{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice("")}
+            className="text-xs font-semibold text-emerald-700 hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      ) : null}
+      <AdminPostsManager posts={catalog.posts} />
+    </div>
+  );
 }
 
 export function AdminCategoriesPage() {

@@ -2,7 +2,8 @@
 
 import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
-import { Check, ImagePlus, LoaderCircle, Pencil, Search, Trash } from "lucide-react";
+import { Check, ImagePlus, LoaderCircle, Pencil, Search, Trash, UserRound } from "lucide-react";
+import { useCatalog } from "@/context/CatalogContext";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import type { MediaItem } from "@/lib/types";
@@ -12,6 +13,7 @@ type Filter = "all" | "missing-alt" | "with-alt";
 
 export function AdminMediaManager({ media }: { media: MediaItem[] }) {
   const router = useRouter();
+  const { refresh } = useCatalog();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [addOpen, setAddOpen] = useState(false);
@@ -48,7 +50,7 @@ export function AdminMediaManager({ media }: { media: MediaItem[] }) {
       setMessage("Image added to the library.");
       setAddOpen(false);
       setForm({ url: "", alt: "", caption: "", format: "webp" });
-      router.refresh();
+      await refresh();
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -74,7 +76,7 @@ export function AdminMediaManager({ media }: { media: MediaItem[] }) {
       }
       setMessage(data.message ?? "Image updated.");
       setEditing(null);
-      router.refresh();
+      await refresh();
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -88,7 +90,7 @@ export function AdminMediaManager({ media }: { media: MediaItem[] }) {
     try {
       await apiFetch(`/api/admin/media?id=${item.id}`, { method: "DELETE" });
       setMessage("Image deleted.");
-      router.refresh();
+      await refresh();
     } finally {
       setBusy(false);
     }
@@ -186,6 +188,10 @@ export function AdminMediaManager({ media }: { media: MediaItem[] }) {
               </div>
               <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-slate-600">
                 {item.alt || "No alt text yet"}
+              </p>
+              <p className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-slate-500">
+                <UserRound className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+                <span className="truncate">Uploaded by {item.uploaderName ?? "Admin / Legacy"}</span>
               </p>
               {item.caption ? (
                 <p className="mt-1 line-clamp-1 text-[10px] italic text-slate-400">{item.caption}</p>

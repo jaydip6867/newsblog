@@ -75,6 +75,7 @@ export type UserListItem = AuthorItem & {
 export type MediaItem = {
   id: number;
   ownerId?: number | null;
+  uploaderName?: string | null;
   url: string;
   alt: string;
   caption: string | null;

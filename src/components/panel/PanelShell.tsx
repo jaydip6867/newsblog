@@ -20,6 +20,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useCatalog } from "@/context/CatalogContext";
 import { apiFetch } from "@/lib/api";
 import type { UserListItem } from "@/lib/types";
@@ -211,6 +212,9 @@ function NavLinks({
   );
 }
 
+const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+const LAST_ACTIVE_KEY = "meridian_last_active";
+
 export function PanelShell({
   role,
   user,
@@ -221,7 +225,48 @@ export function PanelShell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  const navigate = useNavigate();
+  const { refresh } = useCatalog();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const touch = () => {
+      try {
+        window.localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+      } catch {}
+    };
+    const existing = Number(window.localStorage.getItem(LAST_ACTIVE_KEY) || "0");
+    if (!existing) touch();
+
+    const events = ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "click"];
+    events.forEach((evt) => window.addEventListener(evt, touch, { passive: true }));
+
+    let expiring = false;
+    const interval = window.setInterval(async () => {
+      if (expiring) return;
+      const last = Number(window.localStorage.getItem(LAST_ACTIVE_KEY) || String(Date.now()));
+      if (Date.now() - last >= IDLE_TIMEOUT_MS) {
+        expiring = true;
+        try {
+          await apiFetch("/api/auth/logout", { method: "POST" });
+          window.localStorage.removeItem(LAST_ACTIVE_KEY);
+          await refresh();
+        } finally {
+          navigate(role === "admin" ? "/admin/login" : "/writer/login", {
+            replace: true,
+            state: {
+              notice: "Your session expired after 30 minutes of inactivity. Please sign in again.",
+            },
+          });
+        }
+      }
+    }, 15_000);
+
+    return () => {
+      events.forEach((evt) => window.removeEventListener(evt, touch));
+      window.clearInterval(interval);
+    };
+  }, [navigate, refresh, role]);
   const nav = NAV[role];
   const current = nav.find((item) => pathname.startsWith(item.href))?.label ?? "Overview";
 

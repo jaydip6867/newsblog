@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocation } from "react-router-dom";
 import { apiFetch } from "@/lib/api";
 import { useCatalog } from "@/context/CatalogContext";
 import { Link } from "@/lib/next-compat";
@@ -15,15 +16,17 @@ export function AuthForm({
   panel?: "writer" | "admin";
 }) {
   const router = useRouter();
+  const location = useLocation();
   const { user: currentUser, refresh } = useCatalog();
   const isLogin = mode === "login";
   const isAdminPanel = panel === "admin" && isLogin;
+  const routeNotice = (location.state as { notice?: string } | null)?.notice ?? "";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [avatarDataUrl, setAvatarDataUrl] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(routeNotice);
 
   function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -95,6 +98,9 @@ export function AuthForm({
           return;
         }
         setNotice(payload.message ?? "Signed in.");
+        try {
+          window.localStorage.setItem("meridian_last_active", String(Date.now()));
+        } catch {}
         await refresh();
         if (!isAdminPanel && payload.user?.emailVerified === false) {
           router.push("/writer/verify-email");

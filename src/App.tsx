@@ -20,6 +20,7 @@ import { HomePage } from "@/pages/HomePage";
 import { ForgotPasswordPage, ResetPasswordPage } from "@/pages/PasswordResetPages";
 import { SearchPage } from "@/pages/SearchPage";
 import { SiteLayout } from "@/pages/SiteLayout";
+import { VerifyEmailPage } from "@/pages/VerifyEmailPage";
 import { AboutPage, ContactPage, LegalRoutePage, NotFoundPage } from "@/pages/StaticPages";
 import {
   WriterDashboardPage,
@@ -60,6 +61,7 @@ export function App() {
 
           <Route path="/writer/login" element={<WriterLoginPage />} />
           <Route path="/writer/signup" element={<WriterSignupPage />} />
+          <Route path="/writer/verify-email" element={<VerifyEmailPage />} />
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />

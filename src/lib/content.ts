@@ -108,21 +108,57 @@ export function markdownToBlocks(source: string): Block[] {
       continue;
     }
 
-    if (/^[-*]\s+/.test(line)) {
+    const ulLineMatch = raw.replace(/\t/g, "  ").match(/^(\s*)[-*]\s+(.*)$/);
+    if (ulLineMatch) {
       const items: string[] = [];
-      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
-        items.push(lines[i].trim().replace(/^[-*]\s+/, ""));
-        i++;
+      let isRootUl = true;
+      while (i < lines.length) {
+        const currentRaw = lines[i].replace(/\t/g, "  ");
+        if (!currentRaw.trim()) break;
+        const mUl = currentRaw.match(/^(\s*)[-*]\s+(.*)$/);
+        const mOl = currentRaw.match(/^(\s*)\d+\.\s+(.*)$/);
+        if (mUl) {
+          const indent = mUl[1].length;
+          if (indent === 0) {
+            isRootUl = true;
+            items.push(mUl[2].trim());
+          } else {
+            items.push(`${" ".repeat(indent)}- ${mUl[2].trim()}`);
+          }
+          i++;
+        } else if (mOl && mOl[1].length > 0 && isRootUl) {
+          items.push(`${" ".repeat(mOl[1].length)}1. ${mOl[2].trim()}`);
+          i++;
+        } else {
+          break;
+        }
       }
       blocks.push({ type: "ul", items });
       continue;
     }
 
-    if (/^\d+\.\s+/.test(line)) {
+    const olLineMatch = raw.replace(/\t/g, "  ").match(/^(\s*)\d+\.\s+(.*)$/);
+    if (olLineMatch) {
       const items: string[] = [];
-      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
-        items.push(lines[i].trim().replace(/^\d+\.\s+/, ""));
-        i++;
+      while (i < lines.length) {
+        const currentRaw = lines[i].replace(/\t/g, "  ");
+        if (!currentRaw.trim()) break;
+        const mOl = currentRaw.match(/^(\s*)\d+\.\s+(.*)$/);
+        const mUl = currentRaw.match(/^(\s*)[-*]\s+(.*)$/);
+        if (mOl) {
+          const indent = mOl[1].length;
+          if (indent === 0) {
+            items.push(mOl[2].trim());
+          } else {
+            items.push(`${" ".repeat(indent)}1. ${mOl[2].trim()}`);
+          }
+          i++;
+        } else if (mUl && mUl[1].length > 0) {
+          items.push(`${" ".repeat(mUl[1].length)}- ${mUl[2].trim()}`);
+          i++;
+        } else {
+          break;
+        }
       }
       blocks.push({ type: "ol", items });
       continue;
@@ -172,11 +208,25 @@ export function blocksToMarkdown(blocks: Block[]): string {
         out.push(block.text);
         break;
       case "ul":
-        out.push(block.items.map((item) => `- ${item}`).join("\n"));
+        out.push(
+          block.items
+            .map((item) => (/^\s+([-*]|\d+\.)\s+/.test(item) ? item : `- ${item}`))
+            .join("\n"),
+        );
         break;
-      case "ol":
-        out.push(block.items.map((item, idx) => `${idx + 1}. ${item}`).join("\n"));
+      case "ol": {
+        let rootNum = 0;
+        out.push(
+          block.items
+            .map((item) => {
+              if (/^\s+([-*]|\d+\.)\s+/.test(item)) return item;
+              rootNum += 1;
+              return `${rootNum}. ${item}`;
+            })
+            .join("\n"),
+        );
         break;
+      }
       case "quote":
         out.push(`> ${block.text}`);
         break;
@@ -270,14 +320,18 @@ export function runSeoChecks(input: {
   metaTitle: string;
   metaDescription: string;
   content: Block[];
+  featuredImage?: boolean;
+  featuredAlt?: string;
 }): SeoCheck[] {
   const blocks = input.content || [];
   const checks: SeoCheck[] = [];
   const h2 = blocks.filter((b) => b.type === "h2").length;
   const h3 = blocks.filter((b) => b.type === "h3").length;
   const h4 = blocks.filter((b) => b.type === "h4").length;
-  const images = blocks.filter((b) => b.type === "image");
-  const missingAlt = images.filter((b) => b.type === "image" && !b.alt.trim()).length;
+  const hasFeatured = Boolean(input.featuredImage);
+  const featuredAlt = (input.featuredAlt ?? "").trim();
+  const bodyImages = blocks.filter((b) => b.type === "image");
+  const missingBodyAlt = bodyImages.filter((b) => b.type === "image" && !b.alt.trim()).length;
   const quotes = blocks.filter((b) => b.type === "quote").length;
   const words = wordCount(blocks);
   const metaTitle = input.metaTitle || input.title;
@@ -330,14 +384,16 @@ export function runSeoChecks(input: {
   });
 
   checks.push({
-    id: "image-alt",
-    label: "Image alt text",
-    detail: images.length === 0
-      ? "No inline images yet"
-      : missingAlt === 0
-        ? `All ${images.length} image(s) have descriptive alt text`
-        : `${missingAlt} image(s) are missing alt text`,
-    status: images.length === 0 ? "warn" : missingAlt === 0 ? "pass" : "fail",
+    id: "featured-image",
+    label: "Featured image",
+    detail: !hasFeatured
+      ? "Upload or choose a Featured Image (inline images don't count)"
+      : featuredAlt.length < 3
+        ? "Featured image added — add descriptive alt text"
+        : missingBodyAlt > 0
+          ? `Featured image ready (${missingBodyAlt} body image missing alt)`
+          : "Featured image uploaded with alt text",
+    status: !hasFeatured ? "fail" : featuredAlt.length < 3 || missingBodyAlt > 0 ? "warn" : "pass",
   });
 
   checks.push({

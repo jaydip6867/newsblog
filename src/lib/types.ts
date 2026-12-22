@@ -22,10 +22,13 @@ export type AuthorItem = {
   bio: string | null;
   role?: Role;
   status?: string;
+  emailVerified?: boolean;
   title?: string;
   website: string | null;
   twitter: string | null;
   linkedin: string | null;
+  instagram?: string | null;
+  facebook?: string | null;
 };
 
 export type PostCard = {

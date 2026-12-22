@@ -1,4 +1,5 @@
-import { Navigate, Outlet, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Navigate, Outlet, useLocation, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Clock, Eye, FileText, PenLine } from "lucide-react";
 import { AdminMediaManager } from "@/components/panel/AdminMediaManager";
 import { AuthForm } from "@/components/panel/AuthForm";
@@ -18,14 +19,28 @@ function usePanelUser() {
 export function WriterLoginPage() {
   const { user, loading } = useCatalog();
   if (loading) return <div className="p-10 text-center text-sm text-muted">Loading…</div>;
-  if (user?.role === "writer") return <Navigate to="/writer/dashboard" replace />;
+  if (user?.role === "writer") {
+    return (
+      <Navigate
+        to={user.emailVerified === false ? "/writer/verify-email" : "/writer/dashboard"}
+        replace
+      />
+    );
+  }
   return <AuthForm mode="login" panel="writer" />;
 }
 
 export function WriterSignupPage() {
   const { user, loading } = useCatalog();
   if (loading) return <div className="p-10 text-center text-sm text-muted">Loading…</div>;
-  if (user?.role === "writer") return <Navigate to="/writer/dashboard" replace />;
+  if (user?.role === "writer") {
+    return (
+      <Navigate
+        to={user.emailVerified === false ? "/writer/verify-email" : "/writer/dashboard"}
+        replace
+      />
+    );
+  }
   return <AuthForm mode="signup" panel="writer" />;
 }
 
@@ -33,6 +48,7 @@ export function WriterLayout() {
   const { catalog, user, loading } = useCatalog();
   if (loading) return <div className="p-10 text-center text-sm text-muted">Loading…</div>;
   if (!user || user.role !== "writer") return <Navigate to="/writer/login" replace />;
+  if (user.emailVerified === false) return <Navigate to="/writer/verify-email" replace />;
   if (!catalog) return null;
   return (
     <PanelShell role="writer" user={user}>
@@ -77,8 +93,20 @@ export function WriterDashboardPage() {
 }
 
 export function WriterPostsPage() {
-  const { catalog } = useCatalog();
+  const { catalog, refresh } = useCatalog();
   const user = usePanelUser();
+  const location = useLocation();
+  const initialNotice = (location.state as { notice?: string } | null)?.notice ?? "";
+  const [notice, setNotice] = useState(initialNotice);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    if (initialNotice) setNotice(initialNotice);
+  }, [initialNotice]);
+
   if (!catalog || !user) return null;
   const mine = catalog.posts.filter((p) => p.author.id === user.id);
   return (
@@ -92,6 +120,21 @@ export function WriterPostsPage() {
           New article
         </Link>
       </div>
+      {notice ? (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+        >
+          <span>{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice("")}
+            className="text-xs font-semibold text-emerald-700 hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      ) : null}
       <WriterPostsTable posts={mine} />
     </div>
   );

@@ -61,13 +61,25 @@ export function AuthForm({
           name: data.get("name"),
           email,
           password,
-          ...(isLogin ? { panel } : { avatarDataUrl }),
+          ...(isLogin
+            ? { panel }
+            : {
+                avatarDataUrl,
+                bio: data.get("bio"),
+                instagram: data.get("instagram"),
+                facebook: data.get("facebook"),
+                linkedin: data.get("linkedin"),
+                twitter: data.get("twitter"),
+                website: data.get("website"),
+              }),
         }),
       });
       const payload = (await response.json()) as {
         error?: string;
         message?: string;
-        user?: { role: string };
+        requiresVerification?: boolean;
+        email?: string;
+        user?: { role: string; emailVerified?: boolean; email?: string };
       };
       if (!response.ok) {
         setError(payload.error ?? "Something went wrong. Please try again.");
@@ -84,6 +96,10 @@ export function AuthForm({
         }
         setNotice(payload.message ?? "Signed in.");
         await refresh();
+        if (!isAdminPanel && payload.user?.emailVerified === false) {
+          router.push("/writer/verify-email");
+          return;
+        }
         router.push(isAdminPanel ? "/admin/dashboard" : "/writer/dashboard");
       } else {
         setNotice(payload.message ?? "Account created.");
@@ -91,7 +107,11 @@ export function AuthForm({
         setPassword("");
         setAvatarDataUrl("");
         await refresh();
-        window.setTimeout(() => router.push("/writer/dashboard"), 900);
+        if (payload.requiresVerification) {
+          router.push("/writer/verify-email");
+        } else {
+          window.setTimeout(() => router.push("/writer/dashboard"), 900);
+        }
       }
     } catch {
       setError("Network error. Please try again.");
@@ -199,6 +219,50 @@ export function AuthForm({
                       autoComplete="name"
                     />
                   </div>
+                </div>
+                <div>
+                  <label htmlFor="auth-bio" className="mb-1.5 block text-xs font-semibold text-ink">
+                    Bio <span className="font-normal text-muted">(short author bio)</span>
+                  </label>
+                  <textarea
+                    id="auth-bio"
+                    name="bio"
+                    rows={3}
+                    className="field resize-y"
+                    placeholder="Tell readers what you write about."
+                  />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="auth-instagram" className="mb-1 block text-xs font-semibold text-ink">
+                      Instagram <span className="font-normal text-muted">(optional)</span>
+                    </label>
+                    <input id="auth-instagram" name="instagram" type="url" className="field" placeholder="https://instagram.com/..." />
+                  </div>
+                  <div>
+                    <label htmlFor="auth-facebook" className="mb-1 block text-xs font-semibold text-ink">
+                      Facebook <span className="font-normal text-muted">(optional)</span>
+                    </label>
+                    <input id="auth-facebook" name="facebook" type="url" className="field" placeholder="https://facebook.com/..." />
+                  </div>
+                  <div>
+                    <label htmlFor="auth-linkedin" className="mb-1 block text-xs font-semibold text-ink">
+                      LinkedIn <span className="font-normal text-muted">(optional)</span>
+                    </label>
+                    <input id="auth-linkedin" name="linkedin" type="url" className="field" placeholder="https://linkedin.com/in/..." />
+                  </div>
+                  <div>
+                    <label htmlFor="auth-twitter" className="mb-1 block text-xs font-semibold text-ink">
+                      X (Twitter) <span className="font-normal text-muted">(optional)</span>
+                    </label>
+                    <input id="auth-twitter" name="twitter" type="url" className="field" placeholder="https://x.com/..." />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="auth-website" className="mb-1 block text-xs font-semibold text-ink">
+                    Personal website <span className="font-normal text-muted">(optional)</span>
+                  </label>
+                  <input id="auth-website" name="website" type="url" className="field" placeholder="https://yourwebsite.com" />
                 </div>
               </>
             ) : null}

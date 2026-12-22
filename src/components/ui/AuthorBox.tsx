@@ -70,6 +70,26 @@ export function AuthorBox({ author }: { author: AuthorItem }) {
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> LinkedIn
               </a>
             ) : null}
+            {author.instagram ? (
+              <a
+                href={author.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-brand"
+              >
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> Instagram
+              </a>
+            ) : null}
+            {author.facebook ? (
+              <a
+                href={author.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-brand"
+              >
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> Facebook
+              </a>
+            ) : null}
           </div>
         </div>
       </div>

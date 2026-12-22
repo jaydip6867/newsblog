@@ -80,6 +80,26 @@ export function AuthorPage() {
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> LinkedIn
                   </a>
                 ) : null}
+                {author.instagram ? (
+                  <a
+                    href={author.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> Instagram
+                  </a>
+                ) : null}
+                {author.facebook ? (
+                  <a
+                    href={author.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> Facebook
+                  </a>
+                ) : null}
               </div>
             </div>
             <dl className="mt-2 flex gap-8 border-line sm:ml-auto sm:border-l sm:pl-8">

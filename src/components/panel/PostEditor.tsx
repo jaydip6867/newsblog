@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import { useLocation, useNavigate } from "react-router-dom";
+import { useCatalog } from "@/context/CatalogContext";
 import { useRouter } from "@/lib/next-compat";
 import { useMemo, useRef, useState } from "react";
 import {
@@ -9,6 +11,7 @@ import {
   Save,
   Send,
   ShieldCheck,
+  Trash,
   Upload,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -37,6 +40,10 @@ type Props = {
 
 export function PostEditor({ post, userId, categories, tags, media }: Props) {
   const router = useRouter();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { refresh } = useCatalog();
+  const isAdminEditor = location.pathname.startsWith("/admin");
   const editorRef = useRef<HTMLTextAreaElement>(null);
 
   const [title, setTitle] = useState(post?.title ?? "");
@@ -62,6 +69,7 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
   const [insertTarget, setInsertTarget] = useState<"body" | "featured">("body");
 
   const blocks = useMemo(() => markdownToBlocks(body), [body]);
+  const hasFeaturedImage = Boolean(featuredPreview || featuredImage);
   const checks = useMemo(
     () =>
       runSeoChecks({
@@ -69,8 +77,10 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
         metaTitle: metaTitle || title,
         metaDescription,
         content: blocks,
+        featuredImage: hasFeaturedImage,
+        featuredAlt,
       }),
-    [title, metaTitle, metaDescription, blocks],
+    [title, metaTitle, metaDescription, blocks, hasFeaturedImage, featuredAlt],
   );
   const words = useMemo(() => wordCount(blocks), [blocks]);
   const toc = useMemo(() => tocFromBlocks(blocks), [blocks]);
@@ -111,6 +121,101 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
     selectText(textarea, start + before.length, start + before.length + selected.length);
   }
 
+  function applyListFormat(ordered: boolean) {
+    const textarea = editorRef.current;
+    if (!textarea) return;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selected = body.slice(start, end);
+    const needsLeadingNewline = start > 0 && body[start - 1] !== "\n";
+    const prefixNewline = needsLeadingNewline ? "\n" : "";
+
+    if (selected.trim()) {
+      const lines = selected.split("\n");
+      let counter = 0;
+      const formatted = lines
+        .map((rawLine) => {
+          if (!rawLine.trim()) return "";
+          const indentMatch = rawLine.match(/^(\s*)/);
+          const indent = indentMatch ? indentMatch[1] : "";
+          const cleaned = rawLine.trim().replace(/^([-*]|\d+\.)\s+/, "");
+          if (ordered) {
+            if (!indent) counter += 1;
+            return `${indent}${indent ? "1." : `${counter}.`} ${cleaned}`;
+          }
+          return `${indent}- ${cleaned}`;
+        })
+        .join("\n");
+      const insert = `${prefixNewline}${formatted}\n`;
+      setBody(body.slice(0, start) + insert + body.slice(end));
+      selectText(textarea, start + prefixNewline.length, start + prefixNewline.length + formatted.length);
+      return;
+    }
+
+    const template = ordered ? "1. First item\n2. Second item" : "- First item\n- Second item";
+    const insert = `${prefixNewline}${template}\n`;
+    setBody(body.slice(0, start) + insert + body.slice(end));
+    selectText(textarea, start + prefixNewline.length + (ordered ? 3 : 2), start + prefixNewline.length + (ordered ? 13 : 12));
+  }
+
+  function handleEditorKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    const textarea = event.currentTarget;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const lineStart = body.lastIndexOf("\n", start - 1) + 1;
+    const lineEndIdx = body.indexOf("\n", start);
+    const lineEnd = lineEndIdx === -1 ? body.length : lineEndIdx;
+    const currentLine = body.slice(lineStart, lineEnd);
+
+    if (event.key === "Tab") {
+      const listMatch = currentLine.match(/^(\s*)([-*]|\d+\.)\s+/);
+      if (listMatch) {
+        event.preventDefault();
+        if (event.shiftKey) {
+          if (currentLine.startsWith("  ")) {
+            setBody(body.slice(0, lineStart) + currentLine.slice(2) + body.slice(lineEnd));
+            selectText(textarea, Math.max(lineStart, start - 2), Math.max(lineStart, end - 2));
+          }
+        } else {
+          setBody(body.slice(0, lineStart) + "  " + currentLine + body.slice(lineEnd));
+          selectText(textarea, start + 2, end + 2);
+        }
+      }
+      return;
+    }
+
+    if (event.key === "Enter" && start === end) {
+      const ulMatch = currentLine.match(/^(\s*)([-*])\s+(.*)$/);
+      const olMatch = currentLine.match(/^(\s*)(\d+)\.\s+(.*)$/);
+      if (!ulMatch && !olMatch) return;
+
+      event.preventDefault();
+      if (ulMatch) {
+        const [, indent, marker, text] = ulMatch;
+        if (!text.trim()) {
+          // Empty list item -> exit list
+          setBody(body.slice(0, lineStart) + body.slice(lineEnd));
+          selectText(textarea, lineStart, lineStart);
+          return;
+        }
+        const insert = `\n${indent}${marker} `;
+        setBody(body.slice(0, start) + insert + body.slice(end));
+        selectText(textarea, start + insert.length, start + insert.length);
+      } else if (olMatch) {
+        const [, indent, numStr, text] = olMatch;
+        if (!text.trim()) {
+          setBody(body.slice(0, lineStart) + body.slice(lineEnd));
+          selectText(textarea, lineStart, lineStart);
+          return;
+        }
+        const nextNum = Number(numStr) + 1;
+        const insert = `\n${indent}${nextNum}. `;
+        setBody(body.slice(0, start) + insert + body.slice(end));
+        selectText(textarea, start + insert.length, start + insert.length);
+      }
+    }
+  }
+
   function applyAction(action: EditorAction) {
     switch (action) {
       case "h2":
@@ -129,10 +234,10 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
         wrap("*", "*", "italic text");
         break;
       case "ul":
-        blockPrefix("- ", "List item");
+        applyListFormat(false);
         break;
       case "ol":
-        blockPrefix("1. ", "List item");
+        applyListFormat(true);
         break;
       case "quote":
         blockPrefix("> ", "A personal thought, in your own words");
@@ -195,19 +300,32 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
     return data.media.url;
   }
 
-  function validate(): string | null {
+  function removeFeaturedImage() {
+    setFeaturedFile(null);
+    setFeaturedImage("");
+    setFeaturedPreview("");
+  }
+
+  function validate(action: "draft" | "submit"): string | null {
     if (title.trim().length < 5) return "Add a title of at least five characters.";
     if (body.trim().length < 40) return "Add some article content before saving.";
     if (!categoryId) return "Choose a category and sub-category.";
+    const parsedTags = tagInput
+      .split(",")
+      .map((tag) => tag.trim())
+      .filter((tag) => tag.length >= 2);
+    if (action === "submit" && parsedTags.length === 0) {
+      return "Add at least one valid tag in Tags (Keywords for Search) before submitting.";
+    }
     if (!originality) return "Confirm that the article is original work.";
-    if (featuredImage && featuredAlt.trim().length < 3) return "Add alt text to the featured image.";
+    if (hasFeaturedImage && featuredAlt.trim().length < 3) return "Add alt text to the featured image.";
     return null;
   }
 
   async function save(action: "draft" | "submit") {
     setError("");
     setMessage("");
-    const problem = validate();
+    const problem = validate(action);
     if (problem) {
       setError(problem);
       return;
@@ -216,16 +334,17 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
     try {
       let imageUrl = featuredImage;
       if (featuredFile) imageUrl = await uploadFeatured(featuredFile);
+      const parsedTags = tagInput
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter((tag) => tag.length >= 2);
       const payload = {
         title: title.trim(),
         slug: slug || slugify(title),
         excerpt: excerpt.trim(),
         content: body,
         categoryId,
-        tags: tagInput
-          .split(",")
-          .map((tag) => tag.trim())
-          .filter(Boolean),
+        tags: parsedTags,
         featuredImage: imageUrl,
         featuredAlt: featuredAlt.trim(),
         featuredCaption: featuredCaption.trim(),
@@ -252,15 +371,24 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
         setError(data.error ?? "Could not save the post.");
         return;
       }
-      setMessage(
-        action === "submit"
-          ? "Submitted for review. An editor will take a look."
-          : data.message ?? "Draft saved.",
-      );
+      if (featuredFile && imageUrl) {
+        setFeaturedImage(imageUrl);
+        setFeaturedPreview(imageUrl);
+        setFeaturedFile(null);
+      }
+      await refresh();
+      if (action === "submit") {
+        const notice = "Article submitted for review! Our editors will take a look shortly.";
+        setMessage(notice);
+        navigate(isAdminEditor ? "/admin/posts" : "/writer/posts", {
+          replace: true,
+          state: { notice },
+        });
+        return;
+      }
+      setMessage(data.message ?? "Draft saved.");
       if (!post && data.post) {
-        router.push(`/writer/editor?post=${data.post.id}`);
-      } else {
-        router.refresh();
+        router.push(`${isAdminEditor ? "/admin/editor" : "/writer/editor"}?post=${data.post.id}`);
       }
     } catch {
       setError("Network error. Please try again.");
@@ -270,7 +398,11 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="space-y-5">
+      {/* Full-width Live Steps / SEO checklist bar at top-center */}
+      <SeoChecker checks={checks} variant="banner" />
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-4">
         <div className="card p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -318,9 +450,10 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
             ref={editorRef}
             value={body}
             onChange={(event) => setBody(event.target.value)}
+            onKeyDown={handleEditorKeyDown}
             rows={22}
             className="mt-3 w-full resize-y rounded-lg border border-line bg-white p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-slate-300 focus:border-brand focus:outline-none"
-            placeholder={"## Start with a section\n\nWrite the first paragraph…\n\n> Add a personal thought here\n\n![Alt text](/images/desk-coffee.webp \"Caption text\")"}
+            placeholder={"## Start with a section\n\nWrite the first paragraph…\n\n- Bullet item\n  - Nested bullet item\n\n1. First numbered step\n2. Second numbered step\n\n> Add a personal thought here"}
           />
           <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
             Semantic editor: <code>##</code> for <code>&lt;h2&gt;</code>, <code>###</code> for{" "}
@@ -378,17 +511,19 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
           </div>
           <div className="mt-3">
             <label htmlFor="post-tags" className="mb-1 block text-[11px] font-semibold text-slate-500">
-              Tags
+              Tags (Keywords for Search) <span className="text-red-600">*</span>
             </label>
             <input
               id="post-tags"
+              required
               value={tagInput}
               onChange={(event) => setTagInput(event.target.value)}
               className="field"
               placeholder="seo, writing, slow-living"
             />
             <p className="mt-1 text-[10px] text-slate-500">
-              Available: {tags.slice(0, 5).map((tag) => tag.name).join(", ")}…
+              Required · Separate keywords with commas.{" "}
+              {tags.length ? `Available: ${tags.slice(0, 5).map((tag) => tag.name).join(", ")}` : ""}
             </p>
           </div>
         </div>
@@ -434,6 +569,16 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
             >
               Choose from library
             </button>
+            {hasFeaturedImage ? (
+              <button
+                type="button"
+                onClick={removeFeaturedImage}
+                className="btn btn-danger text-xs"
+              >
+                <Trash className="h-3.5 w-3.5" />
+                Remove
+              </button>
+            ) : null}
           </div>
           <p className="mt-2 text-[10px] text-slate-500">Uploads are converted to WebP automatically.</p>
           <div className="mt-3 space-y-2">
@@ -498,9 +643,6 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
                 placeholder="A summary for search results (120–155 characters)."
               />
             </div>
-          </div>
-          <div className="mt-3">
-            <SeoChecker checks={checks} />
           </div>
         </div>
 
@@ -581,6 +723,7 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
           )}
         </div>
       </Modal>
+      </div>
     </div>
   );
 }
@@ -596,9 +739,19 @@ function blockMarkdown(block: import("@/lib/content").Block): string {
     case "p":
       return block.text;
     case "ul":
-      return block.items.map((item) => `- ${item}`).join("\n");
-    case "ol":
-      return block.items.map((item, index) => `${index + 1}. ${item}`).join("\n");
+      return block.items
+        .map((item) => (/^\s+([-*]|\d+\.)\s+/.test(item) ? item : `- ${item}`))
+        .join("\n");
+    case "ol": {
+      let rootNum = 0;
+      return block.items
+        .map((item) => {
+          if (/^\s+([-*]|\d+\.)\s+/.test(item)) return item;
+          rootNum += 1;
+          return `${rootNum}. ${item}`;
+        })
+        .join("\n");
+    }
     case "quote":
       return `> ${block.text}`;
     case "image":

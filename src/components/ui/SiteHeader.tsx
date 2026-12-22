@@ -4,8 +4,10 @@ import { Link } from "@/lib/next-compat";
 import { usePathname } from "@/lib/next-compat";
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, Menu, PenLine, Search, ShieldCheck, X, Zap } from "lucide-react";
+import { ChevronDown, LogOut, Menu, PenLine, Search, ShieldCheck, X, Zap } from "lucide-react";
+import { useCatalog } from "@/context/CatalogContext";
 import { LANGUAGES, useLanguage } from "@/context/LanguageContext";
+import { apiFetch } from "@/lib/api";
 import type { CategoryItem, UserListItem } from "@/lib/types";
 
 type HeaderProps = {
@@ -19,9 +21,22 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
   const [mobileOpen, setMobileOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState<number | null>(null);
   const [query, setQuery] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+  const { refresh } = useCatalog();
   const { lang, setLang, t, tx, translating } = useLanguage();
   const pathname = usePathname();
   const navigate = useNavigate();
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await apiFetch("/api/auth/logout", { method: "POST" });
+      await refresh();
+      navigate(user?.role === "admin" ? "/admin/login" : "/writer/login");
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -217,13 +232,27 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                 {isWriter ? t.writer : t.writeLogin}
               </Link>
 
-              <Link
-                href={adminHref}
-                className="btn btn-secondary hidden h-9 whitespace-nowrap px-2.5 text-xs sm:inline-flex"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                {isAdmin ? t.admin : t.adminLogin}
-              </Link>
+              {!isWriter ? (
+                <Link
+                  href={adminHref}
+                  className="btn btn-secondary hidden h-9 whitespace-nowrap px-2.5 text-xs sm:inline-flex"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  {isAdmin ? t.admin : t.adminLogin}
+                </Link>
+              ) : null}
+
+              {user ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="btn btn-secondary hidden h-9 whitespace-nowrap px-2.5 text-xs text-red-600 hover:bg-red-50 sm:inline-flex"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t.logout}
+                </button>
+              ) : null}
 
             <button
               type="button"
@@ -299,10 +328,23 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                 <PenLine className="h-3.5 w-3.5" aria-hidden="true" />
                 {isWriter ? t.writer : t.writeLogin}
               </Link>
-              <Link href={adminHref} className="btn btn-secondary w-full">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                {isAdmin ? t.admin : t.adminLogin}
-              </Link>
+              {!isWriter ? (
+                <Link href={adminHref} className="btn btn-secondary w-full">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  {isAdmin ? t.admin : t.adminLogin}
+                </Link>
+              ) : null}
+              {user ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="btn btn-secondary w-full text-red-600 hover:bg-red-50"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t.logout}
+                </button>
+              ) : null}
             </div>
           </div>
         ) : null}

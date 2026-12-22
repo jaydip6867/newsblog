@@ -4,6 +4,7 @@ import { Link } from "@/lib/next-compat";
 import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
 import { LoaderCircle, MessageSquare, Pencil, Trash } from "lucide-react";
+import { useCatalog } from "@/context/CatalogContext";
 import { apiFetch } from "@/lib/api";
 import { formatDate } from "@/lib/content";
 import type { PostDetail } from "@/lib/types";
@@ -13,6 +14,7 @@ import { Modal } from "./Modal";
 
 export function WriterPostsTable({ posts }: { posts: PostDetail[] }) {
   const router = useRouter();
+  const { refresh } = useCatalog();
   const [feedbackPost, setFeedbackPost] = useState<PostDetail | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -21,7 +23,7 @@ export function WriterPostsTable({ posts }: { posts: PostDetail[] }) {
     setBusy(true);
     try {
       await apiFetch(`/api/admin/posts?id=${post.id}`, { method: "DELETE" });
-      router.refresh();
+      await refresh();
     } finally {
       setBusy(false);
     }

@@ -13,6 +13,8 @@ export function ProfileForm({ user }: { user: UserListItem }) {
   const [website, setWebsite] = useState(user.website ?? "");
   const [twitter, setTwitter] = useState(user.twitter ?? "");
   const [linkedin, setLinkedin] = useState(user.linkedin ?? "");
+  const [instagram, setInstagram] = useState(user.instagram ?? "");
+  const [facebook, setFacebook] = useState(user.facebook ?? "");
   const [avatar, setAvatar] = useState(user.avatar ?? "");
   const [avatarDataUrl, setAvatarDataUrl] = useState("");
   const [password, setPassword] = useState("");
@@ -82,6 +84,8 @@ export function ProfileForm({ user }: { user: UserListItem }) {
           website: website.trim(),
           twitter: twitter.trim(),
           linkedin: linkedin.trim(),
+          instagram: instagram.trim(),
+          facebook: facebook.trim(),
           avatar: avatar.trim() || user.avatar,
           ...(avatarDataUrl ? { avatarDataUrl } : {}),
           ...(password ? { password } : {}),
@@ -182,7 +186,7 @@ export function ProfileForm({ user }: { user: UserListItem }) {
 
       <section className="card p-5" aria-labelledby="profile-links-title">
         <h2 id="profile-links-title" className="text-sm font-semibold text-ink">Social links</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <label htmlFor="profile-website" className="mb-1 block text-[11px] font-semibold text-slate-500">
               Website
@@ -217,6 +221,30 @@ export function ProfileForm({ user }: { user: UserListItem }) {
               onChange={(event) => setLinkedin(event.target.value)}
               className="field"
               placeholder="https://www.linkedin.com/"
+            />
+          </div>
+          <div>
+            <label htmlFor="profile-instagram" className="mb-1 block text-[11px] font-semibold text-slate-500">
+              Instagram
+            </label>
+            <input
+              id="profile-instagram"
+              value={instagram}
+              onChange={(event) => setInstagram(event.target.value)}
+              className="field"
+              placeholder="https://instagram.com/"
+            />
+          </div>
+          <div>
+            <label htmlFor="profile-facebook" className="mb-1 block text-[11px] font-semibold text-slate-500">
+              Facebook
+            </label>
+            <input
+              id="profile-facebook"
+              value={facebook}
+              onChange={(event) => setFacebook(event.target.value)}
+              className="field"
+              placeholder="https://facebook.com/"
             />
           </div>
         </div>

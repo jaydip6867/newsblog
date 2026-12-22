@@ -4,6 +4,106 @@ import { imageSize, responsiveImageProps } from "@/lib/image-dimensions";
 import { AdSlot } from "./AdSlot";
 import { RichText } from "./RichText";
 
+type ListNode = {
+  text: string;
+  children: ListGroup[];
+};
+
+type ListGroup = {
+  type: "ul" | "ol";
+  items: ListNode[];
+};
+
+function buildNestedList(rootType: "ul" | "ol", rawItems: string[]): ListGroup {
+  const root: ListGroup = { type: rootType, items: [] };
+  const stack: { level: number; group: ListGroup }[] = [{ level: 0, group: root }];
+
+  for (const raw of rawItems) {
+    const normalized = raw.replace(/\t/g, "  ");
+    const nestedUl = normalized.match(/^(\s+)[-*]\s+(.*)$/);
+    const nestedOl = normalized.match(/^(\s+)\d+\.\s+(.*)$/);
+
+    let level = 0;
+    let type: "ul" | "ol" = rootType;
+    let text = normalized.trim();
+
+    if (nestedUl) {
+      level = Math.max(1, Math.floor(nestedUl[1].length / 2));
+      type = "ul";
+      text = nestedUl[2].trim();
+    } else if (nestedOl) {
+      level = Math.max(1, Math.floor(nestedOl[1].length / 2));
+      type = "ol";
+      text = nestedOl[2].trim();
+    }
+
+    if (level === 0) {
+      stack.length = 1;
+      root.items.push({ text, children: [] });
+      continue;
+    }
+
+    while (stack.length > 1 && stack[stack.length - 1].level > level) {
+      stack.pop();
+    }
+
+    const top = stack[stack.length - 1];
+    if (top.level === level && top.group.type === type) {
+      top.group.items.push({ text, children: [] });
+    } else if (top.level === level) {
+      // Different list type at same indent — attach as sibling group to parent item
+      stack.pop();
+      const parentGroup = stack[stack.length - 1].group;
+      const parentItem = parentGroup.items[parentGroup.items.length - 1];
+      const nextGroup: ListGroup = { type, items: [{ text, children: [] }] };
+      if (parentItem) {
+        parentItem.children.push(nextGroup);
+      } else {
+        parentGroup.items.push({ text, children: [] });
+      }
+      stack.push({ level, group: nextGroup });
+    } else {
+      const parentItem = top.group.items[top.group.items.length - 1];
+      if (!parentItem) {
+        top.group.items.push({ text, children: [] });
+      } else {
+        const childGroup: ListGroup = { type, items: [{ text, children: [] }] };
+        parentItem.children.push(childGroup);
+        stack.push({ level, group: childGroup });
+      }
+    }
+  }
+
+  return root;
+}
+
+function renderListGroup(group: ListGroup, key: string | number, depth = 0): React.ReactNode {
+  const Tag = group.type;
+  const listClass =
+    group.type === "ol"
+      ? depth === 0
+        ? "list-decimal"
+        : depth === 1
+          ? "list-[lower-alpha]"
+          : "list-[lower-roman]"
+      : depth === 0
+        ? "list-disc"
+        : "list-[circle]";
+
+  return (
+    <Tag key={key} className={`${depth > 0 ? "mt-1.5 mb-1.5 pl-6" : ""} ${listClass}`}>
+      {group.items.map((node, idx) => (
+        <li key={idx}>
+          <RichText text={node.text} />
+          {node.children.map((child, childIdx) =>
+            renderListGroup(child, `${key}-${idx}-${childIdx}`, depth + 1),
+          )}
+        </li>
+      ))}
+    </Tag>
+  );
+}
+
 export function ArticleBody({
   blocks,
   showAds = true,
@@ -40,25 +140,9 @@ export function ArticleBody({
               </p>
             );
           case "ul":
-            return (
-              <ul key={index}>
-                {block.items.map((item, itemIndex) => (
-                  <li key={itemIndex}>
-                    <RichText text={item} />
-                  </li>
-                ))}
-              </ul>
-            );
+            return renderListGroup(buildNestedList("ul", block.items), index, 0);
           case "ol":
-            return (
-              <ol key={index}>
-                {block.items.map((item, itemIndex) => (
-                  <li key={itemIndex}>
-                    <RichText text={item} />
-                  </li>
-                ))}
-              </ol>
-            );
+            return renderListGroup(buildNestedList("ol", block.items), index, 0);
           case "quote":
             return (
               <blockquote key={index}>

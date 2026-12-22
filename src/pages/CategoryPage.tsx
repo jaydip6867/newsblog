@@ -17,19 +17,26 @@ import { NotFoundPage } from "@/pages/StaticPages";
 export function CategoryPage() {
   const { slug = "" } = useParams();
   const [searchParams] = useSearchParams();
-  const { catalog } = useCatalog();
+  const { catalog, refresh } = useCatalog();
   const { t, tx } = useLanguage();
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
-    const tick = () => setNowMs(Date.now());
-    const id = window.setInterval(tick, 30_000);
-    window.addEventListener("focus", tick);
+    const sync = () => {
+      setNowMs(Date.now());
+      if (document.visibilityState === "visible") {
+        void refresh({ passive: true });
+      }
+    };
+    const id = window.setInterval(sync, 30_000);
+    window.addEventListener("focus", sync);
+    document.addEventListener("visibilitychange", sync);
     return () => {
       window.clearInterval(id);
-      window.removeEventListener("focus", tick);
+      window.removeEventListener("focus", sync);
+      document.removeEventListener("visibilitychange", sync);
     };
-  }, []);
+  }, [refresh]);
 
   if (!catalog) return null;
 

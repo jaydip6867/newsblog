@@ -7,7 +7,7 @@ type CatalogContextValue = {
   user: UserListItem | null;
   loading: boolean;
   error: string | null;
-  refresh: () => Promise<void>;
+  refresh: (options?: { passive?: boolean }) => Promise<void>;
 };
 
 const CatalogContext = createContext<CatalogContextValue | null>(null);
@@ -18,9 +18,9 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (options?: { passive?: boolean }) => {
     try {
-      const response = await apiFetch("/api/catalog");
+      const response = await apiFetch(options?.passive ? "/api/catalog?passive=1" : "/api/catalog");
       if (!response.ok) {
         throw new Error(`Failed to load data (${response.status})`);
       }

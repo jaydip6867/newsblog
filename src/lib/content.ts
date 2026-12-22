@@ -15,6 +15,8 @@ export type Block =
   | { type: "quote"; text: string; cite?: string }
   | { type: "image"; src: string; alt: string; caption: string }
   | { type: "table"; head: string[]; rows: string[][] }
+  | { type: "code"; language?: string; code: string }
+  | { type: "hr" }
   | { type: "ad" };
 
 export type TocItem = { id: string; level: 2 | 3; text: string };
@@ -38,7 +40,7 @@ function splitRow(line: string): string[] {
 }
 
 function isTableSep(line: string): boolean {
-  return /^\|[\s:-]+\|$/.test(line.trim()) && line.includes("-");
+  return /^\|[\s:|-]+\|$/.test(line.trim()) && line.includes("-");
 }
 
 /** Parse the lightweight semantic markup used by writers and the CMS. */
@@ -49,6 +51,8 @@ export function markdownToBlocks(source: string): Block[] {
 
   const isSpecial = (value: string) =>
     value === "[AD]" ||
+    /^(-{3,}|\*{3,})$/.test(value) ||
+    value.startsWith("```") ||
     /^(#{2,4})\s/.test(value) ||
     /^!\[/.test(value) ||
     /^>\s?/.test(value) ||
@@ -67,6 +71,25 @@ export function markdownToBlocks(source: string): Block[] {
     if (line === "[AD]") {
       blocks.push({ type: "ad" });
       i++;
+      continue;
+    }
+
+    if (/^(-{3,}|\*{3,})$/.test(line)) {
+      blocks.push({ type: "hr" });
+      i++;
+      continue;
+    }
+
+    if (line.startsWith("```")) {
+      const language = line.slice(3).trim() || "text";
+      const codeLines: string[] = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        codeLines.push(lines[i]);
+        i++;
+      }
+      if (i < lines.length) i++;
+      blocks.push({ type: "code", language, code: codeLines.join("\n") });
       continue;
     }
 
@@ -242,6 +265,12 @@ export function blocksToMarkdown(blocks: Block[]): string {
         out.push([header, sep, ...rows].join("\n"));
         break;
       }
+      case "code":
+        out.push(`\`\`\`${block.language ?? ""}\n${block.code}\n\`\`\``);
+        break;
+      case "hr":
+        out.push("---");
+        break;
       case "ad":
         out.push("[AD]");
         break;
@@ -263,6 +292,8 @@ export function blockText(block: Block): string {
       return block.items.join(" ");
     case "table":
       return [...block.head, ...block.rows.flat()].join(" ");
+    case "code":
+      return block.code;
     case "image":
       return block.alt;
     default:
@@ -322,6 +353,7 @@ export function runSeoChecks(input: {
   content: Block[];
   featuredImage?: boolean;
   featuredAlt?: string;
+  tagsCount?: number;
 }): SeoCheck[] {
   const blocks = input.content || [];
   const checks: SeoCheck[] = [];
@@ -418,6 +450,17 @@ export function runSeoChecks(input: {
     label: "Word count",
     detail: `${words} words (aim 600+ for AdSense-quality articles)`,
     status: words >= 600 ? "pass" : words >= 300 ? "warn" : "fail",
+  });
+
+  const tagsCount = input.tagsCount ?? 0;
+  checks.push({
+    id: "tags",
+    label: "Tags (Keywords)",
+    detail:
+      tagsCount > 0
+        ? `${tagsCount} keyword tag(s) added`
+        : "Required — add at least one keyword tag",
+    status: tagsCount > 0 ? "pass" : "fail",
   });
 
   checks.push({

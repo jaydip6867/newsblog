@@ -1,18 +1,20 @@
 import { Search } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function SearchBox({
   initialQuery = "",
-  placeholder = "Search articles, authors or topics",
+  placeholder,
   large = false,
 }: {
   initialQuery?: string;
   placeholder?: string;
   large?: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <form action="/search" role="search" className="w-full">
       <label htmlFor={large ? "search-large" : "search-compact"} className="sr-only">
-        Search articles
+        {t.searchPlaceholder}
       </label>
       <div className="relative">
         <Search
@@ -24,7 +26,7 @@ export function SearchBox({
           name="q"
           type="search"
           defaultValue={initialQuery}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t.searchBoxPlaceholder}
           className="field pl-10"
         />
       </div>

@@ -70,7 +70,7 @@ export function BlogDetailPage() {
   const crumbs = [
     post.parentCategory
       ? { label: tx(post.parentCategory.name), href: `/category/${post.parentCategory.slug}` }
-      : { label: "Articles" },
+      : { label: t.articles },
     { label: tx(post.category.name), href: `/category/${post.category.slug}` },
     { label: tx(post.title) },
   ];
@@ -188,7 +188,7 @@ export function BlogDetailPage() {
             <Comments postSlug={post.slug} comments={post.comments} />
           </div>
 
-          <aside className="space-y-6">
+          <aside className="min-w-0 space-y-6">
             <div className="space-y-6 lg:sticky lg:top-24">
               <TableOfContents blocks={translatedBlocks} />
               <AdSlot variant="sidebar" code={adCodes.sidebar} />

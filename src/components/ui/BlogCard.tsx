@@ -2,32 +2,34 @@ import { Link } from "@/lib/next-compat";
 import { Clock } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/cn";
-import { formatDate, readingTimeLabel } from "@/lib/content";
+import { formatDate } from "@/lib/content";
 import { imageSize } from "@/lib/image-dimensions";
 import type { PostCard } from "@/lib/types";
 
 type Variant = "hero" | "default" | "compact" | "list" | "opinion";
 
 function Meta({ post, className }: { post: PostCard; className?: string }) {
+  const { t } = useLanguage();
   return (
     <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500", className)}>
       <time dateTime={post.publishedAt ?? undefined}>{formatDate(post.publishedAt)}</time>
       <span aria-hidden="true">·</span>
       <span className="inline-flex items-center gap-1">
         <Clock className="h-3 w-3" aria-hidden="true" />
-        {readingTimeLabel(post.readingTime)}
+        {post.readingTime} {t.minRead}
       </span>
     </div>
   );
 }
 
 function CategoryLink({ post, className }: { post: PostCard; className?: string }) {
+  const { tx } = useLanguage();
   return (
     <Link
       href={`/category/${post.category.slug}`}
       className={cn("text-[11px] font-bold uppercase tracking-[0.14em] text-brand hover:text-brand-dark", className)}
     >
-      {post.category.name}
+      {tx(post.category.name)}
     </Link>
   );
 }
@@ -43,16 +45,17 @@ export function BlogCard({
   titleAs?: "h2" | "h3" | "h4";
   className?: string;
 }) {
+  const { t, tx } = useLanguage();
   if (variant === "opinion") {
     return (
       <article className={cn("flex h-full flex-col rounded-xl border border-white/15 bg-white/5 p-6", className)}>
         <CategoryLink post={post} className="text-blue-300 hover:text-white" />
         <TitleTag className="mt-3 font-serif text-xl leading-snug text-white">
           <Link href={`/blog/${post.slug}`} className="hover:underline">
-            {post.title}
+            {tx(post.title)}
           </Link>
         </TitleTag>
-        <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-300">{post.excerpt}</p>
+        <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-300">{tx(post.excerpt)}</p>
         <div className="mt-auto pt-5 text-xs text-slate-400">
           {post.author.name} · {formatDate(post.publishedAt, { month: "short", year: "2-digit" })}
         </div>
@@ -80,11 +83,11 @@ export function BlogCard({
         <div className="min-w-0">
           <TitleTag className="text-sm font-semibold leading-snug text-ink">
             <Link href={`/blog/${post.slug}`} className="hover:text-brand hover:underline">
-              {post.title}
+              {tx(post.title)}
             </Link>
           </TitleTag>
           <div className="mt-1 text-[11px] text-slate-500">
-            {post.author.name} · {readingTimeLabel(post.readingTime)}
+            {post.author.name} · {post.readingTime} {t.minRead}
           </div>
         </div>
       </article>
@@ -115,17 +118,16 @@ export function BlogCard({
           <CategoryLink post={post} />
           <TitleTag className="mt-2 font-serif text-xl leading-snug text-ink">
             <Link href={`/blog/${post.slug}`} className="hover:text-brand hover:underline">
-              {post.title}
+              {tx(post.title)}
             </Link>
           </TitleTag>
-          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{post.excerpt}</p>
+          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{tx(post.excerpt)}</p>
           <Meta post={post} className="mt-3" />
         </div>
       </article>
     );
   }
 
-  const { t, tx } = useLanguage();
   const isHero = variant === "hero";
   const size = imageSize(post.image);
   return (

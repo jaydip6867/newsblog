@@ -1,12 +1,14 @@
-﻿import { Link } from "@/lib/next-compat";
+﻿import { useLanguage } from "@/context/LanguageContext";
+import { Link } from "@/lib/next-compat";
 import { AtSign, ExternalLink, Globe } from "lucide-react";
 import type { AuthorItem } from "@/lib/types";
 
 export function AuthorBox({ author }: { author: AuthorItem }) {
+  const { t, tx } = useLanguage();
   return (
     <section aria-labelledby="author-box-title" className="card mt-10 p-6 sm:p-7">
       <h2 id="author-box-title" className="eyebrow">
-        About the author
+        {t.aboutTheAuthor}
       </h2>
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -25,12 +27,12 @@ export function AuthorBox({ author }: { author: AuthorItem }) {
             </Link>
           </h3>
           <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-            {author.role === "admin" ? "Editor-in-chief" : "Contributing writer"}
+            {author.role === "admin" ? t.editorInChief : t.contributingWriter}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{author.bio}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{tx(author.bio ?? "")}</p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Link href={`/author/${author.username}`} className="text-xs font-semibold text-brand hover:underline">
-              View all articles
+              {t.viewAllArticles}
             </Link>
             {author.website ? (
               <a
@@ -39,7 +41,7 @@ export function AuthorBox({ author }: { author: AuthorItem }) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-brand"
               >
-                <Globe className="h-3.5 w-3.5" aria-hidden="true" /> Website
+                <Globe className="h-3.5 w-3.5" aria-hidden="true" /> {t.website}
               </a>
             ) : null}
             {author.twitter ? (

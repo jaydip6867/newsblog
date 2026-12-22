@@ -1,17 +1,19 @@
-﻿import { Link } from "@/lib/next-compat";
+﻿import { useLanguage } from "@/context/LanguageContext";
+import { Link } from "@/lib/next-compat";
 import { ChevronRight, House } from "lucide-react";
 
 export type Crumb = { label: string; href?: string };
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
+  const { t } = useLanguage();
   return (
     <nav aria-label="Breadcrumb">
       <ol className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
         <li>
           <Link href="/" className="inline-flex items-center gap-1 hover:text-brand">
             <House className="h-3 w-3" aria-hidden="true" />
-            <span aria-hidden="true">Home</span>
-            <span className="sr-only">Home</span>
+            <span aria-hidden="true">{t.home}</span>
+            <span className="sr-only">{t.home}</span>
           </Link>
         </li>
         {items.map((item, index) => {

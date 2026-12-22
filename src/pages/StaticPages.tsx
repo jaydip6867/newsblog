@@ -3,10 +3,12 @@ import { ContactForm } from "@/components/ui/ContactForm";
 import { LegalPage } from "@/components/ui/LegalPage";
 import { StaticPage } from "@/components/ui/StaticPage";
 import { useCatalog } from "@/context/CatalogContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { Link } from "@/lib/next-compat";
 
 export function AboutPage() {
   const { catalog } = useCatalog();
+  const { t, tx } = useLanguage();
   if (!catalog) return null;
   const page = catalog.pages.find((p) => p.slug === "about");
   const writers = catalog.users.filter((u) => u.status === "active");
@@ -15,7 +17,7 @@ export function AboutPage() {
     <div>
       {page ? <StaticPage page={page} /> : null}
       <section className="shell pb-12 pt-4">
-        <h2 className="font-serif text-2xl text-ink">Editorial team &amp; writers</h2>
+        <h2 className="font-serif text-2xl text-ink">{t.editorialTeam}</h2>
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {writers.map((writer) => (
             <Link key={writer.id} href={`/author/${writer.username}`} className="card card-hover p-5">
@@ -25,12 +27,12 @@ export function AboutPage() {
                   alt={writer.name}
                   className="h-12 w-12 rounded-full object-cover"
                 />
-                <div>
+                <div className="min-w-0">
                   <div className="font-display font-bold text-ink">{writer.name}</div>
-                  <div className="text-xs text-muted capitalize">{writer.role}</div>
+                  <div className="text-xs text-muted capitalize">{writer.role === "admin" ? t.editorInChief : t.contributingWriter}</div>
                 </div>
               </div>
-              {writer.bio ? <p className="mt-3 line-clamp-2 text-sm text-muted">{writer.bio}</p> : null}
+              {writer.bio ? <p className="mt-3 line-clamp-2 text-sm text-muted">{tx(writer.bio)}</p> : null}
             </Link>
           ))}
         </div>
@@ -41,21 +43,21 @@ export function AboutPage() {
 
 export function ContactPage() {
   const { catalog } = useCatalog();
+  const { t, tx } = useLanguage();
   if (!catalog) return null;
   const page = catalog.pages.find((p) => p.slug === "contact");
 
   return (
     <div className="shell py-8">
-      <Breadcrumbs items={[{ label: "Contact" }]} />
+      <Breadcrumbs items={[{ label: t.contact }]} />
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <p className="eyebrow">Contact the desk</p>
+          <p className="eyebrow">{t.contactDesk}</p>
           <h1 className="mt-2 font-serif text-3xl text-ink sm:text-4xl">
-            {page?.title ?? "Get in touch"}
+            {page?.title ? tx(page.title) : t.getInTouch}
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            {page?.description ??
-              "Send pitches, corrections, advertising enquiries or general feedback directly to the editorial desk."}
+            {page?.description ? tx(page.description) : t.contactDesc}
           </p>
         </div>
         <div className="card p-6">
@@ -71,15 +73,16 @@ export function LegalRoutePage({ slug }: { slug: string; eyebrow?: string }) {
 }
 
 export function NotFoundPage() {
+  const { t } = useLanguage();
   return (
     <div className="shell py-20 text-center">
       <p className="eyebrow">404</p>
-      <h1 className="mt-2 font-serif text-3xl text-ink">Page not found</h1>
+      <h1 className="mt-2 font-serif text-3xl text-ink">{t.pageNotFound}</h1>
       <p className="mt-2 text-sm text-muted">
-        The page you are looking for may have moved or been unpublished.
+        {t.pageNotFoundDesc}
       </p>
       <Link href="/" className="btn btn-primary mt-6">
-        Back to homepage
+        {t.backToHome}
       </Link>
     </div>
   );

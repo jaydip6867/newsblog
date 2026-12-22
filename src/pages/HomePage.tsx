@@ -55,7 +55,7 @@ export function HomePage() {
     <div className="shell pb-10">
       <section className="mb-9 grid items-stretch gap-6 lg:grid-cols-[1.55fr_1fr]">
         {heroPost ? (
-          <article className="card card-hover group flex flex-col overflow-hidden">
+          <article className="card card-hover group flex min-w-0 flex-col overflow-hidden">
             {heroPost.image ? (
               <Link
                 href={`/blog/${heroPost.slug}`}
@@ -107,7 +107,7 @@ export function HomePage() {
           </article>
         ) : null}
 
-        <aside className="flex flex-col gap-5">
+        <aside className="flex min-w-0 flex-col gap-5">
           <div className="card flex-1 p-[1.35rem]">
             <div className="section-heading mb-2">
               <h2 className="m-0 flex items-center gap-1.5 font-display text-[1.08rem] font-bold text-ink">
@@ -167,7 +167,7 @@ export function HomePage() {
       <section aria-labelledby="categories-title" className="card mb-9 p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span id="categories-title" className="eyebrow mr-2">
-            Browse
+            {t.browse}
           </span>
           <Link
             href="/search"

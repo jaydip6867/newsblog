@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useLanguage } from "@/context/LanguageContext";
 import { apiFetch } from "@/lib/api";
 import { Check, LoaderCircle, Send } from "lucide-react";
 
 export function ContactForm() {
+  const { t } = useLanguage();
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -43,38 +45,38 @@ export function ContactForm() {
   return (
     <form onSubmit={submit} className="card p-6" aria-labelledby="contact-form-title">
       <h2 id="contact-form-title" className="font-serif text-xl text-ink">
-        Send a message
+        {t.sendMessage}
       </h2>
-      <p className="mt-1 text-sm text-muted">We reply within two working days.</p>
+      <p className="mt-1 text-sm text-muted">{t.replyNote}</p>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="contact-name" className="mb-1.5 block text-xs font-semibold text-ink">
-            Your name
+            {t.yourName}
           </label>
-          <input id="contact-name" name="name" required className="field" placeholder="Jane Doe" />
+          <input id="contact-name" name="name" required className="field" placeholder={t.yourName} />
         </div>
         <div>
           <label htmlFor="contact-email" className="mb-1.5 block text-xs font-semibold text-ink">
-            Email address
+            {t.emailAddress}
           </label>
           <input id="contact-email" name="email" type="email" required className="field" placeholder="jane@example.com" />
         </div>
       </div>
       <div className="mt-4">
         <label htmlFor="contact-subject" className="mb-1.5 block text-xs font-semibold text-ink">
-          Subject
+          {t.subject}
         </label>
         <input
           id="contact-subject"
           name="subject"
           required
           className="field"
-          placeholder="Story pitch, correction, advertising…"
+          placeholder={t.subjectPlaceholder}
         />
       </div>
       <div className="mt-4">
         <label htmlFor="contact-body" className="mb-1.5 block text-xs font-semibold text-ink">
-          Message
+          {t.message}
         </label>
         <textarea
           id="contact-body"
@@ -82,7 +84,7 @@ export function ContactForm() {
           required
           rows={6}
           className="field resize-y"
-          placeholder="Tell us what you have in mind. Include links if you have them."
+          placeholder={t.messagePlaceholder}
         />
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -94,7 +96,7 @@ export function ContactForm() {
           ) : (
             <Send className="h-4 w-4" />
           )}
-          Send message
+          {t.sendMessageBtn}
         </button>
         {message ? (
           <p role="status" className={state === "success" ? "text-xs text-emerald-600" : "text-xs text-red-600"}>

@@ -79,7 +79,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
           Skip to content
         </a>
         <div className="shell">
-          <div className="flex h-[60px] items-center justify-between gap-2 sm:h-[68px] sm:gap-3">
+          <div className="flex min-w-0 items-center justify-between gap-2 py-0 h-[60px] sm:h-[68px] sm:gap-3">
             <Link
               href="/"
               className="flex shrink-0 items-center gap-2 font-display text-lg font-bold tracking-tight text-ink sm:gap-2.5 sm:text-[1.25rem]"
@@ -91,7 +91,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
               <span className="hidden sm:inline">Meridian Press</span>
             </Link>
 
-            <nav aria-label="Primary" className="hidden items-center gap-0.5 xl:flex 2xl:gap-2">
+            <nav aria-label="Primary" className="hidden min-w-0 items-center gap-0.5 xl:flex 2xl:gap-1.5">
               {parents.map((parent) => {
                 const children = childrenByParent[parent.slug] ?? [];
                 const isOpen = categoriesOpen === parent.id;
@@ -105,7 +105,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                   >
                     <Link
                       href={`/category/${parent.slug}`}
-                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-[7px] px-2 py-1.5 text-[0.82rem] font-semibold transition-colors 2xl:px-3 2xl:text-[0.88rem] ${
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-[7px] px-1.5 py-1.5 text-[0.78rem] font-semibold transition-colors 2xl:px-2.5 2xl:text-[0.86rem] ${
                         isActive
                           ? "bg-brand-soft text-brand"
                           : "text-muted hover:bg-brand-soft hover:text-brand"
@@ -145,7 +145,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
               })}
               <Link
                 href="/about"
-                className={`whitespace-nowrap rounded-[7px] px-2 py-1.5 text-[0.82rem] font-semibold transition-colors 2xl:px-3 2xl:text-[0.88rem] ${
+                className={`whitespace-nowrap rounded-[7px] px-1.5 py-1.5 text-[0.78rem] font-semibold transition-colors 2xl:px-2.5 2xl:text-[0.86rem] ${
                   pathname === "/about"
                     ? "bg-brand-soft text-brand"
                     : "text-muted hover:bg-brand-soft hover:text-brand"
@@ -155,7 +155,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
               </Link>
               <Link
                 href="/contact"
-                className={`whitespace-nowrap rounded-[7px] px-2 py-1.5 text-[0.82rem] font-semibold transition-colors 2xl:px-3 2xl:text-[0.88rem] ${
+                className={`whitespace-nowrap rounded-[7px] px-1.5 py-1.5 text-[0.78rem] font-semibold transition-colors 2xl:px-2.5 2xl:text-[0.86rem] ${
                   pathname === "/contact"
                     ? "bg-brand-soft text-brand"
                     : "text-muted hover:bg-brand-soft hover:text-brand"
@@ -249,18 +249,18 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                   id="mobile-search"
                   name="q"
                   type="search"
-                  placeholder="Search articles"
+                  placeholder={t.searchPlaceholder}
                   className="field pl-9"
                 />
               </div>
             </form>
             <nav aria-label="Mobile" className="space-y-1">
               <Link href="/" className="block rounded-md px-2 py-2 text-sm font-semibold text-ink">
-                Home
+                {t.home}
               </Link>
               <details className="group rounded-md">
                 <summary className="flex cursor-pointer list-none items-center justify-between px-2 py-2 text-sm font-semibold text-ink">
-                  Categories
+                  {t.categories}
                   <ChevronDown className="h-4 w-4 group-open:rotate-180" aria-hidden="true" />
                 </summary>
                 <div className="mt-1 space-y-3 border-l border-line pl-4">
@@ -270,7 +270,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                         href={`/category/${parent.slug}`}
                         className="block text-sm font-medium text-ink"
                       >
-                        {parent.name}
+                        {tx(parent.name)}
                       </Link>
                       <div className="mt-1 space-y-1">
                         {(childrenByParent[parent.slug] ?? []).map((child) => (
@@ -279,7 +279,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                             href={`/category/${child.slug}`}
                             className="block text-[13px] text-muted"
                           >
-                            {child.name}
+                            {tx(child.name)}
                           </Link>
                         ))}
                       </div>
@@ -287,14 +287,11 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                   ))}
                 </div>
               </details>
-              <Link href="/category/opinion" className="block rounded-md px-2 py-2 text-sm font-semibold text-ink">
-                Opinion
-              </Link>
               <Link href="/about" className="block rounded-md px-2 py-2 text-sm font-semibold text-ink">
-                About
+                {t.about}
               </Link>
               <Link href="/contact" className="block rounded-md px-2 py-2 text-sm font-semibold text-ink">
-                Contact
+                {t.contact}
               </Link>
             </nav>
             <div className="mt-4 flex flex-col gap-2">

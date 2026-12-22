@@ -16,7 +16,7 @@ export function CategoryPage() {
   const { slug = "" } = useParams();
   const [searchParams] = useSearchParams();
   const { catalog } = useCatalog();
-  const { tx } = useLanguage();
+  const { t, tx } = useLanguage();
   if (!catalog) return null;
 
   const category = getCategoryBySlugFromCatalog(catalog, slug);
@@ -57,18 +57,18 @@ export function CategoryPage() {
     <div className="shell py-8">
       <Breadcrumbs
         items={[
-          parent ? { label: parent.name, href: `/category/${parent.slug}` } : { label: "Categories" },
-          { label: category.name },
+          parent ? { label: tx(parent.name), href: `/category/${parent.slug}` } : { label: t.categories },
+          { label: tx(category.name) },
         ]}
       />
 
       <header className="mt-6 border-b border-line pb-8">
-        <p className="eyebrow">{parent ? tx(parent.name) : "Category"}</p>
+        <p className="eyebrow">{parent ? tx(parent.name) : t.category}</p>
         <h1 className="mt-2 font-serif text-3xl leading-tight text-ink sm:text-4xl">{tx(category.name)}</h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">{tx(category.description)}</p>
         <p className="mt-3 text-xs text-slate-500">
-          {filtered.length} {filtered.length === 1 ? "article" : "articles"}
-          {sub ? " in this sub-category" : ""}
+          {filtered.length} {filtered.length === 1 ? t.article : t.articlesPlural}
+          {sub ? ` ${t.inThisSubCategory}` : ""}
         </p>
       </header>
 
@@ -82,7 +82,7 @@ export function CategoryPage() {
                 : "rounded-full border border-line px-3.5 py-1.5 text-xs font-semibold text-muted hover:border-brand hover:text-brand"
             }
           >
-            All {category.name}
+            {t.all} {tx(category.name)}
           </Link>
           {children.map((child) => (
             <Link
@@ -94,14 +94,14 @@ export function CategoryPage() {
                   : "rounded-full border border-line px-3.5 py-1.5 text-xs font-semibold text-muted hover:border-brand hover:text-brand"
               }
             >
-              {child.name}
+              {tx(child.name)}
             </Link>
           ))}
         </nav>
       ) : null}
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div>
+        <div className="min-w-0">
           {visible.length ? (
             <div className="grid gap-6 sm:grid-cols-2">
               {visible.map((post) => (
@@ -110,13 +110,12 @@ export function CategoryPage() {
             </div>
           ) : (
             <div className="rounded-xl border border-dashed border-line bg-white p-10 text-center">
-              <h2 className="font-serif text-xl text-ink">Nothing here yet</h2>
+              <h2 className="font-serif text-xl text-ink">{t.nothingHereYet}</h2>
               <p className="mt-2 text-sm text-muted">
-                We are still writing in this section. Try another sub-category or browse the latest
-                stories.
+                {t.nothingHereDesc}
               </p>
               <Link href="/" className="btn btn-secondary mt-5">
-                Back to the homepage
+                {t.backToHome}
               </Link>
             </div>
           )}
@@ -128,17 +127,17 @@ export function CategoryPage() {
                 aria-disabled={currentPage === 1}
                 className={`btn btn-secondary ${currentPage === 1 ? "pointer-events-none opacity-40" : ""}`}
               >
-                Previous
+                {t.previous}
               </Link>
               <span className="text-xs text-slate-500">
-                Page {currentPage} of {totalPages}
+                {t.page} {currentPage} {t.of} {totalPages}
               </span>
               <Link
                 href={pageHref(Math.min(totalPages, currentPage + 1))}
                 aria-disabled={currentPage === totalPages}
                 className={`btn btn-secondary ${currentPage === totalPages ? "pointer-events-none opacity-40" : ""}`}
               >
-                Next
+                {t.next}
               </Link>
             </nav>
           ) : null}

@@ -3,6 +3,7 @@
 import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
 import { Ban, Check, LoaderCircle, Plus, ShieldCheck, Trash } from "lucide-react";
+import { useCatalog } from "@/context/CatalogContext";
 import { apiFetch } from "@/lib/api";
 import { formatDate } from "@/lib/content";
 import type { UserListItem } from "@/lib/types";
@@ -12,6 +13,7 @@ import { Modal } from "./Modal";
 
 export function AdminUsersManager({ users }: { users: UserListItem[] }) {
   const router = useRouter();
+  const { refresh } = useCatalog();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -34,7 +36,7 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
         return;
       }
       setMessage(data.message ?? "Done.");
-      router.refresh();
+      await refresh();
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -53,7 +55,7 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
         return;
       }
       setMessage("Writer deleted.");
-      router.refresh();
+      await refresh();
     } finally {
       setBusy(false);
     }
@@ -77,7 +79,7 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
       setMessage("Writer account created.");
       setAddOpen(false);
       setForm({ name: "", email: "", password: "", bio: "" });
-      router.refresh();
+      await refresh();
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -91,7 +93,8 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
         <div>
           <h1 className="text-xl font-semibold text-ink">Writers &amp; accounts</h1>
           <p className="text-sm text-slate-500">
-            {users.filter((user) => user.role === "writer" && user.status === "active").length} active writers ·{" "}
+            {users.filter((user) => user.role === "writer" && user.status === "active").length} active ·{" "}
+            {users.filter((user) => user.role === "writer" && user.status === "inactive").length} inactive ·{" "}
             {users.filter((user) => user.status === "blocked").length} blocked
           </p>
         </div>
@@ -151,7 +154,16 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
                   <span className="text-sm text-ink">{user.postCount}</span>
                 </TableCell>
                 <TableCell>
-                  <StatusBadge status={user.status ?? "active"} label={user.status === "blocked" ? "Blocked" : "Active"} />
+                  <StatusBadge
+                    status={user.status ?? "active"}
+                    label={
+                      user.status === "blocked"
+                        ? "Blocked"
+                        : user.status === "inactive"
+                          ? "Inactive"
+                          : "Active"
+                    }
+                  />
                 </TableCell>
                 <TableCell>
                   <span className="text-xs text-muted">
@@ -163,22 +175,22 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
                     {user.status === "active" ? (
                       <button
                         type="button"
-                        onClick={() => action(user.id, { action: "block" })}
+                        onClick={() => action(user.id, { action: "deactivate" })}
                         disabled={busy}
                         className="btn btn-secondary px-2.5 text-xs"
                       >
                         <Ban className="h-3.5 w-3.5" />
-                        Block
+                        Set inactive
                       </button>
                     ) : (
                       <button
                         type="button"
-                        onClick={() => action(user.id, { action: "approve" })}
+                        onClick={() => action(user.id, { action: "activate" })}
                         disabled={busy}
                         className="btn btn-secondary px-2.5 text-xs"
                       >
                         <Check className="h-3.5 w-3.5" />
-                        Approve
+                        Set active
                       </button>
                     )}
                     {user.role === "writer" ? (

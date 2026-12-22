@@ -603,6 +603,15 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
         });
         return;
       }
+      if (isAdminEditor && post) {
+        const notice = "Post updated successfully.";
+        setMessage(notice);
+        navigate("/admin/posts", {
+          replace: true,
+          state: { notice },
+        });
+        return;
+      }
       setMessage(data.message ?? "Draft saved.");
       if (!post && data.post) {
         router.push(`${isAdminEditor ? "/admin/editor" : "/writer/editor"}?post=${data.post.id}`);

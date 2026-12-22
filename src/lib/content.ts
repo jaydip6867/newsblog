@@ -322,6 +322,7 @@ export function runSeoChecks(input: {
   content: Block[];
   featuredImage?: boolean;
   featuredAlt?: string;
+  tagsCount?: number;
 }): SeoCheck[] {
   const blocks = input.content || [];
   const checks: SeoCheck[] = [];
@@ -416,8 +417,19 @@ export function runSeoChecks(input: {
   checks.push({
     id: "words",
     label: "Word count",
-    detail: `${words} words (aim 600+ for AdSense-quality articles)`,
+    detail: `${words} words (aim for 600+ words)`,
     status: words >= 600 ? "pass" : words >= 300 ? "warn" : "fail",
+  });
+
+  const tagsCount = input.tagsCount ?? 0;
+  checks.push({
+    id: "tags",
+    label: "Tags (Keywords)",
+    detail:
+      tagsCount > 0
+        ? `${tagsCount} keyword tag(s) added`
+        : "Required — add at least one keyword tag",
+    status: tagsCount > 0 ? "pass" : "fail",
   });
 
   checks.push({

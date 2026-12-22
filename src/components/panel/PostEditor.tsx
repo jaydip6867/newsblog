@@ -28,6 +28,7 @@ import type { CategoryItem, MediaItem, PostDetail, TagItem } from "@/lib/types";
 import { ImagePickerModal } from "./ImagePickerModal";
 import { RichTextToolbar, type EditorAction } from "./RichTextToolbar";
 import { SeoChecker } from "./SeoChecker";
+import { TableBuilderModal } from "./TableBuilderModal";
 import { Modal } from "./Modal";
 
 type Props = {
@@ -66,6 +67,7 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
   const [error, setError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [imageOpen, setImageOpen] = useState(false);
+  const [tableOpen, setTableOpen] = useState(false);
   const [insertTarget, setInsertTarget] = useState<"body" | "featured">("body");
   type BodySnapshot = { value: string; start: number; end: number };
   const undoStackRef = useRef<BodySnapshot[]>([]);
@@ -200,6 +202,14 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
 
   const blocks = useMemo(() => markdownToBlocks(body), [body]);
   const hasFeaturedImage = Boolean(featuredPreview || featuredImage);
+  const parsedTags = useMemo(
+    () =>
+      tagInput
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter((tag) => tag.length >= 2),
+    [tagInput],
+  );
   const checks = useMemo(
     () =>
       runSeoChecks({
@@ -209,8 +219,9 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
         content: blocks,
         featuredImage: hasFeaturedImage,
         featuredAlt,
+        tagsCount: parsedTags.length,
       }),
-    [title, metaTitle, metaDescription, blocks, hasFeaturedImage, featuredAlt],
+    [title, metaTitle, metaDescription, blocks, hasFeaturedImage, featuredAlt, parsedTags.length],
   );
   const words = useMemo(() => wordCount(blocks), [blocks]);
   const toc = useMemo(() => tocFromBlocks(blocks), [blocks]);
@@ -411,10 +422,7 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
         wrap("[", "](https://)", "link text");
         break;
       case "table":
-        blockPrefix(
-          "| Item | Detail |\n| --- | --- |\n| Example | Add a row |",
-          "",
-        );
+        setTableOpen(true);
         break;
       case "ad":
         blockPrefix("[AD]", "");
@@ -426,6 +434,17 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
       default:
         break;
     }
+  }
+
+  function insertTable(tableMarkdown: string) {
+    const textarea = editorRef.current;
+    const cursor = textarea?.selectionStart ?? body.length;
+    const before = body.slice(0, cursor);
+    const after = body.slice(cursor);
+    const prefix = before && !before.endsWith("\n\n") ? (before.endsWith("\n") ? "\n" : "\n\n") : "";
+    const suffix = after && !after.startsWith("\n\n") ? (after.startsWith("\n") ? "\n" : "\n\n") : "\n\n";
+    const next = `${before}${prefix}${tableMarkdown}${suffix}${after}`;
+    commitBody(next, (before + prefix + tableMarkdown).length);
   }
 
   function insertImage(image: { src: string; alt: string; caption: string }) {
@@ -472,16 +491,12 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
     setFeaturedPreview("");
   }
 
-  function validate(action: "draft" | "submit"): string | null {
+  function validate(_action: "draft" | "submit"): string | null {
     if (title.trim().length < 5) return "Add a title of at least five characters.";
     if (body.trim().length < 40) return "Add some article content before saving.";
     if (!categoryId) return "Choose a category and sub-category.";
-    const parsedTags = tagInput
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter((tag) => tag.length >= 2);
-    if (action === "submit" && parsedTags.length === 0) {
-      return "Add at least one valid tag in Tags (Keywords for Search) before submitting.";
+    if (parsedTags.length === 0) {
+      return "Add at least one valid tag in Tags (Keywords for Search) — tags are required.";
     }
     if (!originality) return "Confirm that the article is original work.";
     if (hasFeaturedImage && featuredAlt.trim().length < 3) return "Add alt text to the featured image.";
@@ -684,14 +699,20 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
             <input
               id="post-tags"
               required
+              aria-required="true"
+              aria-invalid={parsedTags.length === 0}
               value={tagInput}
               onChange={(event) => setTagInput(event.target.value)}
-              className="field"
+              className={`field ${parsedTags.length === 0 ? "border-red-300 focus:border-red-500" : ""}`}
               placeholder="seo, writing, slow-living"
             />
-            <p className="mt-1 text-[10px] text-slate-500">
-              Required · Separate keywords with commas.{" "}
-              {tags.length ? `Available: ${tags.slice(0, 5).map((tag) => tag.name).join(", ")}` : ""}
+            <p className={`mt-1 text-[10px] ${parsedTags.length === 0 ? "font-medium text-red-600" : "text-slate-500"}`}>
+              {parsedTags.length === 0
+                ? "Required: add at least one keyword tag (min 2 chars), separated by commas."
+                : `${parsedTags.length} tag(s) ready · `}
+              {parsedTags.length > 0 && tags.length
+                ? `Available: ${tags.slice(0, 5).map((tag) => tag.name).join(", ")}`
+                : ""}
             </p>
           </div>
         </div>
@@ -859,6 +880,12 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
           </p>
         </div>
       </div>
+
+      <TableBuilderModal
+        open={tableOpen}
+        onClose={() => setTableOpen(false)}
+        onInsert={insertTable}
+      />
 
       <ImagePickerModal
         open={imageOpen}

@@ -394,6 +394,12 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
 
   function applyAction(action: EditorAction) {
     switch (action) {
+      case "undo":
+        undoBody();
+        break;
+      case "redo":
+        redoBody();
+        break;
       case "h2":
         blockPrefix("## ", "Section heading");
         break;
@@ -408,6 +414,36 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
         break;
       case "italic":
         wrap("*", "*", "italic text");
+        break;
+      case "underline":
+        wrap("<u>", "</u>", "underlined text");
+        break;
+      case "strike":
+        wrap("~~", "~~", "strikethrough text");
+        break;
+      case "highlight":
+        wrap("==", "==", "highlighted text");
+        break;
+      case "sup":
+        wrap("<sup>", "</sup>", "2");
+        break;
+      case "sub":
+        wrap("<sub>", "</sub>", "2");
+        break;
+      case "code":
+        wrap("`", "`", "code");
+        break;
+      case "codeblock": {
+        const textarea = editorRef.current;
+        const start = textarea?.selectionStart ?? body.length;
+        const end = textarea?.selectionEnd ?? body.length;
+        const selected = body.slice(start, end) || "// write code here";
+        const block = `\`\`\`js\n${selected}\n\`\`\`\n`;
+        commitBody(body.slice(0, start) + block + body.slice(end), start + 6, start + 6 + selected.length);
+        break;
+      }
+      case "hr":
+        blockPrefix("\n---\n", "");
         break;
       case "ul":
         applyListFormat(false);
@@ -639,10 +675,10 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
             placeholder={"## Start with a section\n\nWrite the first paragraph…\n\n- Bullet item\n  - Nested bullet item\n\n1. First numbered step\n2. Second numbered step\n\n> Add a personal thought here"}
           />
           <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-            Semantic editor: <code>##</code> for <code>&lt;h2&gt;</code>, <code>###</code> for{" "}
-            <code>&lt;h3&gt;</code>, <code>&gt;</code> for a <code>&lt;blockquote&gt;</code>,{" "}
-            <code>![alt](src &quot;caption&quot;)</code> for figures, <code>[AD]</code> for an in-article
-            ad slot. Bold, italic and links use standard Markdown markers.
+            Supports <code>**bold**</code>, <code>*italic*</code>, <code>&lt;u&gt;underline&lt;/u&gt;</code>,{" "}
+            <code>~~strike~~</code>, <code>==highlight==</code>, <code>`code`</code>,{" "}
+            <code>&lt;sup&gt;</code>/<code>&lt;sub&gt;</code>, fenced code blocks, nested lists,
+            tables, quotes, links, dividers (<code>---</code>), figures and <code>[AD]</code>.
           </p>
         </div>
 
@@ -957,6 +993,10 @@ function blockMarkdown(block: import("@/lib/content").Block): string {
         `| ${block.head.map(() => "---").join(" | ")} |`,
         ...block.rows.map((row) => `| ${row.join(" | ")} |`),
       ].join("\n");
+    case "code":
+      return `\`\`\`${block.language ?? ""}\n${block.code}\n\`\`\``;
+    case "hr":
+      return "---";
     case "ad":
       return "[AD]";
     default:

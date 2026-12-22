@@ -192,6 +192,17 @@ export function ArticleBody({
                 </table>
               </div>
             );
+          case "code":
+            return (
+              <pre
+                key={index}
+                className="my-6 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 font-mono text-[13px] leading-relaxed text-slate-100"
+              >
+                <code>{block.code}</code>
+              </pre>
+            );
+          case "hr":
+            return <hr key={index} className="my-8 border-t border-line" />;
           case "ad":
             return showAds ? (
               <div key={index} className="my-8">

@@ -198,16 +198,6 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
                     {user.role === "writer" ? (
                       <button
                         type="button"
-                        onClick={() => action(user.id, { action: "make-admin" })}
-                        disabled={busy}
-                        className="btn btn-ghost px-2 text-xs"
-                      >
-                        Make admin
-                      </button>
-                    ) : null}
-                    {user.role === "writer" ? (
-                      <button
-                        type="button"
                         onClick={() => remove(user)}
                         disabled={busy}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"

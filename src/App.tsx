@@ -3,6 +3,7 @@ import { CatalogProvider } from "@/context/CatalogContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import {
   AdminCategoriesPage,
+  AdminCurationPage,
   AdminDashboardPage,
   AdminLayout,
   AdminLoginPage,
@@ -79,6 +80,7 @@ export function App() {
             <Route index element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="dashboard" element={<AdminDashboardPage />} />
             <Route path="posts" element={<AdminPostsPage />} />
+            <Route path="featured" element={<AdminCurationPage />} />
             <Route path="editor" element={<WriterEditorPage />} />
             <Route path="categories" element={<AdminCategoriesPage />} />
             <Route path="users" element={<AdminUsersPage />} />

@@ -103,6 +103,20 @@ export type PageItem = {
   updatedAt: string;
 };
 
+export type ScheduledSlot = {
+  postId: number;
+  startAt: string | null;
+  endAt: string | null;
+  timeless: boolean;
+};
+
+export type SiteCuration = {
+  hero: ScheduledSlot | null;
+  categories: Record<string, ScheduledSlot[]>;
+  homeCategoryOrder: number[];
+  updatedAt?: string;
+};
+
 export type Catalog = {
   users: UserListItem[];
   categories: CategoryItem[];

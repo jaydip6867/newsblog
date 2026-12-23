@@ -136,7 +136,7 @@ export function WriterPostsPage() {
           </button>
         </div>
       ) : null}
-      <WriterPostsTable posts={mine} />
+      <WriterPostsTable posts={mine} showFilters />
     </div>
   );
 }

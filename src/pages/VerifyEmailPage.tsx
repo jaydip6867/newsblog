@@ -18,9 +18,17 @@ export function VerifyEmailPage() {
   const stateEmail = stateObj?.email ?? "";
   const stateNotice = stateObj?.notice ?? "";
   const stateError = stateObj?.error ?? "";
+  const [storedPendingEmail] = useState(() => {
+    try {
+      return window.sessionStorage.getItem("meridian_pending_signup_email") ?? "";
+    } catch {
+      return "";
+    }
+  });
   const isPendingCreation = Boolean(stateObj?.pending) || !user;
+  const hasKnownEmail = Boolean(stateEmail || user?.email || storedPendingEmail);
 
-  const [email, setEmail] = useState(stateEmail || user?.email || "");
+  const [email, setEmail] = useState(stateEmail || user?.email || storedPendingEmail || "");
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
   const [resending, setResending] = useState(false);
@@ -64,15 +72,31 @@ export function VerifyEmailPage() {
         message?: string;
         error?: string;
         retryAfter?: number;
+        pendingCreated?: boolean;
+        email?: string;
       };
       if (!response.ok) {
         if (data.retryAfter) setCooldown(data.retryAfter);
         setError(data.error ?? "Verification failed.");
         return;
       }
-      setNotice(data.message ?? "Email verified!");
+      try {
+        window.sessionStorage.removeItem("meridian_pending_signup_email");
+      } catch {}
+      const verifiedEmail = (data.email || email).trim();
+      setNotice(data.message ?? "Account created and email verified!");
       await refresh();
-      navigate("/writer/dashboard", { replace: true });
+      if (data.pendingCreated || isPendingCreation) {
+        navigate("/writer/login", {
+          replace: true,
+          state: {
+            email: verifiedEmail,
+            notice: data.message ?? "Account created and email verified! Please sign in to continue.",
+          },
+        });
+      } else {
+        navigate("/writer/dashboard", { replace: true });
+      }
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -162,7 +186,7 @@ export function VerifyEmailPage() {
           </p>
 
           <form onSubmit={verify} className="mt-5 space-y-4">
-            {!user?.email ? (
+            {!hasKnownEmail ? (
               <div>
                 <label htmlFor="otp-email" className="mb-1.5 block text-xs font-semibold text-ink">
                   Email address
@@ -232,7 +256,15 @@ export function VerifyEmailPage() {
                 Sign out
               </button>
             ) : (
-              <Link href="/writer/signup" className="cursor-pointer text-muted hover:text-ink hover:underline">
+              <Link
+                href="/writer/signup"
+                onClick={() => {
+                  try {
+                    window.sessionStorage.removeItem("meridian_pending_signup_email");
+                  } catch {}
+                }}
+                className="cursor-pointer text-muted hover:text-ink hover:underline"
+              >
                 Back to sign up
               </Link>
             )}

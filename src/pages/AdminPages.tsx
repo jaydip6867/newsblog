@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Clock, Eye, FileText, Users } from "lucide-react";
 import { AdminCategoriesManager } from "@/components/panel/AdminCategoriesManager";
 import { AdminCurationManager } from "@/components/panel/AdminCurationManager";
@@ -65,6 +65,9 @@ export function AdminDashboardPage() {
 export function AdminPostsPage() {
   const { catalog, refresh } = useCatalog();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const rawReview = Number(searchParams.get("review"));
+  const initialReviewId = Number.isFinite(rawReview) && rawReview > 0 ? rawReview : undefined;
   const initialNotice = (location.state as { notice?: string } | null)?.notice ?? "";
   const [notice, setNotice] = useState(initialNotice);
 
@@ -94,7 +97,11 @@ export function AdminPostsPage() {
           </button>
         </div>
       ) : null}
-      <AdminPostsManager posts={catalog.posts} />
+      <AdminPostsManager
+        key={initialReviewId ?? "posts"}
+        posts={catalog.posts}
+        initialReviewId={initialReviewId}
+      />
     </div>
   );
 }

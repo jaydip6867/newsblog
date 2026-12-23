@@ -82,6 +82,7 @@ export type MediaItem = {
   width: number;
   height: number;
   format: string;
+  status?: "active" | "inactive";
   createdAt: string;
 };
 

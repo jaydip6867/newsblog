@@ -133,6 +133,9 @@ export function VerifyEmailPage() {
             Enter the 6-digit OTP sent to{" "}
             <span className="font-semibold text-ink">{email || "your email"}</span>. Codes expire in 10 minutes.
           </p>
+          <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            Didn&apos;t see the email in your inbox? Please check your <strong>Spam</strong> or <strong>Junk</strong> folder.
+          </p>
 
           <form onSubmit={verify} className="mt-5 space-y-4">
             {!user?.email ? (

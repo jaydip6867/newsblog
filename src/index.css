@@ -34,6 +34,24 @@
     font-family: var(--font-display);
     letter-spacing: -0.02em;
   }
+  select {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: #ffffff;
+    cursor: pointer;
+  }
+  select option {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: #ffffff;
+    padding: 0.45rem 0.75rem;
+  }
+  select optgroup {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--color-muted);
+    background-color: #f8fafc;
+  }
   ::selection {
     background: #dbeafe;
     color: #0f172a;

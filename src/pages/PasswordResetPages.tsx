@@ -126,6 +126,11 @@ export function ForgotPasswordPage() {
                 ? "You can now sign in with your new password."
                 : "Enter your account email and we will send a 6-digit OTP valid for 10 minutes."}
           </p>
+          {step === "otp" ? (
+            <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              Didn&apos;t see the OTP in your inbox? Please check your <strong>Spam</strong> or <strong>Junk</strong> folder.
+            </p>
+          ) : null}
 
           {step === "email" ? (
             <form onSubmit={requestOtp} className="mt-5 space-y-4">

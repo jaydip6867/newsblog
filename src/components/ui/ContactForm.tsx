@@ -26,6 +26,7 @@ export function ContactForm() {
           phone: data.get("phone"),
           subject: data.get("subject"),
           body: data.get("body"),
+          website_url: data.get("website_url"),
         }),
       });
       const payload = (await response.json()) as { message?: string; error?: string };
@@ -103,6 +104,14 @@ export function ContactForm() {
           placeholder={t.messagePlaceholder}
         />
       </div>
+      <input
+        type="text"
+        name="website_url"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
+      />
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button type="submit" disabled={state === "loading"} className="btn btn-primary">
           {state === "loading" ? (

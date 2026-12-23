@@ -234,6 +234,19 @@ export function AdminPostsManager({
                     >
                       Review
                     </button>
+                    {post.status !== "published" ? (
+                      <button
+                        type="button"
+                        onClick={() => action(post.id, { action: "approve" })}
+                        disabled={busy}
+                        className="btn btn-primary cursor-pointer px-2.5 text-xs"
+                        aria-label={`Publish ${post.title}`}
+                        title="Publish post"
+                      >
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        Publish
+                      </button>
+                    ) : null}
                     {post.status !== "draft" ? (
                       <button
                         type="button"
@@ -245,17 +258,6 @@ export function AdminPostsManager({
                       >
                         <FilePenLine className="h-3.5 w-3.5" aria-hidden="true" />
                         Draft
-                      </button>
-                    ) : null}
-                    {post.status === "pending" ? (
-                      <button
-                        type="button"
-                        onClick={() => action(post.id, { action: "approve" })}
-                        disabled={busy}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-emerald-600 hover:bg-emerald-50"
-                        aria-label={`Approve ${post.title}`}
-                      >
-                        <Check className="h-3.5 w-3.5" />
                       </button>
                     ) : null}
                     <button

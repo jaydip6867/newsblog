@@ -118,6 +118,18 @@ export type SiteCuration = {
   updatedAt?: string;
 };
 
+export type NotificationEvent = {
+  id: string;
+  audience: "admin" | "writer";
+  userId?: number | null;
+  type: string;
+  title: string;
+  description: string;
+  href: string;
+  tone: "blue" | "amber" | "emerald" | "red";
+  createdAt: string;
+};
+
 export type Catalog = {
   users: UserListItem[];
   categories: CategoryItem[];
@@ -127,6 +139,7 @@ export type Catalog = {
   messages: MessageItem[];
   pages: PageItem[];
   settings: Record<string, string>;
+  notifications?: NotificationEvent[];
 };
 
 export const STATUS_LABEL: Record<PostStatus, string> = {

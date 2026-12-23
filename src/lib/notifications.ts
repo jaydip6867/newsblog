@@ -41,6 +41,31 @@ export function buildPanelNotifications(
 ): PanelNotification[] {
   if (!catalog) return [];
   const items: PanelNotification[] = [];
+  const seenIds = new Set<string>();
+
+  const EVENT_CATEGORY: Record<string, string> = {
+    login: "Login",
+    signup: "New User",
+    "post-submitted": "Blog Uploaded",
+    "post-approved": "Published",
+    "post-rejected": "Feedback",
+    "post-draft": "Draft",
+    message: "Inbox",
+  };
+
+  for (const evt of catalog.notifications ?? []) {
+    if (seenIds.has(evt.id)) continue;
+    seenIds.add(evt.id);
+    items.push({
+      id: evt.id,
+      title: evt.title,
+      description: evt.description,
+      href: evt.href,
+      time: evt.createdAt,
+      tone: evt.tone || "blue",
+      category: EVENT_CATEGORY[evt.type] ?? "Activity",
+    });
+  }
 
   if (role === "admin") {
     for (const post of catalog.posts.filter((p) => p.status === "pending")) {

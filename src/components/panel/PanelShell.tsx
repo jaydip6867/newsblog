@@ -24,6 +24,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useCatalog } from "@/context/CatalogContext";
 import { apiFetch } from "@/lib/api";
+import { buildPanelNotifications, loadReadNotifIds } from "@/lib/notifications";
 import type { UserListItem } from "@/lib/types";
 
 type Icon = ComponentType<{ className?: string }>;
@@ -71,7 +72,7 @@ function LogoutButton({ role }: { role: "admin" | "writer" }) {
       type="button"
       onClick={logout}
       disabled={busy}
-      className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-white px-2.5 text-xs font-semibold text-red-600 transition hover:border-red-200 hover:bg-red-50 disabled:opacity-60"
+      className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-white px-2.5 text-xs font-semibold text-red-600 transition hover:border-red-200 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
     >
       <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
       {busy ? "Signing out…" : "Sign out"}
@@ -132,7 +133,7 @@ function ProfileMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Open profile menu"
-        className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-line transition hover:ring-2 hover:ring-brand/25 focus:outline-none focus:ring-2 focus:ring-brand/40"
+        className="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-line transition hover:ring-2 hover:ring-brand/25 focus:outline-none focus:ring-2 focus:ring-brand/40"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -167,7 +168,7 @@ function ProfileMenu({
             role="menuitem"
             onClick={logout}
             disabled={busy}
-            className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+            className="flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             {busy ? "Signing out…" : "Sign out"}
@@ -228,8 +229,25 @@ export function PanelShell({
 }) {
   const pathname = usePathname();
   const navigate = useNavigate();
-  const { refresh } = useCatalog();
+  const { catalog, refresh } = useCatalog();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [readIds, setReadIds] = useState<Set<string>>(() => loadReadNotifIds(user.id));
+
+  useEffect(() => {
+    const syncRead = () => setReadIds(loadReadNotifIds(user.id));
+    syncRead();
+    window.addEventListener("meridian:notifications-updated", syncRead);
+    window.addEventListener("storage", syncRead);
+    return () => {
+      window.removeEventListener("meridian:notifications-updated", syncRead);
+      window.removeEventListener("storage", syncRead);
+    };
+  }, [user.id]);
+
+  const unreadNotifCount = buildPanelNotifications(role, catalog, user).filter(
+    (item) => !readIds.has(item.id),
+  ).length;
+  const notifHref = role === "admin" ? "/admin/notifications" : "/writer/notifications";
 
   useEffect(() => {
     const touch = () => {
@@ -270,7 +288,9 @@ export function PanelShell({
     };
   }, [navigate, refresh, role]);
   const nav = NAV[role];
-  const current = nav.find((item) => pathname.startsWith(item.href))?.label ?? "Overview";
+  const current = pathname.startsWith(notifHref)
+    ? "Notifications"
+    : (nav.find((item) => pathname.startsWith(item.href))?.label ?? "Overview");
 
   const sidebar = (
     <>
@@ -369,14 +389,19 @@ export function PanelShell({
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 View site
               </Link>
-              <button
-                type="button"
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-slate-500 hover:text-ink"
-                aria-label="Notifications"
+              <Link
+                href={notifHref}
+                className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-line text-slate-500 transition hover:bg-slate-50 hover:text-ink"
+                aria-label={unreadNotifCount > 0 ? `Notifications (${unreadNotifCount} unread)` : "Notifications"}
+                title="Notifications"
               >
-                <Bell className="h-4 w-4" />
-                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-brand" />
-              </button>
+                <Bell className="h-4 w-4" aria-hidden="true" />
+                {unreadNotifCount > 0 ? (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold text-white">
+                    {unreadNotifCount > 9 ? "9+" : unreadNotifCount}
+                  </span>
+                ) : null}
+              </Link>
               <ProfileMenu role={role} user={user} />
             </div>
           </div>

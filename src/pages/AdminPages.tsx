@@ -11,6 +11,7 @@ import { AdminSettingsManager } from "@/components/panel/AdminSettingsManager";
 import { AdminUsersManager } from "@/components/panel/AdminUsersManager";
 import { AuthForm } from "@/components/panel/AuthForm";
 import { KpiCard } from "@/components/panel/KpiCard";
+import { NotificationsView } from "@/components/panel/NotificationsView";
 import { PanelShell } from "@/components/panel/PanelShell";
 import { useCatalog } from "@/context/CatalogContext";
 
@@ -146,4 +147,10 @@ export function AdminCurationPage() {
       posts={catalog.posts}
     />
   );
+}
+
+export function AdminNotificationsPage() {
+  const { user } = useCatalog();
+  if (!user) return null;
+  return <NotificationsView role="admin" user={user} />;
 }

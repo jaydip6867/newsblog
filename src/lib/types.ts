@@ -89,6 +89,7 @@ export type MessageItem = {
   id: number;
   name: string;
   email: string;
+  phone?: string | null;
   subject: string;
   body: string;
   read: boolean;

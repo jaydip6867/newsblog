@@ -23,6 +23,7 @@ export function ContactForm() {
         body: JSON.stringify({
           name: data.get("name"),
           email: data.get("email"),
+          phone: data.get("phone"),
           subject: data.get("subject"),
           body: data.get("body"),
         }),
@@ -61,6 +62,21 @@ export function ContactForm() {
           </label>
           <input id="contact-email" name="email" type="email" required className="field" placeholder="jane@example.com" />
         </div>
+      </div>
+      <div className="mt-4">
+        <label htmlFor="contact-phone" className="mb-1.5 block text-xs font-semibold text-ink">
+          {t.contactNumber}
+        </label>
+        <input
+          id="contact-phone"
+          name="phone"
+          type="tel"
+          required
+          minLength={7}
+          maxLength={20}
+          className="field"
+          placeholder={t.contactNumberPlaceholder}
+        />
       </div>
       <div className="mt-4">
         <label htmlFor="contact-subject" className="mb-1.5 block text-xs font-semibold text-ink">

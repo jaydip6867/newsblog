@@ -196,7 +196,7 @@ export function VerifyEmailPage() {
               <RefreshCw className={`h-3.5 w-3.5 ${resending ? "animate-spin" : ""}`} aria-hidden="true" />
               {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend OTP"}
             </button>
-            <button type="button" onClick={signOut} className="text-muted hover:text-ink hover:underline">
+            <button type="button" onClick={signOut} className="cursor-pointer text-muted hover:text-ink hover:underline">
               Sign out
             </button>
           </div>

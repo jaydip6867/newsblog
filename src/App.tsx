@@ -9,6 +9,7 @@ import {
   AdminLoginPage,
   AdminMediaPage,
   AdminMessagesPage,
+  AdminNotificationsPage,
   AdminPagesPage,
   AdminPostsPage,
   AdminSettingsPage,
@@ -29,6 +30,7 @@ import {
   WriterLayout,
   WriterLoginPage,
   WriterMediaPage,
+  WriterNotificationsPage,
   WriterPostsPage,
   WriterProfilePage,
   WriterSignupPage,
@@ -73,6 +75,7 @@ export function App() {
             <Route path="posts" element={<WriterPostsPage />} />
             <Route path="editor" element={<WriterEditorPage />} />
             <Route path="media" element={<WriterMediaPage />} />
+            <Route path="notifications" element={<WriterNotificationsPage />} />
             <Route path="profile" element={<WriterProfilePage />} />
           </Route>
 
@@ -86,6 +89,7 @@ export function App() {
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="media" element={<AdminMediaPage />} />
             <Route path="messages" element={<AdminMessagesPage />} />
+            <Route path="notifications" element={<AdminNotificationsPage />} />
             <Route path="pages" element={<AdminPagesPage />} />
             <Route path="settings" element={<AdminSettingsPage />} />
           </Route>

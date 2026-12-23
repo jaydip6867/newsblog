@@ -46,6 +46,10 @@ export function buildPanelNotifications(
   const EVENT_CATEGORY: Record<string, string> = {
     login: "Login",
     signup: "New User",
+    verified: "Verified",
+    account: "Account",
+    comment: "Comment",
+    "new-blog": "New Blog",
     "post-submitted": "Blog Uploaded",
     "post-approved": "Published",
     "post-rejected": "Feedback",

@@ -120,7 +120,7 @@ export type SiteCuration = {
 
 export type NotificationEvent = {
   id: string;
-  audience: "admin" | "writer";
+  audience: "admin" | "writer" | "all";
   userId?: number | null;
   type: string;
   title: string;

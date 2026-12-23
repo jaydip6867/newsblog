@@ -102,7 +102,22 @@ export function NotificationsPage() {
       </div>
     );
   }
-  const latest = catalog ? getPublishedPostsFromCatalog(catalog).slice(0, 6) : [];
+  const publicAlerts = (catalog?.notifications ?? []).filter((n) => n.audience === "all");
+  const alertHrefs = new Set(publicAlerts.map((n) => n.href));
+  const latest = catalog
+    ? getPublishedPostsFromCatalog(catalog)
+        .filter((post) => !alertHrefs.has(`/blog/${post.slug}`))
+        .slice(0, 6)
+    : [];
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+
   return (
     <div className="shell py-8">
       <div className="mx-auto max-w-3xl space-y-6">
@@ -111,7 +126,7 @@ export function NotificationsPage() {
             <p className="eyebrow">Updates</p>
             <h1 className="mt-1 font-serif text-3xl text-ink">Notifications</h1>
             <p className="mt-1 text-sm text-muted">
-              Latest published stories and announcements. Sign in to see your personal alerts.
+              Latest published blogs and updates. Sign in for your personal alerts.
             </p>
           </div>
           <Link href="/writer/login" className="btn btn-primary cursor-pointer text-xs">
@@ -119,34 +134,41 @@ export function NotificationsPage() {
           </Link>
         </div>
         <div className="card divide-y divide-line overflow-hidden">
-          {latest.length ? (
-            latest.map((post) => (
-              <Link
-                key={post.id}
-                href={`/blog/${post.slug}`}
-                className="block p-4 transition hover:bg-slate-50"
-              >
-                <div className="flex items-center gap-2 text-[11px] text-slate-500">
-                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                    New article
-                  </span>
-                  <span>
-                    {new Date(post.publishedAt ?? post.updatedAt).toLocaleString(undefined, {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                      hour: "numeric",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                </div>
-                <p className="mt-1 text-sm font-semibold text-ink">{post.title}</p>
-                <p className="mt-0.5 line-clamp-2 text-xs text-muted">{post.excerpt}</p>
-              </Link>
-            ))
-          ) : (
+          {publicAlerts.map((alert) => (
+            <Link
+              key={alert.id}
+              href={alert.href}
+              className="block p-4 transition hover:bg-slate-50"
+            >
+              <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                  New blog
+                </span>
+                <span>{fmt(alert.createdAt)}</span>
+              </div>
+              <p className="mt-1 text-sm font-semibold text-ink">{alert.title}</p>
+              <p className="mt-0.5 line-clamp-2 text-xs text-muted">{alert.description}</p>
+            </Link>
+          ))}
+          {latest.map((post) => (
+            <Link
+              key={post.id}
+              href={`/blog/${post.slug}`}
+              className="block p-4 transition hover:bg-slate-50"
+            >
+              <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                  New article
+                </span>
+                <span>{fmt(post.publishedAt ?? post.updatedAt)}</span>
+              </div>
+              <p className="mt-1 text-sm font-semibold text-ink">{post.title}</p>
+              <p className="mt-0.5 line-clamp-2 text-xs text-muted">{post.excerpt}</p>
+            </Link>
+          ))}
+          {!publicAlerts.length && !latest.length ? (
             <p className="p-8 text-center text-sm text-slate-500">No updates yet.</p>
-          )}
+          ) : null}
         </div>
       </div>
     </div>

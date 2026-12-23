@@ -60,8 +60,13 @@ export function VerifyEmailPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), otp: code }),
       });
-      const data = (await response.json()) as { message?: string; error?: string };
+      const data = (await response.json()) as {
+        message?: string;
+        error?: string;
+        retryAfter?: number;
+      };
       if (!response.ok) {
+        if (data.retryAfter) setCooldown(data.retryAfter);
         setError(data.error ?? "Verification failed.");
         return;
       }
@@ -216,7 +221,11 @@ export function VerifyEmailPage() {
               className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline disabled:cursor-not-allowed disabled:text-slate-400"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${resending ? "animate-spin" : ""}`} aria-hidden="true" />
-              {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend OTP"}
+              {cooldown > 60
+                ? `Resend blocked (${Math.floor(cooldown / 60)}:${String(cooldown % 60).padStart(2, "0")})`
+                : cooldown > 0
+                  ? `Resend code in ${cooldown}s`
+                  : "Resend OTP"}
             </button>
             {user ? (
               <button type="button" onClick={signOut} className="cursor-pointer text-muted hover:text-ink hover:underline">

@@ -15,13 +15,15 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
   const router = useRouter();
   const { refresh } = useCatalog();
   const [busy, setBusy] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [addOpen, setAddOpen] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", password: "", bio: "" });
 
   async function action(id: number, payload: Record<string, string>) {
-    setBusy(true);
+    setBusyId(id);
     setMessage("");
     setError("");
     try {
@@ -40,13 +42,15 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
     } catch {
       setError("Network error. Please try again.");
     } finally {
-      setBusy(false);
+      setBusyId(null);
     }
   }
 
   async function remove(user: UserListItem) {
     if (!window.confirm(`Delete ${user.name}? Their posts will be removed too.`)) return;
-    setBusy(true);
+    setDeletingId(user.id);
+    setMessage("");
+    setError("");
     try {
       const response = await apiFetch(`/api/admin/users?id=${user.id}`, { method: "DELETE" });
       if (!response.ok) {
@@ -56,8 +60,10 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
       }
       setMessage("Writer deleted.");
       await refresh();
+    } catch {
+      setError("Network error. Please try again.");
     } finally {
-      setBusy(false);
+      setDeletingId(null);
     }
   }
 
@@ -178,8 +184,8 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
                       <button
                         type="button"
                         onClick={() => action(user.id, { action: "deactivate" })}
-                        disabled={busy}
-                        className="btn btn-secondary px-2.5 text-xs"
+                        disabled={busyId === user.id || deletingId === user.id}
+                        className="btn btn-secondary cursor-pointer px-2.5 text-xs disabled:cursor-not-allowed"
                       >
                         <Ban className="h-3.5 w-3.5" />
                         Set inactive
@@ -188,8 +194,8 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
                       <button
                         type="button"
                         onClick={() => action(user.id, { action: "activate" })}
-                        disabled={busy}
-                        className="btn btn-secondary px-2.5 text-xs"
+                        disabled={busyId === user.id || deletingId === user.id}
+                        className="btn btn-secondary cursor-pointer px-2.5 text-xs disabled:cursor-not-allowed"
                       >
                         <Check className="h-3.5 w-3.5" />
                         Set active
@@ -199,11 +205,15 @@ export function AdminUsersManager({ users }: { users: UserListItem[] }) {
                       <button
                         type="button"
                         onClick={() => remove(user)}
-                        disabled={busy}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                        disabled={deletingId === user.id || busyId === user.id}
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
                         aria-label={`Delete ${user.name}`}
                       >
-                        {busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Trash className="h-3.5 w-3.5" />}
+                        {deletingId === user.id ? (
+                          <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Trash className="h-3.5 w-3.5" />
+                        )}
                       </button>
                     ) : null}
                   </div>

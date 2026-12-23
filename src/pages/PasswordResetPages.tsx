@@ -83,8 +83,13 @@ export function ForgotPasswordPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), otp: code, password }),
       });
-      const data = (await response.json()) as { message?: string; error?: string };
+      const data = (await response.json()) as {
+        message?: string;
+        error?: string;
+        retryAfter?: number;
+      };
       if (!response.ok) {
+        if (data.retryAfter) setCooldown(data.retryAfter);
         setError(data.error ?? "Could not update password.");
         return;
       }
@@ -252,7 +257,11 @@ export function ForgotPasswordPage() {
                   className="inline-flex cursor-pointer items-center gap-1 font-semibold text-brand hover:underline disabled:cursor-not-allowed disabled:text-slate-400"
                 >
                   <RefreshCw className={`h-3 w-3 ${busy ? "animate-spin" : ""}`} aria-hidden="true" />
-                  {cooldown > 0 ? `Resend OTP in ${cooldown}s` : "Resend OTP"}
+                  {cooldown > 60
+                    ? `Resend blocked (${Math.floor(cooldown / 60)}:${String(cooldown % 60).padStart(2, "0")})`
+                    : cooldown > 0
+                      ? `Resend OTP in ${cooldown}s`
+                      : "Resend OTP"}
                 </button>
                 <button
                   type="button"

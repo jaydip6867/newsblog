@@ -120,6 +120,7 @@ export function AuthForm({
             replace: true,
             state: {
               email: payload.email || email,
+              pending: true,
               notice: payload.emailSent === false ? undefined : payload.message,
               error: payload.emailSent === false ? "Could not send verification email right now. Please click Resend OTP in a minute." : undefined,
             },

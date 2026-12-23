@@ -5,8 +5,8 @@ import { apiFetch } from "@/lib/api";
 import { useCatalog } from "@/context/CatalogContext";
 import { Link } from "@/lib/next-compat";
 import { useRouter } from "@/lib/next-compat";
-import { useState } from "react";
-import { ImagePlus, LoaderCircle, Lock, Mail, UserRound, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { ImagePlus, LoaderCircle, Lock, Mail, RefreshCw, UserRound, X } from "lucide-react";
 
 export function AuthForm({
   mode,
@@ -21,13 +21,45 @@ export function AuthForm({
   const { user: currentUser, refresh } = useCatalog();
   const isLogin = mode === "login";
   const isAdminPanel = panel === "admin" && isLogin;
-  const routeNotice = (location.state as { notice?: string } | null)?.notice ?? "";
-  const [email, setEmail] = useState("");
+  const routeState = location.state as { notice?: string; email?: string } | null;
+  const routeNotice = routeState?.notice ?? "";
+  const routeEmail = routeState?.email ?? "";
+  const [email, setEmail] = useState(routeEmail);
   const [password, setPassword] = useState("");
   const [avatarDataUrl, setAvatarDataUrl] = useState<string>("");
+  const [captcha, setCaptcha] = useState<{ captchaId: string; image: string } | null>(null);
+  const [captchaAnswer, setCaptchaAnswer] = useState("");
+  const [captchaLoading, setCaptchaLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(routeNotice);
+
+  const loadCaptcha = useCallback(async () => {
+    setCaptchaLoading(true);
+    try {
+      const response = await apiFetch("/api/auth/captcha", { cache: "no-store" });
+      if (!response.ok) return;
+      const data = (await response.json()) as { captchaId?: string; image?: string };
+      if (data.captchaId && data.image) {
+        setCaptcha({ captchaId: data.captchaId, image: data.image });
+      }
+    } catch {
+      // Ignore transient network error; user can click Refresh
+    } finally {
+      setCaptchaLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isLogin) {
+      void loadCaptcha();
+    }
+  }, [isLogin, loadCaptcha]);
+
+  useEffect(() => {
+    if (routeNotice) setNotice(routeNotice);
+    if (routeEmail) setEmail(routeEmail);
+  }, [routeNotice, routeEmail]);
 
   function handleAvatarChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -75,6 +107,8 @@ export function AuthForm({
                 linkedin: data.get("linkedin"),
                 twitter: data.get("twitter"),
                 website: data.get("website"),
+                captchaId: captcha?.captchaId ?? "",
+                captchaAnswer: captchaAnswer.trim(),
               }),
         }),
       });
@@ -84,10 +118,15 @@ export function AuthForm({
         requiresVerification?: boolean;
         emailSent?: boolean;
         email?: string;
+        captchaInvalid?: boolean;
         user?: { role: string; emailVerified?: boolean; email?: string };
       };
       if (!response.ok) {
         setError(payload.error ?? "Something went wrong. Please try again.");
+        if (!isLogin) {
+          setCaptchaAnswer("");
+          void loadCaptcha();
+        }
         return;
       }
       if (isLogin) {
@@ -110,23 +149,28 @@ export function AuthForm({
         }
         router.push(isAdminPanel ? "/admin/dashboard" : "/writer/dashboard");
       } else {
-        setNotice(payload.message ?? "Account created.");
+        const pendingEmail = (payload.email || email).trim();
+        setNotice(payload.message ?? "Verification code sent.");
         form.reset();
         setPassword("");
         setAvatarDataUrl("");
-        await refresh();
+        setCaptchaAnswer("");
         if (payload.requiresVerification) {
+          try {
+            window.sessionStorage.setItem("meridian_pending_signup_email", pendingEmail);
+          } catch {}
           navigate("/writer/verify-email", {
             replace: true,
             state: {
-              email: payload.email || email,
+              email: pendingEmail,
               pending: true,
               notice: payload.emailSent === false ? undefined : payload.message,
               error: payload.emailSent === false ? "Could not send verification email right now. Please click Resend OTP in a minute." : undefined,
             },
           });
         } else {
-          window.setTimeout(() => router.push("/writer/dashboard"), 900);
+          await refresh();
+          window.setTimeout(() => router.push("/writer/login"), 900);
         }
       }
     } catch {
@@ -326,6 +370,54 @@ export function AuthForm({
               </div>
             </div>
 
+            {!isLogin ? (
+              <div>
+                <label htmlFor="auth-captcha" className="mb-1.5 block text-xs font-semibold text-ink">
+                  Security verification (CAPTCHA)
+                </label>
+                <div className="mb-2 flex items-center gap-2">
+                  <div className="flex h-12 w-[168px] shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-slate-50">
+                    {captcha?.image ? (
+                      <img
+                        src={captcha.image}
+                        alt="CAPTCHA verification code"
+                        className="h-full w-full object-contain select-none"
+                        draggable={false}
+                      />
+                    ) : (
+                      <LoaderCircle className="h-4 w-4 animate-spin text-slate-400" aria-hidden="true" />
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCaptchaAnswer("");
+                      void loadCaptcha();
+                    }}
+                    disabled={captchaLoading}
+                    aria-label="Refresh CAPTCHA"
+                    title="Get a new code"
+                    className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-white text-slate-600 transition hover:border-brand hover:bg-slate-50 hover:text-brand disabled:opacity-50"
+                  >
+                    <RefreshCw className={`h-4 w-4 ${captchaLoading ? "animate-spin" : ""}`} aria-hidden="true" />
+                  </button>
+                </div>
+                <input
+                  id="auth-captcha"
+                  name="captchaAnswer"
+                  type="text"
+                  required
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={6}
+                  value={captchaAnswer}
+                  onChange={(event) => setCaptchaAnswer(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+                  className="field font-mono uppercase tracking-[0.2em]"
+                  placeholder="Enter the 5 characters above"
+                />
+              </div>
+            ) : null}
+
             {error ? (
               <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
                 {error}
@@ -337,7 +429,11 @@ export function AuthForm({
               </p>
             ) : null}
 
-            <button type="submit" disabled={busy} className="btn btn-primary w-full">
+            <button
+              type="submit"
+              disabled={busy || (!isLogin && (!captcha?.captchaId || captchaAnswer.trim().length < 5))}
+              className="btn btn-primary w-full cursor-pointer disabled:opacity-60"
+            >
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
               {isLogin ? "Sign in" : "Create account"}
             </button>
@@ -345,8 +441,9 @@ export function AuthForm({
 
           {!isLogin ? (
             <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
-              Email verification: after you sign up we send a verification link to your inbox. You can
-              explore the editor now, but accounts must be verified before publishing.
+              Email verification: after submitting, we send a 6-digit OTP to your email (check
+              Spam/Junk too). Your account is created only after verifying the OTP, then you&apos;ll
+              be redirected to sign in.
             </p>
           ) : null}
 

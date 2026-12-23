@@ -332,6 +332,8 @@ export function PanelShell({
         <div className="mt-2 flex items-center justify-between">
           <Link
             href="/"
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-slate-500 hover:text-brand"
           >
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -390,6 +392,8 @@ export function PanelShell({
             <div className="ml-auto flex items-center gap-2">
               <Link
                 href="/"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="btn btn-secondary hidden h-9 text-xs sm:inline-flex"
               >
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

@@ -229,6 +229,8 @@ export function WriterPostsTable({
                       {post.status === "published" ? (
                         <Link
                           href={`/blog/${post.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           className="inline-flex h-8 items-center rounded-lg px-2 text-[11px] font-semibold text-slate-500 hover:text-brand"
                         >
                           View

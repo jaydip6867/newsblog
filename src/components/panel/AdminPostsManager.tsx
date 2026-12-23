@@ -203,17 +203,14 @@ export function AdminPostsManager({
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   Edit
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setReview(post);
-                    setRejecting(false);
-                    setFeedback(post.feedback ?? "");
-                  }}
+                <Link
+                  href={`/admin/posts?review=${post.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="btn btn-secondary min-h-[40px] cursor-pointer px-3 text-xs"
                 >
                   Review
-                </button>
+                </Link>
                 {post.status !== "published" ? (
                   <button
                     type="button"
@@ -320,17 +317,14 @@ export function AdminPostsManager({
                         <Pencil className="h-3 w-3" aria-hidden="true" />
                         Edit
                       </Link>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setReview(post);
-                          setRejecting(false);
-                          setFeedback(post.feedback ?? "");
-                        }}
+                      <Link
+                        href={`/admin/posts?review=${post.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="btn btn-secondary h-8 cursor-pointer px-2 text-[11px]"
                       >
                         Review
-                      </button>
+                      </Link>
                       {post.status !== "published" ? (
                         <button
                           type="button"
@@ -471,6 +465,17 @@ export function AdminPostsManager({
                   <Pencil className="h-4 w-4" />
                   Edit
                 </Link>
+                {review.status === "published" ? (
+                  <Link
+                    href={`/blog/${review.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary"
+                  >
+                    <Eye className="h-4 w-4" />
+                    View live
+                  </Link>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => action(review.id, { action: "approve" })}

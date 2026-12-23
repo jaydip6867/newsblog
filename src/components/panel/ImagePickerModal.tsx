@@ -42,8 +42,9 @@ export function ImagePickerModal({
 
   const filtered = images.filter(
     (image) =>
-      image.alt.toLowerCase().includes(query.toLowerCase()) ||
-      image.url.toLowerCase().includes(query.toLowerCase()),
+      image.status !== "inactive" &&
+      (image.alt.toLowerCase().includes(query.toLowerCase()) ||
+        image.url.toLowerCase().includes(query.toLowerCase())),
   );
 
   function choose(image: MediaItem) {

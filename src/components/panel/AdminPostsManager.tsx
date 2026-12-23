@@ -256,41 +256,41 @@ export function AdminPostsManager({
         <div className="hidden md:block">
           <DataTable>
             <TableHead>
-              <th scope="col" className="px-4 py-3">Post</th>
-              <th scope="col" className="hidden px-3 py-3 xl:table-cell">Author</th>
-              <th scope="col" className="hidden px-3 py-3 lg:table-cell">Category</th>
-              <th scope="col" className="px-3 py-3">Views</th>
-              <th scope="col" className="hidden px-3 py-3 xl:table-cell">Updated</th>
-              <th scope="col" className="px-3 py-3">Status</th>
-              <th scope="col" className="px-4 py-3 text-right">Actions</th>
+              <th scope="col" className="px-3 py-3">Post</th>
+              <th scope="col" className="hidden px-2.5 py-3 2xl:table-cell">Author</th>
+              <th scope="col" className="hidden px-2.5 py-3 lg:table-cell">Category</th>
+              <th scope="col" className="px-2.5 py-3">Views</th>
+              <th scope="col" className="hidden px-2.5 py-3 2xl:table-cell">Updated</th>
+              <th scope="col" className="px-2.5 py-3">Status</th>
+              <th scope="col" className="px-3 py-3 text-right">Actions</th>
             </TableHead>
             <tbody>
               {filtered.map((post) => (
                 <TableRow key={post.id}>
-                  <TableCell className="px-4">
-                    <div className="flex items-center gap-3">
+                  <TableCell className="px-3">
+                    <div className="flex items-center gap-2.5">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={post.image || "/images/workspace.webp"}
                         alt=""
                         width={1400}
                         height={933}
-                        className="h-11 w-16 shrink-0 rounded-lg object-cover"
+                        className="h-10 w-14 shrink-0 rounded-lg object-cover"
                       />
                       <div className="min-w-0">
-                        <p className="max-w-[230px] truncate text-sm font-semibold text-ink lg:max-w-[260px]">
+                        <p className="max-w-[180px] truncate text-sm font-semibold text-ink lg:max-w-[200px] 2xl:max-w-[260px]">
                           {post.title}
                         </p>
                         <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-400">
                           {post.featured ? <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> : null}
-                          <span className="xl:hidden">{post.author.name} ·</span>
+                          <span className="2xl:hidden">{post.author.name} ·</span>
                           <span className="lg:hidden">{post.category.name} ·</span>
                           <span>{post.wordCount} words</span>
                         </p>
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="hidden xl:table-cell">
+                  <TableCell className="hidden 2xl:table-cell">
                     <span className="whitespace-nowrap text-xs text-muted">{post.author.name}</span>
                   </TableCell>
                   <TableCell className="hidden lg:table-cell">
@@ -302,7 +302,7 @@ export function AdminPostsManager({
                       {post.views.toLocaleString()}
                     </span>
                   </TableCell>
-                  <TableCell className="hidden xl:table-cell">
+                  <TableCell className="hidden 2xl:table-cell">
                     <span className="whitespace-nowrap text-xs text-muted">
                       {formatDate(post.updatedAt, { month: "short", year: "numeric" })}
                     </span>
@@ -310,7 +310,7 @@ export function AdminPostsManager({
                   <TableCell>
                     <StatusBadge status={post.status} />
                   </TableCell>
-                  <TableCell className="px-4">
+                  <TableCell className="px-3">
                     <div className="flex flex-wrap items-center justify-end gap-1">
                       <Link
                         href={`/admin/editor?post=${post.id}`}

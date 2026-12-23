@@ -7,7 +7,7 @@ export type Crumb = { label: string; href?: string };
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   const { t } = useLanguage();
   return (
-    <nav aria-label="Breadcrumb">
+    <nav aria-label="Breadcrumb" className="pb-2">
       <ol className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
         <li>
           <Link href="/" className="inline-flex items-center gap-1 hover:text-brand">

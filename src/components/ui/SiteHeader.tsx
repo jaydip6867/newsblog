@@ -128,7 +128,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
 
   return (
     <>
-      <div className="hidden border-b border-slate-800 bg-ink text-[0.8rem] text-slate-200 md:block">
+      <div className="hidden border-b border-slate-800 bg-ink text-[0.8rem] text-slate-200 xl:block">
         <div className="mx-auto flex min-h-9 w-full max-w-[1240px] items-center justify-between gap-4 px-5 py-1.5 sm:px-6 2xl:max-w-[1440px]">
           <div className="flex min-w-0 items-center gap-2.5 overflow-hidden">
             <span className="inline-flex shrink-0 items-center gap-1 rounded bg-accent px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-[0.05em] text-white">
@@ -157,8 +157,8 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
         </div>
       </div>
 
-      <div className="h-[60px] sm:h-[68px] md:hidden" aria-hidden="true" />
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-white/95 shadow-[0_2px_12px_rgba(15,23,42,0.04)] backdrop-blur-md md:sticky">
+      <div className="h-[60px] sm:h-[68px] xl:hidden" aria-hidden="true" />
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-white/95 shadow-[0_2px_12px_rgba(15,23,42,0.04)] backdrop-blur-md xl:sticky">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:text-white"
@@ -442,7 +442,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
         </div>
 
         {mobileOpen ? (
-          <div className="max-h-[calc(100dvh-60px)] overflow-y-auto overscroll-contain border-t border-line py-4 sm:max-h-[calc(100dvh-68px)] xl:hidden">
+          <div className="max-h-[calc(100dvh-60px)] overflow-y-auto overscroll-contain border-t border-line pb-6 pt-4 sm:max-h-[calc(100dvh-68px)] xl:hidden">
             <form action="/search" role="search" className="mb-4">
               <label htmlFor="mobile-search" className="sr-only">
                 Search articles

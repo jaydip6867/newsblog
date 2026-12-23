@@ -110,7 +110,7 @@ export function BlogDetailPage() {
     <div className="shell py-8">
       <Breadcrumbs items={crumbs} />
 
-      <article className="mt-6">
+      <article className="mt-8">
         <header className="max-w-3xl">
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em]">
             <Link href={`/category/${post.category.slug}`} className="text-brand hover:underline">

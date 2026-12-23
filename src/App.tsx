@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { CatalogProvider } from "@/context/CatalogContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import {
+  AdminActivityPage,
   AdminCategoriesPage,
   AdminCurationPage,
   AdminDashboardPage,
@@ -109,6 +110,7 @@ export function App() {
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="media" element={<AdminMediaPage />} />
             <Route path="messages" element={<AdminMessagesPage />} />
+            <Route path="activity" element={<AdminActivityPage />} />
             <Route path="notifications" element={<AdminNotificationsPage />} />
             <Route path="pages" element={<AdminPagesPage />} />
             <Route path="settings" element={<AdminSettingsPage />} />

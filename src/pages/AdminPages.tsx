@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Clock, Eye, FileText, Users } from "lucide-react";
+import { AdminActivityLog } from "@/components/panel/AdminActivityLog";
 import { AdminCategoriesManager } from "@/components/panel/AdminCategoriesManager";
 import { AdminCurationManager } from "@/components/panel/AdminCurationManager";
 import { AdminMediaManager } from "@/components/panel/AdminMediaManager";
@@ -134,6 +135,10 @@ export function AdminMessagesPage() {
   const { catalog } = useCatalog();
   if (!catalog) return null;
   return <AdminMessagesInbox messages={catalog.messages} />;
+}
+
+export function AdminActivityPage() {
+  return <AdminActivityLog />;
 }
 
 export function AdminPagesPage() {

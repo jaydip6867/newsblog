@@ -4,6 +4,7 @@ import { Link } from "@/lib/next-compat";
 import { usePathname, useRouter } from "@/lib/next-compat";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import {
+  Activity,
   Bell,
   ExternalLink,
   FileText,
@@ -48,6 +49,7 @@ const NAV: Record<"admin" | "writer", NavEntry[]> = {
     { label: "SEO & AdSense", href: "/admin/settings", icon: Settings },
     { label: "Media library", href: "/admin/media", icon: Image },
     { label: "Messages", href: "/admin/messages", icon: Inbox },
+    { label: "Activity log", href: "/admin/activity", icon: Activity },
   ],
 };
 

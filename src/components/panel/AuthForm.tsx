@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { apiFetch } from "@/lib/api";
 import { useCatalog } from "@/context/CatalogContext";
 import { Link } from "@/lib/next-compat";
@@ -16,6 +16,7 @@ export function AuthForm({
   panel?: "writer" | "admin";
 }) {
   const router = useRouter();
+  const navigate = useNavigate();
   const location = useLocation();
   const { user: currentUser, refresh } = useCatalog();
   const isLogin = mode === "login";
@@ -81,6 +82,7 @@ export function AuthForm({
         error?: string;
         message?: string;
         requiresVerification?: boolean;
+        emailSent?: boolean;
         email?: string;
         user?: { role: string; emailVerified?: boolean; email?: string };
       };
@@ -114,7 +116,14 @@ export function AuthForm({
         setAvatarDataUrl("");
         await refresh();
         if (payload.requiresVerification) {
-          router.push("/writer/verify-email");
+          navigate("/writer/verify-email", {
+            replace: true,
+            state: {
+              email: payload.email || email,
+              notice: payload.emailSent === false ? undefined : payload.message,
+              error: payload.emailSent === false ? "Could not send verification email right now. Please click Resend OTP in a minute." : undefined,
+            },
+          });
         } else {
           window.setTimeout(() => router.push("/writer/dashboard"), 900);
         }

@@ -9,15 +9,17 @@ export function VerifyEmailPage() {
   const { user, loading, refresh } = useCatalog();
   const navigate = useNavigate();
   const location = useLocation();
-  const stateEmail = (location.state as { email?: string; notice?: string } | null)?.email ?? "";
-  const stateNotice = (location.state as { notice?: string } | null)?.notice ?? "";
+  const stateObj = location.state as { email?: string; notice?: string; error?: string } | null;
+  const stateEmail = stateObj?.email ?? "";
+  const stateNotice = stateObj?.notice ?? "";
+  const stateError = stateObj?.error ?? "";
 
   const [email, setEmail] = useState(stateEmail || user?.email || "");
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
   const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(stateEmail ? 60 : 0);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(stateError);
   const [notice, setNotice] = useState(stateNotice);
 
   useEffect(() => {

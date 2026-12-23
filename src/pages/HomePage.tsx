@@ -232,7 +232,15 @@ export function HomePage() {
             </h2>
             <span className="badge-pill badge-primary">{t.featured}</span>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            className={
+              spotlightPosts.length === 1
+                ? "grid gap-5 max-w-2xl"
+                : spotlightPosts.length === 2
+                  ? "grid gap-5 sm:grid-cols-2"
+                  : "grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+            }
+          >
             {spotlightPosts.map((post) => (
               <BlogCard key={post.id} post={post} />
             ))}
@@ -280,7 +288,15 @@ export function HomePage() {
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+              className={
+                categoryPosts.length === 1
+                  ? "grid gap-5 max-w-2xl"
+                  : categoryPosts.length === 2
+                    ? "grid gap-5 sm:grid-cols-2"
+                    : "grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+              }
+            >
               {categoryPosts.map((post) => (
                 <BlogCard key={post.id} post={post} />
               ))}

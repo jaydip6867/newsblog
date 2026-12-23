@@ -136,13 +136,9 @@ export function AdminMessagesInbox({ messages }: { messages: MessageItem[] }) {
                   )}
                 >
                   <div className="flex items-center gap-2">
-                    <span
-                      className={cn(
-                        "h-2 w-2 shrink-0 rounded-full",
-                        message.read ? "bg-transparent" : "bg-brand",
-                      )}
-                      aria-hidden="true"
-                    />
+                    {!message.read ? (
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+                    ) : null}
                     <span className="truncate text-sm font-semibold text-ink">{message.name}</span>
                     <span className="ml-auto shrink-0 text-[10px] text-slate-400">
                       {formatDate(message.createdAt, { month: "short" })}
@@ -162,30 +158,28 @@ export function AdminMessagesInbox({ messages }: { messages: MessageItem[] }) {
         <section className="card p-5" aria-labelledby="message-detail-title">
           {selected ? (
             <>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
                   <h2 id="message-detail-title" className="text-base font-semibold text-ink">
                     {selected.subject}
                   </h2>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
-                    <span>From {selected.name} ·</span>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                    <span>From {selected.name}</span>
                     <a href={`mailto:${selected.email}`} className="text-brand hover:underline">
                       {selected.email}
                     </a>
                     {selected.phone ? (
-                      <>
-                        <span>·</span>
-                        <a href={`tel:${selected.phone}`} className="inline-flex items-center gap-1 text-brand hover:underline">
-                          <Phone className="h-3 w-3" aria-hidden="true" />
-                          {selected.phone}
-                        </a>
-                      </>
+                      <a href={`tel:${selected.phone}`} className="inline-flex items-center gap-1 text-brand hover:underline">
+                        <Phone className="h-3 w-3" aria-hidden="true" />
+                        {selected.phone}
+                      </a>
                     ) : null}
-                    <span>·</span>
-                    <time dateTime={selected.createdAt}>{formatDate(selected.createdAt)}</time>
+                    <time dateTime={selected.createdAt} className="text-slate-400">
+                      {formatDate(selected.createdAt)}
+                    </time>
                   </p>
                 </div>
-                <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", selected.read ? "bg-slate-100 text-slate-500" : "bg-brand-soft text-brand")}>
+                <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold", selected.read ? "bg-slate-100 text-slate-500" : "bg-brand-soft text-brand")}>
                   {selected.read ? "Read" : "Unread"}
                 </span>
               </div>

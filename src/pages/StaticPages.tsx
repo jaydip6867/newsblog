@@ -71,19 +71,29 @@ export function ContactPage() {
   return (
     <div className="shell py-8">
       <Breadcrumbs items={[{ label: t.contact }]} />
-      <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_1.1fr]">
-        <div>
-          <p className="eyebrow">{t.contactDesk}</p>
-          <h1 className="mt-2 font-serif text-3xl text-ink sm:text-4xl">
-            {page?.title ? tx(page.title) : t.getInTouch}
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted">
-            {page?.description ? tx(page.description) : t.contactDesc}
-          </p>
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div className="space-y-5 lg:sticky lg:top-24">
+          <div>
+            <p className="eyebrow">{t.contactDesk}</p>
+            <h1 className="mt-2 font-serif text-3xl text-ink sm:text-4xl">
+              {page?.title ? tx(page.title) : t.getInTouch}
+            </h1>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
+              {page?.description ? tx(page.description) : t.contactDesc}
+            </p>
+          </div>
+          <div className="card space-y-3 p-5 text-sm">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Response time</p>
+              <p className="mt-0.5 text-ink">{t.replyNote}</p>
+            </div>
+            <div className="border-t border-line pt-3">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Editorial hours</p>
+              <p className="mt-0.5 text-muted">Monday – Friday · 9:00 AM – 6:00 PM IST</p>
+            </div>
+          </div>
         </div>
-        <div className="card p-6">
-          <ContactForm />
-        </div>
+        <ContactForm />
       </div>
     </div>
   );

@@ -126,7 +126,7 @@ export function NotificationsView({
               <div
                 key={item.id}
                 className={cn(
-                  "flex flex-wrap items-start justify-between gap-4 p-4 transition sm:flex-nowrap",
+                  "flex flex-col gap-3 p-4 transition sm:flex-row sm:items-start sm:justify-between sm:gap-4",
                   isRead ? "bg-white" : "bg-brand-soft/40",
                 )}
               >

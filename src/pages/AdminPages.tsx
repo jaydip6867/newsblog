@@ -48,12 +48,14 @@ export function AdminDashboardPage() {
         <p className="eyebrow">Editorial desk</p>
         <h1 className="mt-1 font-serif text-2xl text-ink">Admin overview</h1>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
         <KpiCard label="Total posts" value={catalog.posts.length} icon={FileText} />
         <KpiCard label="Published" value={published} icon={CheckCircle2} />
         <KpiCard label="Pending review" value={pending} icon={Clock} />
         <KpiCard label="Writers" value={writers} icon={Users} />
-        <KpiCard label="Total views" value={totalViews.toLocaleString()} icon={Eye} />
+        <div className="col-span-2 md:col-span-1">
+          <KpiCard label="Total views" value={totalViews.toLocaleString()} icon={Eye} />
+        </div>
       </div>
       <AdminPostsManager posts={catalog.posts} />
     </div>

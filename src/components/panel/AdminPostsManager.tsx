@@ -161,120 +161,218 @@ export function AdminPostsManager({
       ) : null}
 
       <div className="card overflow-hidden">
-        <DataTable>
-          <TableHead>
-            <th scope="col" className="px-4 py-3">Post</th>
-            <th scope="col" className="px-3 py-3">Author</th>
-            <th scope="col" className="px-3 py-3">Category</th>
-            <th scope="col" className="px-3 py-3">Views</th>
-            <th scope="col" className="px-3 py-3">Updated</th>
-            <th scope="col" className="px-3 py-3">Status</th>
-            <th scope="col" className="px-4 py-3 text-right">Actions</th>
-          </TableHead>
-          <tbody>
-            {filtered.map((post) => (
-              <TableRow key={post.id}>
-                <TableCell className="px-4">
-                  <div className="flex items-center gap-3">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={post.image ?? "/images/workspace.webp"}
-                      alt=""
-                      width={1400}
-                      height={933}
-                      className="h-11 w-16 shrink-0 rounded-lg object-cover"
-                    />
-                    <div className="min-w-0">
-                      <p className="max-w-xs truncate text-sm font-semibold text-ink">{post.title}</p>
-                      <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-400">
-                        {post.featured ? <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> : null}
-                        {post.wordCount} words · {post.readingTime} min
-                      </p>
+        {/* Mobile stacked card layout — zero clipping or horizontal scroll */}
+        <div className="divide-y divide-line md:hidden">
+          {filtered.map((post) => (
+            <div key={post.id} className="space-y-3 p-4">
+              <div className="flex items-start gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={post.image || "/images/workspace.webp"}
+                  alt=""
+                  width={1400}
+                  height={933}
+                  className="h-14 w-20 shrink-0 rounded-lg object-cover"
+                />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="line-clamp-2 text-sm font-semibold leading-snug text-ink">{post.title}</p>
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
+                    <span>{post.author.name}</span>
+                    <span>·</span>
+                    <span>{post.category.name}</span>
+                    <span>·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Eye className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                      {post.views.toLocaleString()}
+                    </span>
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <StatusBadge status={post.status} />
+                    <span className="text-[11px] text-slate-400">
+                      {post.wordCount} words · {post.readingTime} min
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Link
+                  href={`/admin/editor?post=${post.id}`}
+                  className="btn btn-secondary min-h-[40px] cursor-pointer px-3 text-xs"
+                  aria-label={`Edit ${post.title}`}
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  Edit
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReview(post);
+                    setRejecting(false);
+                    setFeedback(post.feedback ?? "");
+                  }}
+                  className="btn btn-secondary min-h-[40px] cursor-pointer px-3 text-xs"
+                >
+                  Review
+                </button>
+                {post.status !== "published" ? (
+                  <button
+                    type="button"
+                    onClick={() => action(post.id, { action: "approve" })}
+                    disabled={busy}
+                    className="btn btn-primary min-h-[40px] cursor-pointer px-3 text-xs"
+                    aria-label={`Publish ${post.title}`}
+                  >
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    Publish
+                  </button>
+                ) : null}
+                {post.status !== "draft" ? (
+                  <button
+                    type="button"
+                    onClick={() => action(post.id, { action: "move-to-draft" })}
+                    disabled={busy}
+                    className="btn btn-secondary min-h-[40px] cursor-pointer px-3 text-xs"
+                    aria-label={`Move ${post.title} to draft`}
+                  >
+                    <FilePenLine className="h-3.5 w-3.5" aria-hidden="true" />
+                    Draft
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => remove(post)}
+                  disabled={busy}
+                  className="ml-auto inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-line text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                  aria-label={`Delete ${post.title}`}
+                >
+                  <Trash className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Tablet / Desktop table — compact columns fit cleanly without clipping */}
+        <div className="hidden md:block">
+          <DataTable>
+            <TableHead>
+              <th scope="col" className="px-4 py-3">Post</th>
+              <th scope="col" className="hidden px-3 py-3 xl:table-cell">Author</th>
+              <th scope="col" className="hidden px-3 py-3 lg:table-cell">Category</th>
+              <th scope="col" className="px-3 py-3">Views</th>
+              <th scope="col" className="hidden px-3 py-3 xl:table-cell">Updated</th>
+              <th scope="col" className="px-3 py-3">Status</th>
+              <th scope="col" className="px-4 py-3 text-right">Actions</th>
+            </TableHead>
+            <tbody>
+              {filtered.map((post) => (
+                <TableRow key={post.id}>
+                  <TableCell className="px-4">
+                    <div className="flex items-center gap-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={post.image || "/images/workspace.webp"}
+                        alt=""
+                        width={1400}
+                        height={933}
+                        className="h-11 w-16 shrink-0 rounded-lg object-cover"
+                      />
+                      <div className="min-w-0">
+                        <p className="max-w-[230px] truncate text-sm font-semibold text-ink lg:max-w-[260px]">
+                          {post.title}
+                        </p>
+                        <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-400">
+                          {post.featured ? <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> : null}
+                          <span className="xl:hidden">{post.author.name} ·</span>
+                          <span className="lg:hidden">{post.category.name} ·</span>
+                          <span>{post.wordCount} words</span>
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <span className="text-xs text-muted">{post.author.name}</span>
-                </TableCell>
-                <TableCell>
-                  <span className="text-xs text-muted">{post.category.name}</span>
-                </TableCell>
-                <TableCell>
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-ink">
-                    <Eye className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                    {post.views.toLocaleString()}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <span className="text-xs text-muted">
-                    {formatDate(post.updatedAt, { month: "short", year: "numeric" })}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <StatusBadge status={post.status} />
-                </TableCell>
-                <TableCell className="px-4">
-                  <div className="flex items-center justify-end gap-1">
-                    <Link
-                      href={`/admin/editor?post=${post.id}`}
-                      className="btn btn-secondary px-2.5 text-xs"
-                      aria-label={`Edit ${post.title}`}
-                    >
-                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                      Edit
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setReview(post);
-                        setRejecting(false);
-                        setFeedback(post.feedback ?? "");
-                      }}
-                      className="btn btn-secondary px-2.5 text-xs"
-                    >
-                      Review
-                    </button>
-                    {post.status !== "published" ? (
+                  </TableCell>
+                  <TableCell className="hidden xl:table-cell">
+                    <span className="whitespace-nowrap text-xs text-muted">{post.author.name}</span>
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell">
+                    <span className="whitespace-nowrap text-xs text-muted">{post.category.name}</span>
+                  </TableCell>
+                  <TableCell>
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium text-ink">
+                      <Eye className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                      {post.views.toLocaleString()}
+                    </span>
+                  </TableCell>
+                  <TableCell className="hidden xl:table-cell">
+                    <span className="whitespace-nowrap text-xs text-muted">
+                      {formatDate(post.updatedAt, { month: "short", year: "numeric" })}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge status={post.status} />
+                  </TableCell>
+                  <TableCell className="px-4">
+                    <div className="flex flex-wrap items-center justify-end gap-1">
+                      <Link
+                        href={`/admin/editor?post=${post.id}`}
+                        className="btn btn-secondary h-8 cursor-pointer px-2 text-[11px]"
+                        aria-label={`Edit ${post.title}`}
+                      >
+                        <Pencil className="h-3 w-3" aria-hidden="true" />
+                        Edit
+                      </Link>
                       <button
                         type="button"
-                        onClick={() => action(post.id, { action: "approve" })}
-                        disabled={busy}
-                        className="btn btn-primary cursor-pointer px-2.5 text-xs"
-                        aria-label={`Publish ${post.title}`}
-                        title="Publish post"
+                        onClick={() => {
+                          setReview(post);
+                          setRejecting(false);
+                          setFeedback(post.feedback ?? "");
+                        }}
+                        className="btn btn-secondary h-8 cursor-pointer px-2 text-[11px]"
                       >
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        Publish
+                        Review
                       </button>
-                    ) : null}
-                    {post.status !== "draft" ? (
+                      {post.status !== "published" ? (
+                        <button
+                          type="button"
+                          onClick={() => action(post.id, { action: "approve" })}
+                          disabled={busy}
+                          className="btn btn-primary h-8 cursor-pointer px-2 text-[11px]"
+                          aria-label={`Publish ${post.title}`}
+                          title="Publish post"
+                        >
+                          <Check className="h-3 w-3" aria-hidden="true" />
+                          Publish
+                        </button>
+                      ) : null}
+                      {post.status !== "draft" ? (
+                        <button
+                          type="button"
+                          onClick={() => action(post.id, { action: "move-to-draft" })}
+                          disabled={busy}
+                          className="btn btn-secondary h-8 cursor-pointer px-2 text-[11px]"
+                          aria-label={`Move ${post.title} to draft`}
+                          title="Move to draft"
+                        >
+                          <FilePenLine className="h-3 w-3" aria-hidden="true" />
+                          Draft
+                        </button>
+                      ) : null}
                       <button
                         type="button"
-                        onClick={() => action(post.id, { action: "move-to-draft" })}
+                        onClick={() => remove(post)}
                         disabled={busy}
-                        className="btn btn-secondary cursor-pointer px-2.5 text-xs"
-                        aria-label={`Move ${post.title} to draft`}
-                        title="Move to draft"
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                        aria-label={`Delete ${post.title}`}
                       >
-                        <FilePenLine className="h-3.5 w-3.5" aria-hidden="true" />
-                        Draft
+                        <Trash className="h-3.5 w-3.5" />
                       </button>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={() => remove(post)}
-                      disabled={busy}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                      aria-label={`Delete ${post.title}`}
-                    >
-                      <Trash className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </tbody>
-        </DataTable>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </tbody>
+          </DataTable>
+        </div>
         {!filtered.length ? (
           <p className="border-t border-line px-4 py-10 text-center text-sm text-slate-500">
             No posts in this view.

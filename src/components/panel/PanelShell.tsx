@@ -137,8 +137,11 @@ function ProfileMenu({
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={user.avatar ?? "/images/author-elena.webp"}
+          src={user.avatar || "/images/author-elena.webp"}
           alt={user.name}
+          onError={(e) => {
+            e.currentTarget.src = "/images/author-elena.webp";
+          }}
           width={600}
           height={900}
           className="h-full w-full object-cover"
@@ -312,8 +315,11 @@ export function PanelShell({
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={user.avatar ?? "/images/author-elena.webp"}
+            src={user.avatar || "/images/author-elena.webp"}
             alt=""
+            onError={(e) => {
+              e.currentTarget.src = "/images/author-elena.webp";
+            }}
             width={600}
             height={900}
             className="h-9 w-9 rounded-full object-cover"

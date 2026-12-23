@@ -431,7 +431,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
 
             <button
               type="button"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line text-ink sm:h-9 sm:w-9 xl:hidden"
+              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-ink transition-colors hover:border-brand hover:bg-brand-soft hover:text-brand sm:h-9 sm:w-9 xl:hidden"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((open) => !open)}
@@ -443,7 +443,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
 
         {mobileOpen ? (
           <div className="max-h-[calc(100dvh-60px)] overflow-y-auto overscroll-contain border-t border-line pb-6 pt-4 sm:max-h-[calc(100dvh-68px)] xl:hidden">
-            <form action="/search" role="search" className="mb-4">
+            <form onSubmit={handleSearchSubmit} role="search" className="mb-4">
               <label htmlFor="mobile-search" className="sr-only">
                 Search articles
               </label>
@@ -453,48 +453,91 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                   id="mobile-search"
                   name="q"
                   type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
                   placeholder={t.searchPlaceholder}
                   className="field pl-9"
                 />
               </div>
             </form>
             <nav aria-label="Mobile" className="space-y-1">
-              <Link href="/" className="block rounded-md px-2 py-2 text-sm font-semibold text-ink">
+              <Link
+                href="/"
+                className={`flex min-h-[44px] items-center rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${
+                  pathname === "/"
+                    ? "bg-brand-soft text-brand"
+                    : "text-ink hover:bg-brand-soft hover:text-brand"
+                }`}
+              >
                 {t.home}
               </Link>
-              <details className="group rounded-md">
-                <summary className="flex cursor-pointer list-none items-center justify-between px-2 py-2 text-sm font-semibold text-ink">
-                  {t.categories}
-                  <ChevronDown className="h-4 w-4 group-open:rotate-180" aria-hidden="true" />
+              <details className="group rounded-lg">
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-brand-soft hover:text-brand [&::-webkit-details-marker]:hidden">
+                  <span>{t.categories}</span>
+                  <ChevronDown
+                    className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180 group-hover:text-brand"
+                    aria-hidden="true"
+                  />
                 </summary>
-                <div className="mt-1 space-y-3 border-l border-line pl-4">
-                  {parents.map((parent) => (
-                    <div key={parent.id}>
-                      <Link
-                        href={`/category/${parent.slug}`}
-                        className="block text-sm font-medium text-ink"
-                      >
-                        {tx(parent.name)}
-                      </Link>
-                      <div className="mt-1 space-y-1">
-                        {(childrenByParent[parent.slug] ?? []).map((child) => (
-                          <Link
-                            key={child.id}
-                            href={`/category/${child.slug}`}
-                            className="block text-[13px] text-muted"
-                          >
-                            {tx(child.name)}
-                          </Link>
-                        ))}
+                <div className="mb-2 ml-3 mt-1 space-y-1.5 border-l-2 border-line pl-3">
+                  {parents.map((parent) => {
+                    const children = childrenByParent[parent.slug] ?? [];
+                    const parentActive = pathname === `/category/${parent.slug}`;
+                    return (
+                      <div key={parent.id} className="space-y-1">
+                        <Link
+                          href={`/category/${parent.slug}`}
+                          className={`flex min-h-[40px] items-center rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                            parentActive
+                              ? "bg-brand-soft text-brand"
+                              : "text-ink hover:bg-brand-soft hover:text-brand"
+                          }`}
+                        >
+                          {tx(parent.name)}
+                        </Link>
+                        {children.length > 0 ? (
+                          <div className="ml-3 space-y-0.5 border-l border-line pl-3">
+                            {children.map((child) => {
+                              const childActive = pathname === `/category/${child.slug}`;
+                              return (
+                                <Link
+                                  key={child.id}
+                                  href={`/category/${child.slug}`}
+                                  className={`flex min-h-[38px] items-center rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                                    childActive
+                                      ? "bg-brand-soft font-semibold text-brand"
+                                      : "text-muted hover:bg-surface-muted hover:text-brand"
+                                  }`}
+                                >
+                                  {tx(child.name)}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        ) : null}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </details>
-              <Link href="/about" className="block rounded-md px-2 py-2 text-sm font-semibold text-ink">
+              <Link
+                href="/about"
+                className={`flex min-h-[44px] items-center rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${
+                  pathname === "/about"
+                    ? "bg-brand-soft text-brand"
+                    : "text-ink hover:bg-brand-soft hover:text-brand"
+                }`}
+              >
                 {t.about}
               </Link>
-              <Link href="/contact" className="block rounded-md px-2 py-2 text-sm font-semibold text-ink">
+              <Link
+                href="/contact"
+                className={`flex min-h-[44px] items-center rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ${
+                  pathname === "/contact"
+                    ? "bg-brand-soft text-brand"
+                    : "text-ink hover:bg-brand-soft hover:text-brand"
+                }`}
+              >
                 {t.contact}
               </Link>
             </nav>

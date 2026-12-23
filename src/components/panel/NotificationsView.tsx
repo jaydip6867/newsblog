@@ -18,6 +18,18 @@ const TONE_CLASS: Record<"blue" | "amber" | "emerald" | "red", string> = {
   red: "bg-red-50 text-red-700 border-red-200",
 };
 
+function formatNotifDateTime(iso: string): string {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return "";
+  return d.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 export function NotificationsView({
   role,
   user,
@@ -127,7 +139,7 @@ export function NotificationsView({
                       {item.category}
                     </span>
                     <span className="text-[11px] text-slate-400">
-                      {formatDate(item.time, { month: "short", year: "numeric" })}
+                      {formatNotifDateTime(item.time)}
                     </span>
                   </div>
                   <p className={cn("text-sm text-ink", isRead ? "font-medium" : "font-semibold")}>

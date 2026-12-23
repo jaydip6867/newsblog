@@ -230,19 +230,27 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
             </nav>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <div className="lang-switcher" role="group" aria-label="Language switcher">
-                {LANGUAGES.map((item) => (
-                  <button
-                    key={item.code}
-                    type="button"
-                    title={item.title}
-                    onClick={() => setLang(item.code)}
-                    aria-pressed={lang === item.code}
-                    className={`lang-btn ${lang === item.code ? "active" : ""}`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+              <div className="relative">
+                <label htmlFor="site-lang-select" className="sr-only">
+                  Language
+                </label>
+                <select
+                  id="site-lang-select"
+                  value={lang}
+                  onChange={(e) => setLang(e.target.value as typeof lang)}
+                  aria-label="Select language"
+                  className="h-11 cursor-pointer appearance-none rounded-lg border border-line bg-white pl-2.5 pr-7 text-xs font-semibold text-ink transition hover:border-brand focus:border-brand focus:outline-none sm:h-9"
+                >
+                  {LANGUAGES.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.title} ({item.label})
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500"
+                  aria-hidden="true"
+                />
               </div>
 
               <Link

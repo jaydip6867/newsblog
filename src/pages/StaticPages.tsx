@@ -130,7 +130,15 @@ export function NotificationsPage() {
                   <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                     New article
                   </span>
-                  <span>{formatDate(post.publishedAt ?? post.updatedAt, { month: "short", year: "numeric" })}</span>
+                  <span>
+                    {new Date(post.publishedAt ?? post.updatedAt).toLocaleString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  </span>
                 </div>
                 <p className="mt-1 text-sm font-semibold text-ink">{post.title}</p>
                 <p className="mt-0.5 line-clamp-2 text-xs text-muted">{post.excerpt}</p>

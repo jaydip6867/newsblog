@@ -157,7 +157,8 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
         </div>
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-line bg-white/90 shadow-[0_2px_12px_rgba(15,23,42,0.04)] backdrop-blur-md">
+      <div className="h-[60px] sm:h-[68px] md:hidden" aria-hidden="true" />
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-white/95 shadow-[0_2px_12px_rgba(15,23,42,0.04)] backdrop-blur-md md:sticky">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:text-white"
@@ -441,7 +442,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
         </div>
 
         {mobileOpen ? (
-          <div className="border-t border-line py-4 xl:hidden">
+          <div className="max-h-[calc(100dvh-60px)] overflow-y-auto overscroll-contain border-t border-line py-4 sm:max-h-[calc(100dvh-68px)] xl:hidden">
             <form action="/search" role="search" className="mb-4">
               <label htmlFor="mobile-search" className="sr-only">
                 Search articles

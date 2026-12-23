@@ -204,15 +204,15 @@ export function HomePage() {
           </span>
           <Link
             href="/search"
-            className="rounded-full border border-line bg-canvas px-3 py-1 text-xs font-semibold text-ink hover:border-brand hover:text-brand"
+            className="rounded-full border border-line bg-canvas px-3 py-1 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
           >
             {t.all}
           </Link>
           {parents.map((parent) => (
-            <span key={parent.id} className="flex flex-wrap items-center gap-1.5">
+            <span key={parent.id} className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/category/${parent.slug}`}
-                className="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white hover:bg-slate-800"
+                className="rounded-full border border-line bg-canvas px-3 py-1 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
               >
                 {tx(parent.name)}
               </Link>
@@ -222,7 +222,7 @@ export function HomePage() {
                   <Link
                     key={child.id}
                     href={`/category/${child.slug}`}
-                    className="rounded-full border border-line px-2.5 py-1 text-[11px] font-medium text-muted hover:border-brand hover:text-brand"
+                    className="rounded-full border border-line bg-canvas px-3 py-1 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
                   >
                     {tx(child.name)}
                   </Link>

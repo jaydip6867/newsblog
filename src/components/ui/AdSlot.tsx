@@ -43,7 +43,14 @@ export function AdSlot({
     <div className={cn("w-full", spec.className, className)} aria-label="Advertisement">
       <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
         <span>Advertisement</span>
-        <span className="normal-case tracking-normal text-slate-400">{spec.size}</span>
+        {variant === "header" || variant === "footer" ? (
+          <span className="normal-case tracking-normal text-slate-400">
+            <span className="sm:hidden">320 × 50</span>
+            <span className="hidden sm:inline">{spec.size}</span>
+          </span>
+        ) : (
+          <span className="normal-case tracking-normal text-slate-400">{spec.size}</span>
+        )}
       </div>
       <div
         className={cn(
@@ -59,9 +66,16 @@ export function AdSlot({
             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
               Ad space
             </span>
-            <span className="text-[11px] text-slate-400">
-              {spec.note} · {spec.size}
-            </span>
+            {variant === "header" || variant === "footer" ? (
+              <span className="text-[11px] text-slate-400">
+                <span className="sm:hidden">Mobile banner · 320 × 50</span>
+                <span className="hidden sm:inline">{spec.note} · {spec.size}</span>
+              </span>
+            ) : (
+              <span className="text-[11px] text-slate-400">
+                {spec.note} · {spec.size}
+              </span>
+            )}
           </div>
         )}
       </div>

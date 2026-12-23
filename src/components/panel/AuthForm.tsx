@@ -130,8 +130,8 @@ export function AuthForm({
     <div className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href="/" className="flex items-center justify-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink font-serif text-lg text-white">
-            M
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand font-display text-sm font-bold tracking-tight text-white">
+            MP
           </span>
           <span className="font-serif text-xl font-semibold tracking-tight text-ink">Meridian Press</span>
         </Link>
@@ -243,25 +243,25 @@ export function AuthForm({
                     <label htmlFor="auth-instagram" className="mb-1 block text-xs font-semibold text-ink">
                       Instagram <span className="font-normal text-muted">(optional)</span>
                     </label>
-                    <input id="auth-instagram" name="instagram" type="url" className="field" placeholder="https://instagram.com/..." />
+                    <input id="auth-instagram" name="instagram" type="url" className="field" placeholder="instagram.com/you" />
                   </div>
                   <div>
                     <label htmlFor="auth-facebook" className="mb-1 block text-xs font-semibold text-ink">
                       Facebook <span className="font-normal text-muted">(optional)</span>
                     </label>
-                    <input id="auth-facebook" name="facebook" type="url" className="field" placeholder="https://facebook.com/..." />
+                    <input id="auth-facebook" name="facebook" type="url" className="field" placeholder="facebook.com/you" />
                   </div>
                   <div>
                     <label htmlFor="auth-linkedin" className="mb-1 block text-xs font-semibold text-ink">
                       LinkedIn <span className="font-normal text-muted">(optional)</span>
                     </label>
-                    <input id="auth-linkedin" name="linkedin" type="url" className="field" placeholder="https://linkedin.com/in/..." />
+                    <input id="auth-linkedin" name="linkedin" type="url" className="field" placeholder="linkedin.com/in/you" />
                   </div>
                   <div>
                     <label htmlFor="auth-twitter" className="mb-1 block text-xs font-semibold text-ink">
                       X (Twitter) <span className="font-normal text-muted">(optional)</span>
                     </label>
-                    <input id="auth-twitter" name="twitter" type="url" className="field" placeholder="https://x.com/..." />
+                    <input id="auth-twitter" name="twitter" type="url" className="field" placeholder="x.com/you" />
                   </div>
                 </div>
                 <div>

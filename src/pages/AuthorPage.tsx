@@ -7,15 +7,21 @@ import { useCatalog } from "@/context/CatalogContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { getAuthorByUsernameFromCatalog, getPublishedPostsFromCatalog } from "@/lib/catalog-helpers";
 import { Link } from "@/lib/next-compat";
+import { usePageSeo } from "@/lib/seo";
 import { NotFoundPage } from "@/pages/StaticPages";
 
 export function AuthorPage() {
   const { username = "" } = useParams();
   const { catalog } = useCatalog();
   const { t, tx } = useLanguage();
-  if (!catalog) return null;
+  const author = catalog ? getAuthorByUsernameFromCatalog(catalog, username) : undefined;
+  usePageSeo({
+    title: author ? author.name : "Author",
+    description: author?.bio ?? undefined,
+    image: author?.avatar ?? null,
+  });
 
-  const author = getAuthorByUsernameFromCatalog(catalog, username);
+  if (!catalog) return null;
   if (!author) return <NotFoundPage />;
 
   const posts = getPublishedPostsFromCatalog(catalog).filter(

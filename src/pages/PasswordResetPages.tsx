@@ -104,8 +104,8 @@ export function ForgotPasswordPage() {
     <div className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href="/" className="flex items-center justify-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink font-serif text-lg text-white">
-            M
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand font-display text-sm font-bold tracking-tight text-white">
+            MP
           </span>
           <span className="font-serif text-xl font-semibold tracking-tight text-ink">Meridian Press</span>
         </Link>
@@ -340,8 +340,8 @@ export function ResetPasswordPage() {
     <div className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href="/" className="flex items-center justify-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink font-serif text-lg text-white">
-            M
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand font-display text-sm font-bold tracking-tight text-white">
+            MP
           </span>
           <span className="font-serif text-xl font-semibold tracking-tight text-ink">Meridian Press</span>
         </Link>

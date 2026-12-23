@@ -84,6 +84,7 @@ export function VerifyEmailPage() {
       const data = (await response.json()) as {
         message?: string;
         error?: string;
+        emailSent?: boolean;
         retryAfter?: number;
         cooldownSeconds?: number;
       };
@@ -93,7 +94,11 @@ export function VerifyEmailPage() {
         return;
       }
       setCooldown(data.cooldownSeconds ?? 60);
-      setNotice(data.message ?? "A new verification code has been sent.");
+      if (data.emailSent === false) {
+        setError(data.message ?? "Could not deliver the verification email.");
+      } else {
+        setNotice(data.message ?? "A new verification code has been sent.");
+      }
       setOtp("");
     } catch {
       setError("Network error. Please try again.");

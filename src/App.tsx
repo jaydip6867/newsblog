@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { CatalogProvider } from "@/context/CatalogContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import {
@@ -9,6 +10,7 @@ import {
   AdminLoginPage,
   AdminMediaPage,
   AdminMessagesPage,
+  AdminNotificationsPage,
   AdminPagesPage,
   AdminPostsPage,
   AdminSettingsPage,
@@ -22,21 +24,40 @@ import { ForgotPasswordPage, ResetPasswordPage } from "@/pages/PasswordResetPage
 import { SearchPage } from "@/pages/SearchPage";
 import { SiteLayout } from "@/pages/SiteLayout";
 import { VerifyEmailPage } from "@/pages/VerifyEmailPage";
-import { AboutPage, ContactPage, LegalRoutePage, NotFoundPage } from "@/pages/StaticPages";
+import { AboutPage, ContactPage, LegalRoutePage, NotFoundPage, NotificationsPage } from "@/pages/StaticPages";
 import {
   WriterDashboardPage,
   WriterEditorPage,
   WriterLayout,
   WriterLoginPage,
   WriterMediaPage,
+  WriterNotificationsPage,
   WriterPostsPage,
   WriterProfilePage,
   WriterSignupPage,
 } from "@/pages/WriterPages";
 
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: "auto" });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [pathname, hash]);
+  return null;
+}
+
 export function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <LanguageProvider>
         <CatalogProvider>
         <Routes>
@@ -57,6 +78,7 @@ export function App() {
               path="/disclaimer"
               element={<LegalRoutePage slug="disclaimer" eyebrow="Legal" />}
             />
+            <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
 
@@ -73,6 +95,7 @@ export function App() {
             <Route path="posts" element={<WriterPostsPage />} />
             <Route path="editor" element={<WriterEditorPage />} />
             <Route path="media" element={<WriterMediaPage />} />
+            <Route path="notifications" element={<WriterNotificationsPage />} />
             <Route path="profile" element={<WriterProfilePage />} />
           </Route>
 
@@ -86,6 +109,7 @@ export function App() {
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="media" element={<AdminMediaPage />} />
             <Route path="messages" element={<AdminMessagesPage />} />
+            <Route path="notifications" element={<AdminNotificationsPage />} />
             <Route path="pages" element={<AdminPagesPage />} />
             <Route path="settings" element={<AdminSettingsPage />} />
           </Route>

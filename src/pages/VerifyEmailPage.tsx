@@ -84,6 +84,7 @@ export function VerifyEmailPage() {
       const data = (await response.json()) as {
         message?: string;
         error?: string;
+        emailSent?: boolean;
         retryAfter?: number;
         cooldownSeconds?: number;
       };
@@ -93,7 +94,11 @@ export function VerifyEmailPage() {
         return;
       }
       setCooldown(data.cooldownSeconds ?? 60);
-      setNotice(data.message ?? "A new verification code has been sent.");
+      if (data.emailSent === false) {
+        setError(data.message ?? "Could not deliver the verification email.");
+      } else {
+        setNotice(data.message ?? "A new verification code has been sent.");
+      }
       setOtp("");
     } catch {
       setError("Network error. Please try again.");
@@ -127,6 +132,9 @@ export function VerifyEmailPage() {
           <p className="mt-1 text-sm text-muted">
             Enter the 6-digit OTP sent to{" "}
             <span className="font-semibold text-ink">{email || "your email"}</span>. Codes expire in 10 minutes.
+          </p>
+          <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            Didn&apos;t see the email in your inbox? Please check your <strong>Spam</strong> or <strong>Junk</strong> folder.
           </p>
 
           <form onSubmit={verify} className="mt-5 space-y-4">
@@ -191,7 +199,7 @@ export function VerifyEmailPage() {
               <RefreshCw className={`h-3.5 w-3.5 ${resending ? "animate-spin" : ""}`} aria-hidden="true" />
               {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend OTP"}
             </button>
-            <button type="button" onClick={signOut} className="text-muted hover:text-ink hover:underline">
+            <button type="button" onClick={signOut} className="cursor-pointer text-muted hover:text-ink hover:underline">
               Sign out
             </button>
           </div>

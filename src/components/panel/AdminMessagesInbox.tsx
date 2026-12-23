@@ -2,7 +2,8 @@
 
 import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
-import { Inbox, Mail, Search, Trash } from "lucide-react";
+import { Inbox, Mail, Phone, RefreshCw, Search, Trash } from "lucide-react";
+import { useCatalog } from "@/context/CatalogContext";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/content";
@@ -10,17 +11,28 @@ import type { MessageItem } from "@/lib/types";
 
 export function AdminMessagesInbox({ messages }: { messages: MessageItem[] }) {
   const router = useRouter();
+  const { refresh } = useCatalog();
   const [selectedId, setSelectedId] = useState<number | null>(messages[0]?.id ?? null);
   const [query, setQuery] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function refreshMessages() {
+    setRefreshing(true);
+    try {
+      await refresh();
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   const selected = messages.find((message) => message.id === selectedId) ?? null;
   const filtered = messages.filter((message) => {
     const matchesUnread = unreadOnly ? !message.read : true;
     const matchesQuery =
       !query.trim() ||
-      `${message.name} ${message.email} ${message.subject} ${message.body}`
+      `${message.name} ${message.email} ${message.phone ?? ""} ${message.subject} ${message.body}`
         .toLowerCase()
         .includes(query.toLowerCase());
     return matchesUnread && matchesQuery;
@@ -34,7 +46,7 @@ export function AdminMessagesInbox({ messages }: { messages: MessageItem[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ read: true }),
       });
-      router.refresh();
+      await refresh();
     }
   }
 
@@ -47,7 +59,7 @@ export function AdminMessagesInbox({ messages }: { messages: MessageItem[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ read: !selected.read }),
       });
-      router.refresh();
+      await refresh();
     } finally {
       setBusy(false);
     }
@@ -60,7 +72,7 @@ export function AdminMessagesInbox({ messages }: { messages: MessageItem[] }) {
     try {
       await apiFetch(`/api/admin/messages?id=${selected.id}`, { method: "DELETE" });
       setSelectedId(null);
-      router.refresh();
+      await refresh();
     } finally {
       setBusy(false);
     }
@@ -68,11 +80,22 @@ export function AdminMessagesInbox({ messages }: { messages: MessageItem[] }) {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-semibold text-ink">Contact inbox</h1>
-        <p className="text-sm text-slate-500">
-          {messages.filter((message) => !message.read).length} unread of {messages.length} messages.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold text-ink">Contact inbox</h1>
+          <p className="text-sm text-slate-500">
+            {messages.filter((message) => !message.read).length} unread of {messages.length} messages.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={refreshMessages}
+          disabled={refreshing}
+          className="btn btn-secondary cursor-pointer text-xs disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} aria-hidden="true" />
+          {refreshing ? "Refreshing…" : "Refresh"}
+        </button>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
@@ -144,12 +167,22 @@ export function AdminMessagesInbox({ messages }: { messages: MessageItem[] }) {
                   <h2 id="message-detail-title" className="text-base font-semibold text-ink">
                     {selected.subject}
                   </h2>
-                  <p className="mt-1 text-xs text-slate-500">
-                    From {selected.name} ·{" "}
+                  <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
+                    <span>From {selected.name} ·</span>
                     <a href={`mailto:${selected.email}`} className="text-brand hover:underline">
                       {selected.email}
-                    </a>{" "}
-                    · <time dateTime={selected.createdAt}>{formatDate(selected.createdAt)}</time>
+                    </a>
+                    {selected.phone ? (
+                      <>
+                        <span>·</span>
+                        <a href={`tel:${selected.phone}`} className="inline-flex items-center gap-1 text-brand hover:underline">
+                          <Phone className="h-3 w-3" aria-hidden="true" />
+                          {selected.phone}
+                        </a>
+                      </>
+                    ) : null}
+                    <span>·</span>
+                    <time dateTime={selected.createdAt}>{formatDate(selected.createdAt)}</time>
                   </p>
                 </div>
                 <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", selected.read ? "bg-slate-100 text-slate-500" : "bg-brand-soft text-brand")}>

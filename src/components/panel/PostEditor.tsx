@@ -66,6 +66,7 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [editorMode, setEditorMode] = useState<"write" | "split" | "preview">("split");
   const [imageOpen, setImageOpen] = useState(false);
   const [tableOpen, setTableOpen] = useState(false);
   const [insertTarget, setInsertTarget] = useState<"body" | "featured">("body");
@@ -319,7 +320,7 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
   }
 
   function handleEditorKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
-    // Reliable Undo / Redo (Ctrl+Z / Cmd+Z / Ctrl+Y / Ctrl+Shift+Z)
+    // Reliable Undo / Redo + Word formatting shortcuts (Ctrl+Z/Y/B/I/U/K)
     if ((event.ctrlKey || event.metaKey) && !event.altKey) {
       const key = event.key.toLowerCase();
       if (key === "z" && !event.shiftKey) {
@@ -330,6 +331,26 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
       if ((key === "z" && event.shiftKey) || key === "y") {
         event.preventDefault();
         redoBody();
+        return;
+      }
+      if (key === "b") {
+        event.preventDefault();
+        wrap("**", "**", "bold text");
+        return;
+      }
+      if (key === "i") {
+        event.preventDefault();
+        wrap("*", "*", "italic text");
+        return;
+      }
+      if (key === "u") {
+        event.preventDefault();
+        wrap("<u>", "</u>", "underlined text");
+        return;
+      }
+      if (key === "k") {
+        event.preventDefault();
+        wrap("[", "](https://)", "link text");
         return;
       }
     }
@@ -392,13 +413,93 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
     }
   }
 
+  function applyAlign(align: "left" | "center" | "right" | "justify") {
+    const textarea = editorRef.current;
+    if (!textarea) return;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selected = body.slice(start, end) || "Aligned paragraph";
+    const cleaned = selected.replace(/^<p align="(left|center|right|justify)">([\s\S]*?)<\/p>$/i, "$2");
+    const insert = `<p align="${align}">${cleaned}</p>`;
+    commitBody(body.slice(0, start) + insert + body.slice(end), start + insert.length);
+  }
+
+  function shiftIndent(direction: 1 | -1) {
+    const textarea = editorRef.current;
+    if (!textarea) return;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const lineStart = body.lastIndexOf("\n", start - 1) + 1;
+    const lineEndIdx = body.indexOf("\n", end);
+    const lineEnd = lineEndIdx === -1 ? body.length : lineEndIdx;
+    const blockText = body.slice(lineStart, lineEnd);
+    const transformed = blockText
+      .split("\n")
+      .map((line) => (direction === 1 ? `  ${line}` : line.replace(/^ {1,2}/, "")))
+      .join("\n");
+    const rawNext = body.slice(0, lineStart) + transformed + body.slice(lineEnd);
+    const renum = renumberOrderedLists(rawNext, lineStart + transformed.length);
+    commitBody(renum.value, lineStart, renum.cursor);
+  }
+
+  function clearFormatting() {
+    const textarea = editorRef.current;
+    if (!textarea) return;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    if (start === end) return;
+    const cleaned = body
+      .slice(start, end)
+      .replace(/<p align="(?:left|center|right|justify)">([\s\S]*?)<\/p>/gi, "$1")
+      .replace(/<\/?(?:u|s|sup|sub|mark|span)(?:\s+[^>]*)?>/gi, "")
+      .replace(/\*{1,3}([\s\S]*?)\*{1,3}/g, "$1")
+      .replace(/~~([\s\S]*?)~~/g, "$1")
+      .replace(/==([\s\S]*?)==/g, "$1")
+      .replace(/`([^`]*)`/g, "$1");
+    commitBody(body.slice(0, start) + cleaned + body.slice(end), start, start + cleaned.length);
+  }
+
   function applyAction(action: EditorAction) {
+    if (action.startsWith("color:")) {
+      const color = action.slice(6);
+      wrap(`<span style="color:${color}">`, "</span>", "colored text");
+      return;
+    }
+    if (action.startsWith("size:")) {
+      const size = action.slice(5);
+      wrap(`<span style="font-size:${size}">`, "</span>", "sized text");
+      return;
+    }
     switch (action) {
       case "undo":
         undoBody();
         break;
       case "redo":
         redoBody();
+        break;
+      case "clear":
+        clearFormatting();
+        break;
+      case "align-left":
+        applyAlign("left");
+        break;
+      case "align-center":
+        applyAlign("center");
+        break;
+      case "align-right":
+        applyAlign("right");
+        break;
+      case "align-justify":
+        applyAlign("justify");
+        break;
+      case "indent":
+        shiftIndent(1);
+        break;
+      case "outdent":
+        shiftIndent(-1);
+        break;
+      case "checklist":
+        blockPrefix("- [ ] ", "Task item");
         break;
       case "h2":
         blockPrefix("## ", "Section heading");
@@ -527,9 +628,13 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
     setFeaturedPreview("");
   }
 
-  function validate(_action: "draft" | "submit"): string | null {
+  function validate(action: "draft" | "submit"): string | null {
+    if (action === "draft") {
+      if (title.trim().length < 3) return "Add a title of at least three characters to save a draft.";
+      return null;
+    }
     if (title.trim().length < 5) return "Add a title of at least five characters.";
-    if (body.trim().length < 40) return "Add some article content before saving.";
+    if (body.trim().length < 40) return "Add some article content before submitting.";
     if (!categoryId) return "Choose a category and sub-category.";
     if (parsedTags.length === 0) {
       return "Add at least one valid tag in Tags (Keywords for Search) — tags are required.";
@@ -663,9 +768,25 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
         <div className="card p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xs font-semibold text-ink">Article body</h2>
-            <span className="text-[11px] text-slate-500">
-              {words} words · {blocks.length} blocks · {toc.length} sections
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-[11px] text-slate-500">
+                {words} words · {blocks.length} blocks · {toc.length} sections
+              </span>
+              <div className="flex rounded-md border border-line bg-slate-50 p-0.5 text-[11px] font-semibold">
+                {(["write", "split", "preview"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setEditorMode(mode)}
+                    className={`cursor-pointer rounded px-2 py-0.5 capitalize transition ${
+                      editorMode === mode ? "bg-white text-brand shadow-sm" : "text-slate-500 hover:text-ink"
+                    }`}
+                  >
+                    {mode}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
           <div className="mt-3">
             <RichTextToolbar onAction={applyAction} />
@@ -673,21 +794,37 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
           <label htmlFor="post-body" className="sr-only">
             Article body
           </label>
-          <textarea
-            id="post-body"
-            ref={editorRef}
-            value={body}
-            onChange={handleBodyChange}
-            onKeyDown={handleEditorKeyDown}
-            rows={22}
-            className="mt-3 w-full resize-y rounded-lg border border-line bg-white p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-slate-300 focus:border-brand focus:outline-none"
-            placeholder={"## Start with a section\n\nWrite the first paragraph…\n\n- Bullet item\n  - Nested bullet item\n\n1. First numbered step\n2. Second numbered step\n\n> Add a personal thought here"}
-          />
+          <div className={`mt-3 grid gap-3 ${editorMode === "split" ? "lg:grid-cols-2" : ""}`}>
+            {editorMode !== "preview" ? (
+              <textarea
+                id="post-body"
+                ref={editorRef}
+                value={body}
+                onChange={handleBodyChange}
+                onKeyDown={handleEditorKeyDown}
+                rows={22}
+                className="w-full resize-y rounded-lg border border-line bg-white p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-slate-300 focus:border-brand focus:outline-none"
+                placeholder={"## Start with a section\n\nWrite the first paragraph…\n\n- Bullet item\n  - Nested bullet item\n\n- [ ] Checklist item\n\n1. First numbered step\n2. Second numbered step\n\n> Add a personal thought here"}
+              />
+            ) : null}
+            {editorMode !== "write" ? (
+              <div
+                aria-label="Live formatted document preview"
+                className="max-h-[540px] min-h-[260px] overflow-y-auto rounded-lg border border-line bg-canvas p-4"
+              >
+                {blocks.length ? (
+                  <ArticleBody blocks={blocks} showAds={false} />
+                ) : (
+                  <p className="text-xs italic text-slate-400">
+                    Start writing to see your live formatted Word-style preview here.
+                  </p>
+                )}
+              </div>
+            ) : null}
+          </div>
           <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-            Supports <code>**bold**</code>, <code>*italic*</code>, <code>&lt;u&gt;underline&lt;/u&gt;</code>,{" "}
-            <code>~~strike~~</code>, <code>==highlight==</code>, <code>`code`</code>,{" "}
-            <code>&lt;sup&gt;</code>/<code>&lt;sub&gt;</code>, fenced code blocks, nested lists,
-            tables, quotes, links, dividers (<code>---</code>), figures and <code>[AD]</code>.
+            Word shortcuts: <code>Ctrl+B</code> bold, <code>Ctrl+I</code> italic, <code>Ctrl+U</code> underline,{" "}
+            <code>Ctrl+K</code> link, <code>Ctrl+Z</code>/<code>Y</code> undo/redo, <code>Tab</code> indent lists.
           </p>
         </div>
 
@@ -905,16 +1042,26 @@ export function PostEditor({ post, userId, categories, tags, media }: Props) {
         ) : null}
 
         <div className="space-y-2">
-          <button type="button" onClick={() => setPreviewOpen(true)} className="btn btn-secondary w-full">
+          <button type="button" onClick={() => setPreviewOpen(true)} className="btn btn-secondary w-full cursor-pointer">
             <Eye className="h-4 w-4" />
             Preview article
           </button>
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => save("draft")} disabled={busy} className="btn btn-secondary">
+            <button
+              type="button"
+              onClick={() => save("draft")}
+              disabled={busy}
+              className="btn btn-secondary cursor-pointer disabled:cursor-not-allowed"
+            >
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               Save as draft
             </button>
-            <button type="button" onClick={() => save("submit")} disabled={busy} className="btn btn-primary">
+            <button
+              type="button"
+              onClick={() => save("submit")}
+              disabled={busy}
+              className="btn btn-primary cursor-pointer disabled:cursor-not-allowed"
+            >
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               Submit for review
             </button>
@@ -977,7 +1124,7 @@ function blockMarkdown(block: import("@/lib/content").Block): string {
     case "h4":
       return `#### ${block.text}`;
     case "p":
-      return block.text;
+      return block.align ? `<p align="${block.align}">${block.text}</p>` : block.text;
     case "ul":
       return block.items
         .map((item) => (/^\s+([-*]|\d+\.)\s+/.test(item) ? item : `- ${item}`))

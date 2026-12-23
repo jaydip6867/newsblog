@@ -4,6 +4,7 @@ import { CheckCircle2, Clock, Eye, FileText, PenLine } from "lucide-react";
 import { AdminMediaManager } from "@/components/panel/AdminMediaManager";
 import { AuthForm } from "@/components/panel/AuthForm";
 import { KpiCard } from "@/components/panel/KpiCard";
+import { NotificationsView } from "@/components/panel/NotificationsView";
 import { PanelShell } from "@/components/panel/PanelShell";
 import { PostEditor } from "@/components/panel/PostEditor";
 import { ProfileForm } from "@/components/panel/ProfileForm";
@@ -173,4 +174,10 @@ export function WriterProfilePage() {
   const user = usePanelUser();
   if (!user) return null;
   return <ProfileForm user={user} />;
+}
+
+export function WriterNotificationsPage() {
+  const user = usePanelUser();
+  if (!user) return null;
+  return <NotificationsView role="writer" user={user} />;
 }

@@ -4,10 +4,11 @@ import { Link } from "@/lib/next-compat";
 import { usePathname } from "@/lib/next-compat";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, LayoutDashboard, LogOut, Menu, PenLine, Search, ShieldCheck, X, Zap } from "lucide-react";
+import { Bell, Check, ChevronDown, Globe, LayoutDashboard, LogOut, Menu, PenLine, Search, ShieldCheck, X, Zap } from "lucide-react";
 import { useCatalog } from "@/context/CatalogContext";
 import { LANGUAGES, useLanguage } from "@/context/LanguageContext";
 import { apiFetch } from "@/lib/api";
+import { buildPanelNotifications, loadReadNotifIds } from "@/lib/notifications";
 import type { CategoryItem, UserListItem } from "@/lib/types";
 
 type HeaderProps = {
@@ -20,14 +21,63 @@ type HeaderProps = {
 export function SiteHeader({ parents, childrenByParent, user, latestBrief }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState<number | null>(null);
+  const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
-  const { refresh } = useCatalog();
+  const { catalog, refresh } = useCatalog();
   const { lang, setLang, t, tx, translating } = useLanguage();
+  const [readNotifIds, setReadNotifIds] = useState<Set<string>>(() =>
+    user ? loadReadNotifIds(user.id) : new Set(),
+  );
+
+  useEffect(() => {
+    if (!user) return;
+    const syncRead = () => setReadNotifIds(loadReadNotifIds(user.id));
+    syncRead();
+    window.addEventListener("meridian:notifications-updated", syncRead);
+    window.addEventListener("storage", syncRead);
+    return () => {
+      window.removeEventListener("meridian:notifications-updated", syncRead);
+      window.removeEventListener("storage", syncRead);
+    };
+  }, [user]);
+
+  const unreadNotifCount = user
+    ? buildPanelNotifications(user.role === "admin" ? "admin" : "writer", catalog, user).filter(
+        (item) => !readNotifIds.has(item.id),
+      ).length
+    : 0;
+  const notifHref =
+    user?.role === "admin"
+      ? "/admin/notifications"
+      : user?.role === "writer"
+        ? "/writer/notifications"
+        : "/notifications";
   const pathname = usePathname();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!langOpen) return;
+    function onDocClick(event: MouseEvent) {
+      if (langRef.current && !langRef.current.contains(event.target as Node)) {
+        setLangOpen(false);
+      }
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setLangOpen(false);
+    }
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [langOpen]);
+
+  const currentLang = LANGUAGES.find((item) => item.code === lang) ?? LANGUAGES[0];
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -202,19 +252,58 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
             </nav>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <div className="lang-switcher" role="group" aria-label="Language switcher">
-                {LANGUAGES.map((item) => (
-                  <button
-                    key={item.code}
-                    type="button"
-                    title={item.title}
-                    onClick={() => setLang(item.code)}
-                    aria-pressed={lang === item.code}
-                    className={`lang-btn ${lang === item.code ? "active" : ""}`}
+              <div ref={langRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setLangOpen((v) => !v)}
+                  aria-haspopup="listbox"
+                  aria-expanded={langOpen}
+                  aria-label="Select language"
+                  className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-xs font-semibold text-ink shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-brand hover:text-brand focus:border-brand focus:outline-none sm:h-9"
+                >
+                  <Globe className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
+                  <span>{currentLang.label}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-slate-500 transition-transform ${langOpen ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {langOpen ? (
+                  <div
+                    role="listbox"
+                    aria-label="Language options"
+                    className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border border-line bg-white py-1.5 shadow-[0_12px_30px_rgba(15,23,42,0.12)]"
                   >
-                    {item.label}
-                  </button>
-                ))}
+                    {LANGUAGES.map((item) => {
+                      const active = lang === item.code;
+                      return (
+                        <button
+                          key={item.code}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => {
+                            setLang(item.code);
+                            setLangOpen(false);
+                          }}
+                          className={`flex w-full cursor-pointer items-center justify-between px-3.5 py-2 text-left text-xs transition ${
+                            active
+                              ? "bg-brand-soft font-semibold text-brand"
+                              : "font-medium text-ink hover:bg-slate-50 hover:text-brand"
+                          }`}
+                        >
+                          <span>
+                            {item.title}{" "}
+                            <span className="ml-1 text-[10px] font-semibold uppercase text-slate-400">
+                              {item.label}
+                            </span>
+                          </span>
+                          {active ? <Check className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" /> : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
               </div>
 
               <Link
@@ -245,6 +334,20 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                 />
               </form>
 
+              <Link
+                href={notifHref}
+                className="relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-slate-600 transition hover:bg-slate-50 hover:text-brand sm:h-9 sm:w-9"
+                aria-label={unreadNotifCount > 0 ? `Notifications (${unreadNotifCount} unread)` : "Notifications"}
+                title="Notifications"
+              >
+                <Bell className="h-4 w-4" aria-hidden="true" />
+                {unreadNotifCount > 0 ? (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold text-white">
+                    {unreadNotifCount > 9 ? "9+" : unreadNotifCount}
+                  </span>
+                ) : null}
+              </Link>
+
               {!user ? (
                 <>
                   <Link
@@ -271,7 +374,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                     aria-haspopup="menu"
                     aria-expanded={profileOpen}
                     aria-label="Open profile menu"
-                    className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-line transition hover:ring-2 hover:ring-brand/25 focus:outline-none focus:ring-2 focus:ring-brand/40"
+                    className="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-line transition hover:ring-2 hover:ring-brand/25 focus:outline-none focus:ring-2 focus:ring-brand/40"
                   >
                     <img
                       src={user.avatar ?? "/images/author-elena.webp"}
@@ -315,7 +418,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                         role="menuitem"
                         onClick={handleLogout}
                         disabled={loggingOut}
-                        className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+                        className="flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-2 text-left text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                         {t.logout}
@@ -410,7 +513,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="btn btn-secondary w-full text-red-600 hover:bg-red-50"
+                  className="btn btn-secondary w-full cursor-pointer text-red-600 hover:bg-red-50 disabled:cursor-not-allowed"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                   {t.logout}

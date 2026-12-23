@@ -8,6 +8,7 @@ import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 export function NewsletterForm({ compact = false }: { compact?: boolean }) {
   const { t } = useLanguage();
   const [email, setEmail] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
 
@@ -19,7 +20,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
       const response = await apiFetch("/api/public/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, website_url: honeypot }),
       });
       const data = (await response.json()) as { message?: string; error?: string };
       if (!response.ok) {
@@ -58,6 +59,16 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
             placeholder="you@example.com"
             className="field"
           />
+          <input
+            type="text"
+            name="website_url"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
+          />
           <button type="submit" disabled={state === "loading"} className="btn btn-primary w-full">
             {state === "loading" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : t.subscribe}
           </button>
@@ -86,6 +97,16 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
           <label htmlFor="newsletter-email" className="mb-1.5 block text-xs font-semibold text-ink">
             {t.emailAddress}
           </label>
+          <input
+            type="text"
+            name="website_url"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
+          />
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
               id="newsletter-email"

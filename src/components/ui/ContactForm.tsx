@@ -23,8 +23,10 @@ export function ContactForm() {
         body: JSON.stringify({
           name: data.get("name"),
           email: data.get("email"),
+          phone: data.get("phone"),
           subject: data.get("subject"),
           body: data.get("body"),
+          website_url: data.get("website_url"),
         }),
       });
       const payload = (await response.json()) as { message?: string; error?: string };
@@ -63,6 +65,21 @@ export function ContactForm() {
         </div>
       </div>
       <div className="mt-4">
+        <label htmlFor="contact-phone" className="mb-1.5 block text-xs font-semibold text-ink">
+          {t.contactNumber}
+        </label>
+        <input
+          id="contact-phone"
+          name="phone"
+          type="tel"
+          required
+          minLength={7}
+          maxLength={20}
+          className="field"
+          placeholder={t.contactNumberPlaceholder}
+        />
+      </div>
+      <div className="mt-4">
         <label htmlFor="contact-subject" className="mb-1.5 block text-xs font-semibold text-ink">
           {t.subject}
         </label>
@@ -87,6 +104,14 @@ export function ContactForm() {
           placeholder={t.messagePlaceholder}
         />
       </div>
+      <input
+        type="text"
+        name="website_url"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
+      />
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button type="submit" disabled={state === "loading"} className="btn btn-primary">
           {state === "loading" ? (

@@ -92,17 +92,42 @@ function renderListGroup(group: ListGroup, key: string | number, depth = 0): Rea
 
   return (
     <Tag key={key} className={`${depth > 0 ? "mt-1.5 mb-1.5 pl-6" : ""} ${listClass}`}>
-      {group.items.map((node, idx) => (
-        <li key={idx}>
-          <RichText text={node.text} />
-          {node.children.map((child, childIdx) =>
-            renderListGroup(child, `${key}-${idx}-${childIdx}`, depth + 1),
-          )}
-        </li>
-      ))}
+      {group.items.map((node, idx) => {
+        const todoMatch = node.text.match(/^\[([ xX])\]\s+(.*)$/);
+        return (
+          <li key={idx} className={todoMatch ? "list-none -ml-4 flex items-start gap-2" : undefined}>
+            {todoMatch ? (
+              <>
+                <input
+                  type="checkbox"
+                  checked={todoMatch[1].toLowerCase() === "x"}
+                  readOnly
+                  className="mt-1 h-4 w-4 shrink-0 rounded border-line text-brand"
+                  aria-label={todoMatch[2]}
+                />
+                <span className={todoMatch[1].toLowerCase() === "x" ? "line-through text-slate-400" : undefined}>
+                  <RichText text={todoMatch[2]} />
+                </span>
+              </>
+            ) : (
+              <RichText text={node.text} />
+            )}
+            {node.children.map((child, childIdx) =>
+              renderListGroup(child, `${key}-${idx}-${childIdx}`, depth + 1),
+            )}
+          </li>
+        );
+      })}
     </Tag>
   );
 }
+
+const ALIGN_CLASS: Record<string, string> = {
+  left: "text-left",
+  center: "text-center",
+  right: "text-right",
+  justify: "text-justify",
+};
 
 export function ArticleBody({
   blocks,
@@ -121,21 +146,25 @@ export function ArticleBody({
         switch (block.type) {
           case "h2":
             return (
-              <h2 key={index} id={headingIds.get(index)}>
+              <h2 key={index} id={headingIds.get(index)} className={block.align ? ALIGN_CLASS[block.align] : undefined}>
                 <RichText text={block.text} />
               </h2>
             );
           case "h3":
             return (
-              <h3 key={index} id={headingIds.get(index)}>
+              <h3 key={index} id={headingIds.get(index)} className={block.align ? ALIGN_CLASS[block.align] : undefined}>
                 <RichText text={block.text} />
               </h3>
             );
           case "h4":
-            return <h4 key={index}>{block.text}</h4>;
+            return (
+              <h4 key={index} className={block.align ? ALIGN_CLASS[block.align] : undefined}>
+                <RichText text={block.text} />
+              </h4>
+            );
           case "p":
             return (
-              <p key={index}>
+              <p key={index} className={block.align ? ALIGN_CLASS[block.align] : undefined}>
                 <RichText text={block.text} />
               </p>
             );
@@ -163,7 +192,11 @@ export function ArticleBody({
                   loading="lazy"
                   decoding="async"
                 />
-                {block.caption ? <figcaption>{block.caption}</figcaption> : null}
+                {block.caption ? (
+                  <figcaption>
+                    <RichText text={block.caption} />
+                  </figcaption>
+                ) : null}
               </figure>
             );
           }
@@ -175,7 +208,7 @@ export function ArticleBody({
                     <tr>
                       {block.head.map((cell, cellIndex) => (
                         <th key={cellIndex} scope="col">
-                          {cell}
+                          <RichText text={cell} />
                         </th>
                       ))}
                     </tr>
@@ -184,7 +217,9 @@ export function ArticleBody({
                     {block.rows.map((row, rowIndex) => (
                       <tr key={rowIndex}>
                         {row.map((cell, cellIndex) => (
-                          <td key={cellIndex}>{cell}</td>
+                          <td key={cellIndex}>
+                            <RichText text={cell} />
+                          </td>
                         ))}
                       </tr>
                     ))}

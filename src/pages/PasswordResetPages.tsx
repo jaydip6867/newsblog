@@ -83,8 +83,13 @@ export function ForgotPasswordPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), otp: code, password }),
       });
-      const data = (await response.json()) as { message?: string; error?: string };
+      const data = (await response.json()) as {
+        message?: string;
+        error?: string;
+        retryAfter?: number;
+      };
       if (!response.ok) {
+        if (data.retryAfter) setCooldown(data.retryAfter);
         setError(data.error ?? "Could not update password.");
         return;
       }
@@ -104,8 +109,8 @@ export function ForgotPasswordPage() {
     <div className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href="/" className="flex items-center justify-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink font-serif text-lg text-white">
-            M
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand font-display text-sm font-bold tracking-tight text-white">
+            MP
           </span>
           <span className="font-serif text-xl font-semibold tracking-tight text-ink">Meridian Press</span>
         </Link>
@@ -252,7 +257,11 @@ export function ForgotPasswordPage() {
                   className="inline-flex cursor-pointer items-center gap-1 font-semibold text-brand hover:underline disabled:cursor-not-allowed disabled:text-slate-400"
                 >
                   <RefreshCw className={`h-3 w-3 ${busy ? "animate-spin" : ""}`} aria-hidden="true" />
-                  {cooldown > 0 ? `Resend OTP in ${cooldown}s` : "Resend OTP"}
+                  {cooldown > 60
+                    ? `Resend blocked (${Math.floor(cooldown / 60)}:${String(cooldown % 60).padStart(2, "0")})`
+                    : cooldown > 0
+                      ? `Resend OTP in ${cooldown}s`
+                      : "Resend OTP"}
                 </button>
                 <button
                   type="button"
@@ -340,8 +349,8 @@ export function ResetPasswordPage() {
     <div className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href="/" className="flex items-center justify-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink font-serif text-lg text-white">
-            M
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand font-display text-sm font-bold tracking-tight text-white">
+            MP
           </span>
           <span className="font-serif text-xl font-semibold tracking-tight text-ink">Meridian Press</span>
         </Link>

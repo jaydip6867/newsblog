@@ -12,6 +12,7 @@ import {
   getTrendingPostsFromCatalog,
 } from "@/lib/catalog-helpers";
 import { Link } from "@/lib/next-compat";
+import { usePageSeo } from "@/lib/seo";
 import { NotFoundPage } from "@/pages/StaticPages";
 
 export function CategoryPage() {
@@ -38,9 +39,13 @@ export function CategoryPage() {
     };
   }, [refresh]);
 
-  if (!catalog) return null;
+  const category = catalog ? getCategoryBySlugFromCatalog(catalog, slug) : undefined;
+  usePageSeo({
+    title: category ? category.name : "Category",
+    description: category?.description,
+  });
 
-  const category = getCategoryBySlugFromCatalog(catalog, slug);
+  if (!catalog) return null;
   if (!category) return <NotFoundPage />;
 
   const parent = category.parentId
@@ -109,7 +114,7 @@ export function CategoryPage() {
           {children.map((child) => (
             <Link
               key={child.id}
-              href={`/category/${slug}?sub=${child.slug}`}
+              href={`/category/${child.slug}`}
               className={
                 sub === child.slug
                   ? "rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-white"

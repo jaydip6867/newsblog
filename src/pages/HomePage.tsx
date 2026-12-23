@@ -12,12 +12,20 @@ import {
 import { imageSize, responsiveImageProps } from "@/lib/image-dimensions";
 import { getPublishedPostsFromCatalog } from "@/lib/catalog-helpers";
 import { Link } from "@/lib/next-compat";
+import { usePageSeo } from "@/lib/seo";
 import type { PostDetail } from "@/lib/types";
 
 export function HomePage() {
   const { catalog, refresh } = useCatalog();
   const { lang, t, tx, ensureTranslated } = useLanguage();
   const [nowMs, setNowMs] = useState(() => Date.now());
+
+  usePageSeo({
+    title: "Meridian Press — Ideas, carefully considered.",
+    description:
+      "An independent editorial publication covering technology, personal thoughts, lifestyle, and business.",
+    path: "/",
+  });
 
   useEffect(() => {
     const sync = () => {

@@ -72,7 +72,7 @@ const UI_STRINGS = {
     robotsTxt: "Robots.txt",
     allRightsReserved: "All rights reserved.",
     footerDesc:
-      "Ideas, carefully considered. An independent editorial publication covering technology, money, health, and personal perspectives.",
+      "Ideas, carefully considered. An independent editorial publication covering technology, personal thoughts, lifestyle, and business.",
     published: "Published",
     updated: "Updated",
     lastUpdated: "Last updated",
@@ -209,7 +209,7 @@ const UI_STRINGS = {
     robotsTxt: "Robots.txt",
     allRightsReserved: "सर्वाधिकार सुरक्षित।",
     footerDesc:
-      "विचार, सावधानी से सोचे गए। तकनीक, वित्त, स्वास्थ्य और व्यक्तिगत दृष्टिकोण पर एक स्वतंत्र प्रकाशन।",
+      "विचार, सावधानी से सोचे गए। तकनीक, व्यक्तिगत विचार, जीवनशैली और व्यवसाय पर एक स्वतंत्र प्रकाशन।",
     published: "प्रकाशित",
     updated: "अद्यतन",
     lastUpdated: "अंतिम अपडेट",
@@ -343,7 +343,7 @@ const UI_STRINGS = {
     robotsTxt: "Robots.txt",
     allRightsReserved: "સર્વ હક અબાધિત.",
     footerDesc:
-      "વિચારો, કાળજીપૂર્વક વિચારેલા. ટેકનોલોજી, નાણાં, આરોગ્ય અને વ્યક્તિગત દ્રષ્ટિકોણ પર એક સ્વતંત્ર પ્રકાશન.",
+      "વિચારો, કાળજીપૂર્વક વિચારેલા. ટેકનોલોજી, વ્યક્તિગત વિચારો, જીવનશૈલી અને વ્યવસાય પર એક સ્વતંત્ર પ્રકાશન.",
     published: "પ્રકાશિત",
     updated: "અપડેટેડ",
     lastUpdated: "છેલ્લે અપડેટ",

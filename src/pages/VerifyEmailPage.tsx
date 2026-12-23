@@ -9,15 +9,23 @@ export function VerifyEmailPage() {
   const { user, loading, refresh } = useCatalog();
   const navigate = useNavigate();
   const location = useLocation();
-  const stateEmail = (location.state as { email?: string; notice?: string } | null)?.email ?? "";
-  const stateNotice = (location.state as { notice?: string } | null)?.notice ?? "";
+  const stateObj = location.state as {
+    email?: string;
+    notice?: string;
+    error?: string;
+    pending?: boolean;
+  } | null;
+  const stateEmail = stateObj?.email ?? "";
+  const stateNotice = stateObj?.notice ?? "";
+  const stateError = stateObj?.error ?? "";
+  const isPendingCreation = Boolean(stateObj?.pending) || !user;
 
   const [email, setEmail] = useState(stateEmail || user?.email || "");
   const [otp, setOtp] = useState("");
   const [busy, setBusy] = useState(false);
   const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(stateEmail ? 60 : 0);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(stateError);
   const [notice, setNotice] = useState(stateNotice);
 
   useEffect(() => {
@@ -52,8 +60,13 @@ export function VerifyEmailPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), otp: code }),
       });
-      const data = (await response.json()) as { message?: string; error?: string };
+      const data = (await response.json()) as {
+        message?: string;
+        error?: string;
+        retryAfter?: number;
+      };
       if (!response.ok) {
+        if (data.retryAfter) setCooldown(data.retryAfter);
         setError(data.error ?? "Verification failed.");
         return;
       }
@@ -117,8 +130,8 @@ export function VerifyEmailPage() {
     <div className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-md">
         <Link href="/" className="flex items-center justify-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-ink font-serif text-lg text-white">
-            M
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand font-display text-sm font-bold tracking-tight text-white">
+            MP
           </span>
           <span className="font-serif text-xl font-semibold tracking-tight text-ink">Meridian Press</span>
         </Link>
@@ -128,10 +141,21 @@ export function VerifyEmailPage() {
             <MailCheck className="h-5 w-5" aria-hidden="true" />
           </div>
           <p className="eyebrow">Email verification</p>
-          <h1 className="mt-1 font-serif text-2xl text-ink">Verify your email address</h1>
+          <h1 className="mt-1 font-serif text-2xl text-ink">
+            {isPendingCreation ? "Verify OTP to create account" : "Verify your email address"}
+          </h1>
           <p className="mt-1 text-sm text-muted">
-            Enter the 6-digit OTP sent to{" "}
-            <span className="font-semibold text-ink">{email || "your email"}</span>. Codes expire in 10 minutes.
+            {isPendingCreation ? (
+              <>
+                Your account will only be created after you enter the 6-digit OTP sent to{" "}
+                <span className="font-semibold text-ink">{email || "your email"}</span>. Codes expire in 10 minutes.
+              </>
+            ) : (
+              <>
+                Enter the 6-digit OTP sent to{" "}
+                <span className="font-semibold text-ink">{email || "your email"}</span>. Codes expire in 10 minutes.
+              </>
+            )}
           </p>
           <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
             Didn&apos;t see the email in your inbox? Please check your <strong>Spam</strong> or <strong>Junk</strong> folder.
@@ -183,9 +207,9 @@ export function VerifyEmailPage() {
               </p>
             ) : null}
 
-            <button type="submit" disabled={busy || otp.length !== 6} className="btn btn-primary w-full disabled:opacity-60">
+            <button type="submit" disabled={busy || otp.length !== 6} className="btn btn-primary w-full cursor-pointer disabled:opacity-60">
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}
-              Verify email
+              {isPendingCreation ? "Verify OTP & create account" : "Verify email"}
             </button>
           </form>
 
@@ -197,11 +221,21 @@ export function VerifyEmailPage() {
               className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline disabled:cursor-not-allowed disabled:text-slate-400"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${resending ? "animate-spin" : ""}`} aria-hidden="true" />
-              {cooldown > 0 ? `Resend code in ${cooldown}s` : "Resend OTP"}
+              {cooldown > 60
+                ? `Resend blocked (${Math.floor(cooldown / 60)}:${String(cooldown % 60).padStart(2, "0")})`
+                : cooldown > 0
+                  ? `Resend code in ${cooldown}s`
+                  : "Resend OTP"}
             </button>
-            <button type="button" onClick={signOut} className="cursor-pointer text-muted hover:text-ink hover:underline">
-              Sign out
-            </button>
+            {user ? (
+              <button type="button" onClick={signOut} className="cursor-pointer text-muted hover:text-ink hover:underline">
+                Sign out
+              </button>
+            ) : (
+              <Link href="/writer/signup" className="cursor-pointer text-muted hover:text-ink hover:underline">
+                Back to sign up
+              </Link>
+            )}
           </div>
         </div>
       </div>

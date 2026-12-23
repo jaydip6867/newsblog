@@ -8,10 +8,15 @@ import { useLanguage } from "@/context/LanguageContext";
 import { getPublishedPostsFromCatalog } from "@/lib/catalog-helpers";
 import { formatDate } from "@/lib/content";
 import { Link } from "@/lib/next-compat";
+import { usePageSeo } from "@/lib/seo";
 
 export function AboutPage() {
   const { catalog } = useCatalog();
   const { t, tx } = useLanguage();
+  usePageSeo({
+    title: "About",
+    description: "Learn about Meridian Press, our editorial standards, and our contributing writers.",
+  });
   if (!catalog) return null;
   const page = catalog.pages.find((p) => p.slug === "about");
   const writers = catalog.users.filter((u) => !u.status || u.status === "active");
@@ -65,6 +70,10 @@ export function AboutPage() {
 export function ContactPage() {
   const { catalog } = useCatalog();
   const { t, tx } = useLanguage();
+  usePageSeo({
+    title: "Contact",
+    description: "Contact the Meridian Press editorial desk with pitches, corrections, or inquiries.",
+  });
   if (!catalog) return null;
   const page = catalog.pages.find((p) => p.slug === "contact");
 
@@ -105,6 +114,10 @@ export function LegalRoutePage({ slug }: { slug: string; eyebrow?: string }) {
 
 export function NotificationsPage() {
   const { catalog, user } = useCatalog();
+  usePageSeo({
+    title: "Notifications",
+    description: "Latest published blogs and personal notifications on Meridian Press.",
+  });
   if (user) {
     return (
       <div className="shell py-8">

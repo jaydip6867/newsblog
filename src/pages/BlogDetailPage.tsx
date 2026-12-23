@@ -16,6 +16,7 @@ import { getPublishedPostsFromCatalog, getRelatedPostsFromCatalog } from "@/lib/
 import { formatDate } from "@/lib/content";
 import { imageSize, responsiveImageProps } from "@/lib/image-dimensions";
 import { Link } from "@/lib/next-compat";
+import { usePageSeo } from "@/lib/seo";
 import { NotFoundPage } from "@/pages/StaticPages";
 
 export function BlogDetailPage() {
@@ -27,6 +28,13 @@ export function BlogDetailPage() {
     ? getPublishedPostsFromCatalog(catalog).find((item) => item.slug === slug)
     : undefined;
   const [liveViews, setLiveViews] = useState<number | null>(null);
+
+  usePageSeo({
+    title: post ? post.metaTitle || post.title : "Article",
+    description: post ? post.metaDescription || post.excerpt : undefined,
+    image: post?.image ?? null,
+    type: "article",
+  });
 
   useEffect(() => {
     setLiveViews(null);
@@ -130,7 +138,7 @@ export function BlogDetailPage() {
           </h1>
           <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">{tx(post.excerpt)}</p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-line py-3 text-xs text-slate-500">
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-line py-3 text-xs text-slate-500">
             <Link
               href={`/author/${post.author.username}`}
               className="flex items-center gap-2 font-semibold text-ink hover:text-brand"
@@ -144,23 +152,17 @@ export function BlogDetailPage() {
               />
               {post.author.name}
             </Link>
-            <span aria-hidden="true">·</span>
             <span>
               {t.published} <time dateTime={post.publishedAt ?? undefined}>{formatDate(post.publishedAt, { lang })}</time>
             </span>
             {updatedLabel ? (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {t.updated} <time dateTime={post.updatedAt}>{formatDate(post.updatedAt, { lang })}</time>
-                </span>
-              </>
+              <span>
+                {t.updated} <time dateTime={post.updatedAt}>{formatDate(post.updatedAt, { lang })}</time>
+              </span>
             ) : null}
-            <span aria-hidden="true">·</span>
             <span>
               {post.readingTime} {t.minRead}
             </span>
-            <span aria-hidden="true">·</span>
             <span>
               {(liveViews ?? post.views).toLocaleString()} {t.reads}
             </span>

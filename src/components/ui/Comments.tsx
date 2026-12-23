@@ -55,7 +55,9 @@ export function Comments({
     <section aria-labelledby="comments-title" className="mt-10">
       <h2 id="comments-title" className="flex items-center gap-2 font-serif text-2xl text-ink">
         <MessageSquare className="h-5 w-5 text-brand" aria-hidden="true" />
-        {t.comments} ({comments.length})
+        <span>
+          {t.comments} ({comments.length})
+        </span>
       </h2>
 
       <div className="mt-5 space-y-4">

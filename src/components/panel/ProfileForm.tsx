@@ -1,13 +1,13 @@
 "use client";
 
-import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
-import { ImagePlus, LoaderCircle, Save } from "lucide-react";
+import { ImagePlus, LoaderCircle, Save, X } from "lucide-react";
+import { useCatalog } from "@/context/CatalogContext";
 import { apiFetch } from "@/lib/api";
 import type { UserListItem } from "@/lib/types";
 
 export function ProfileForm({ user }: { user: UserListItem }) {
-  const router = useRouter();
+  const { refresh } = useCatalog();
   const [name, setName] = useState(user.name);
   const [bio, setBio] = useState(user.bio ?? "");
   const [website, setWebsite] = useState(user.website ?? "");
@@ -22,8 +22,20 @@ export function ProfileForm({ user }: { user: UserListItem }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  const hasUnsavedChanges =
+    name.trim() !== user.name.trim() ||
+    bio.trim() !== (user.bio ?? "").trim() ||
+    website.trim() !== (user.website ?? "").trim() ||
+    twitter.trim() !== (user.twitter ?? "").trim() ||
+    linkedin.trim() !== (user.linkedin ?? "").trim() ||
+    instagram.trim() !== (user.instagram ?? "").trim() ||
+    facebook.trim() !== (user.facebook ?? "").trim() ||
+    Boolean(avatarDataUrl) ||
+    Boolean(password);
+
   async function handleAvatarFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setError("Please select a valid image file.");
@@ -35,7 +47,6 @@ export function ProfileForm({ user }: { user: UserListItem }) {
     }
     setError("");
     setMessage("");
-    setBusy(true);
     try {
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
@@ -43,29 +54,10 @@ export function ProfileForm({ user }: { user: UserListItem }) {
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+      // Preview only — never auto-save until the user clicks "Save profile".
       setAvatarDataUrl(dataUrl);
-      const response = await apiFetch(`/api/admin/users?id=${user.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ avatarDataUrl: dataUrl }),
-      });
-      const data = (await response.json()) as {
-        message?: string;
-        error?: string;
-        avatar?: string;
-      };
-      if (!response.ok) {
-        setError(data.error ?? "Could not upload profile photo.");
-        return;
-      }
-      if (data.avatar) setAvatar(data.avatar);
-      setAvatarDataUrl("");
-      setMessage("Profile photo updated.");
-      router.refresh();
     } catch {
-      setError("Network error while uploading photo.");
-    } finally {
-      setBusy(false);
+      setError("Could not read the selected image file.");
     }
   }
 
@@ -86,7 +78,6 @@ export function ProfileForm({ user }: { user: UserListItem }) {
           linkedin: linkedin.trim(),
           instagram: instagram.trim(),
           facebook: facebook.trim(),
-          avatar: avatar.trim() || user.avatar,
           ...(avatarDataUrl ? { avatarDataUrl } : {}),
           ...(password ? { password } : {}),
         }),
@@ -104,7 +95,7 @@ export function ProfileForm({ user }: { user: UserListItem }) {
       setAvatarDataUrl("");
       setMessage(data.message ?? "Profile updated.");
       setPassword("");
-      router.refresh();
+      await refresh();
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -136,9 +127,19 @@ export function ProfileForm({ user }: { user: UserListItem }) {
               />
             </label>
             {avatarDataUrl ? (
-              <span className="text-[10px] font-medium text-brand">
-                New photo ready — click Save profile
-              </span>
+              <div className="flex flex-col items-center gap-1">
+                <span className="text-[10px] font-medium text-brand">
+                  New photo ready — click Save profile
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAvatarDataUrl("")}
+                  className="inline-flex cursor-pointer items-center gap-1 text-[10px] text-slate-500 hover:text-ink"
+                >
+                  <X className="h-3 w-3" aria-hidden="true" />
+                  Cancel photo
+                </button>
+              </div>
             ) : null}
           </div>
           <div className="flex-1 space-y-3">
@@ -154,18 +155,10 @@ export function ProfileForm({ user }: { user: UserListItem }) {
                 required
               />
             </div>
-            <div>
-              <label htmlFor="profile-avatar" className="mb-1 block text-[11px] font-semibold text-slate-500">
-                Avatar image URL
-              </label>
-              <input
-                id="profile-avatar"
-                value={avatar}
-                onChange={(event) => setAvatar(event.target.value)}
-                className="field"
-                placeholder="/images/author-elena.webp"
-              />
-            </div>
+            <p className="text-xs text-slate-500">
+              Changes made here are previewed locally and saved only when you click{" "}
+              <span className="font-semibold text-ink">Save profile</span> at the bottom.
+            </p>
           </div>
         </div>
         <div className="mt-3">
@@ -290,8 +283,13 @@ export function ProfileForm({ user }: { user: UserListItem }) {
         </p>
       ) : null}
 
-      <div className="flex justify-end">
-        <button type="submit" disabled={busy} className="btn btn-primary">
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {hasUnsavedChanges ? (
+          <span className="text-xs font-medium text-amber-700">
+            You have unsaved changes.
+          </span>
+        ) : null}
+        <button type="submit" disabled={busy} className="btn btn-primary cursor-pointer disabled:opacity-60">
           {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Save profile
         </button>

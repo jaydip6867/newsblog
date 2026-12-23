@@ -229,7 +229,7 @@ export function BlogDetailPage() {
           <h2 id="related-title" className="font-serif text-2xl text-ink">
             {t.relatedArticles}
           </h2>
-          <div className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 md:grid-cols-3">
             {related.map((item) => (
               <BlogCard key={item.id} post={item} />
             ))}

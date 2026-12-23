@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { AdSlot } from "@/components/ui/AdSlot";
 import { ArticleBody } from "@/components/ui/ArticleBody";
@@ -11,6 +11,7 @@ import { ShareButtons } from "@/components/ui/ShareButtons";
 import { TableOfContents } from "@/components/ui/TableOfContents";
 import { useCatalog } from "@/context/CatalogContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { apiFetch } from "@/lib/api";
 import { getPublishedPostsFromCatalog, getRelatedPostsFromCatalog } from "@/lib/catalog-helpers";
 import { formatDate } from "@/lib/content";
 import { imageSize, responsiveImageProps } from "@/lib/image-dimensions";
@@ -25,6 +26,27 @@ export function BlogDetailPage() {
   const post = catalog
     ? getPublishedPostsFromCatalog(catalog).find((item) => item.slug === slug)
     : undefined;
+  const [liveViews, setLiveViews] = useState<number | null>(null);
+
+  useEffect(() => {
+    setLiveViews(null);
+    if (!post?.slug) return;
+    const key = `meridian_viewed_${post.slug}`;
+    try {
+      if (window.sessionStorage.getItem(key)) return;
+      window.sessionStorage.setItem(key, "1");
+    } catch {}
+    apiFetch("/api/views", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: post.slug }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { views?: number } | null) => {
+        if (typeof data?.views === "number") setLiveViews(data.views);
+      })
+      .catch(() => {});
+  }, [post?.slug]);
 
   useEffect(() => {
     if (!post || lang === "en") return;
@@ -140,7 +162,7 @@ export function BlogDetailPage() {
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              {post.views.toLocaleString()} {t.reads}
+              {(liveViews ?? post.views).toLocaleString()} {t.reads}
             </span>
           </div>
         </header>

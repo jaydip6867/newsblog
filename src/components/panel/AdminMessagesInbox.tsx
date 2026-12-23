@@ -2,7 +2,7 @@
 
 import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
-import { Inbox, Mail, Phone, Search, Trash } from "lucide-react";
+import { Inbox, Mail, Phone, RefreshCw, Search, Trash } from "lucide-react";
 import { useCatalog } from "@/context/CatalogContext";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -16,6 +16,16 @@ export function AdminMessagesInbox({ messages }: { messages: MessageItem[] }) {
   const [query, setQuery] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function refreshMessages() {
+    setRefreshing(true);
+    try {
+      await refresh();
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   const selected = messages.find((message) => message.id === selectedId) ?? null;
   const filtered = messages.filter((message) => {
@@ -70,11 +80,22 @@ export function AdminMessagesInbox({ messages }: { messages: MessageItem[] }) {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-semibold text-ink">Contact inbox</h1>
-        <p className="text-sm text-slate-500">
-          {messages.filter((message) => !message.read).length} unread of {messages.length} messages.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold text-ink">Contact inbox</h1>
+          <p className="text-sm text-slate-500">
+            {messages.filter((message) => !message.read).length} unread of {messages.length} messages.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={refreshMessages}
+          disabled={refreshing}
+          className="btn btn-secondary cursor-pointer text-xs disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} aria-hidden="true" />
+          {refreshing ? "Refreshing…" : "Refresh"}
+        </button>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">

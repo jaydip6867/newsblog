@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { CheckCircle2, Clock, FileText, Users } from "lucide-react";
+import { CheckCircle2, Clock, Eye, FileText, Users } from "lucide-react";
 import { AdminCategoriesManager } from "@/components/panel/AdminCategoriesManager";
 import { AdminCurationManager } from "@/components/panel/AdminCurationManager";
 import { AdminMediaManager } from "@/components/panel/AdminMediaManager";
@@ -40,6 +40,7 @@ export function AdminDashboardPage() {
   const published = catalog.posts.filter((p) => p.status === "published").length;
   const pending = catalog.posts.filter((p) => p.status === "pending").length;
   const writers = catalog.users.filter((u) => u.role === "writer").length;
+  const totalViews = catalog.posts.reduce((sum, p) => sum + (p.views ?? 0), 0);
 
   return (
     <div className="space-y-8">
@@ -47,11 +48,12 @@ export function AdminDashboardPage() {
         <p className="eyebrow">Editorial desk</p>
         <h1 className="mt-1 font-serif text-2xl text-ink">Admin overview</h1>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <KpiCard label="Total posts" value={catalog.posts.length} icon={FileText} />
         <KpiCard label="Published" value={published} icon={CheckCircle2} />
         <KpiCard label="Pending review" value={pending} icon={Clock} />
         <KpiCard label="Writers" value={writers} icon={Users} />
+        <KpiCard label="Total views" value={totalViews.toLocaleString()} icon={Eye} />
       </div>
       <AdminPostsManager posts={catalog.posts} />
     </div>

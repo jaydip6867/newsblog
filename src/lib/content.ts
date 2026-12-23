@@ -5,11 +5,13 @@
  * <figure>/<figcaption> images and one <blockquote> per "personal thought".
  */
 
+export type TextAlign = "left" | "center" | "right" | "justify";
+
 export type Block =
-  | { type: "p"; text: string }
-  | { type: "h2"; text: string }
-  | { type: "h3"; text: string }
-  | { type: "h4"; text: string }
+  | { type: "p"; text: string; align?: TextAlign }
+  | { type: "h2"; text: string; align?: TextAlign }
+  | { type: "h3"; text: string; align?: TextAlign }
+  | { type: "h4"; text: string; align?: TextAlign }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
   | { type: "quote"; text: string; cite?: string }
@@ -58,6 +60,7 @@ export function markdownToBlocks(source: string): Block[] {
     /^>\s?/.test(value) ||
     /^[-*]\s+/.test(value) ||
     /^\d+\.\s+/.test(value) ||
+    /^<p align="(left|center|right|justify)">/i.test(value) ||
     value.startsWith("|");
 
   while (i < lines.length) {
@@ -76,6 +79,17 @@ export function markdownToBlocks(source: string): Block[] {
 
     if (/^(-{3,}|\*{3,})$/.test(line)) {
       blocks.push({ type: "hr" });
+      i++;
+      continue;
+    }
+
+    const alignMatch = line.match(/^<p align="(left|center|right|justify)">([\s\S]*?)<\/p>$/i);
+    if (alignMatch) {
+      blocks.push({
+        type: "p",
+        align: alignMatch[1].toLowerCase() as TextAlign,
+        text: alignMatch[2].trim(),
+      });
       i++;
       continue;
     }

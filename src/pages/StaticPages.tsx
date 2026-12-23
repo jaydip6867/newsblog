@@ -1,9 +1,12 @@
+import { NotificationsView } from "@/components/panel/NotificationsView";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ContactForm } from "@/components/ui/ContactForm";
 import { LegalPage } from "@/components/ui/LegalPage";
 import { StaticPage } from "@/components/ui/StaticPage";
 import { useCatalog } from "@/context/CatalogContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { getPublishedPostsFromCatalog } from "@/lib/catalog-helpers";
+import { formatDate } from "@/lib/content";
 import { Link } from "@/lib/next-compat";
 
 export function AboutPage() {
@@ -88,6 +91,58 @@ export function ContactPage() {
 
 export function LegalRoutePage({ slug }: { slug: string; eyebrow?: string }) {
   return <LegalPage slug={slug} />;
+}
+
+export function NotificationsPage() {
+  const { catalog, user } = useCatalog();
+  if (user) {
+    return (
+      <div className="shell py-8">
+        <NotificationsView role={user.role === "admin" ? "admin" : "writer"} user={user} />
+      </div>
+    );
+  }
+  const latest = catalog ? getPublishedPostsFromCatalog(catalog).slice(0, 6) : [];
+  return (
+    <div className="shell py-8">
+      <div className="mx-auto max-w-3xl space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="eyebrow">Updates</p>
+            <h1 className="mt-1 font-serif text-3xl text-ink">Notifications</h1>
+            <p className="mt-1 text-sm text-muted">
+              Latest published stories and announcements. Sign in to see your personal alerts.
+            </p>
+          </div>
+          <Link href="/writer/login" className="btn btn-primary cursor-pointer text-xs">
+            Sign in
+          </Link>
+        </div>
+        <div className="card divide-y divide-line overflow-hidden">
+          {latest.length ? (
+            latest.map((post) => (
+              <Link
+                key={post.id}
+                href={`/blog/${post.slug}`}
+                className="block p-4 transition hover:bg-slate-50"
+              >
+                <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                    New article
+                  </span>
+                  <span>{formatDate(post.publishedAt ?? post.updatedAt, { month: "short", year: "numeric" })}</span>
+                </div>
+                <p className="mt-1 text-sm font-semibold text-ink">{post.title}</p>
+                <p className="mt-0.5 line-clamp-2 text-xs text-muted">{post.excerpt}</p>
+              </Link>
+            ))
+          ) : (
+            <p className="p-8 text-center text-sm text-slate-500">No updates yet.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function NotFoundPage() {

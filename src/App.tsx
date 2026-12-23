@@ -23,7 +23,7 @@ import { ForgotPasswordPage, ResetPasswordPage } from "@/pages/PasswordResetPage
 import { SearchPage } from "@/pages/SearchPage";
 import { SiteLayout } from "@/pages/SiteLayout";
 import { VerifyEmailPage } from "@/pages/VerifyEmailPage";
-import { AboutPage, ContactPage, LegalRoutePage, NotFoundPage } from "@/pages/StaticPages";
+import { AboutPage, ContactPage, LegalRoutePage, NotFoundPage, NotificationsPage } from "@/pages/StaticPages";
 import {
   WriterDashboardPage,
   WriterEditorPage,
@@ -59,6 +59,7 @@ export function App() {
               path="/disclaimer"
               element={<LegalRoutePage slug="disclaimer" eyebrow="Legal" />}
             />
+            <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
 

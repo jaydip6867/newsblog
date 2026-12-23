@@ -4,10 +4,11 @@ import { Link } from "@/lib/next-compat";
 import { usePathname } from "@/lib/next-compat";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, LayoutDashboard, LogOut, Menu, PenLine, Search, ShieldCheck, X, Zap } from "lucide-react";
+import { Bell, ChevronDown, LayoutDashboard, LogOut, Menu, PenLine, Search, ShieldCheck, X, Zap } from "lucide-react";
 import { useCatalog } from "@/context/CatalogContext";
 import { LANGUAGES, useLanguage } from "@/context/LanguageContext";
 import { apiFetch } from "@/lib/api";
+import { buildPanelNotifications, loadReadNotifIds } from "@/lib/notifications";
 import type { CategoryItem, UserListItem } from "@/lib/types";
 
 type HeaderProps = {
@@ -24,8 +25,35 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
   const [profileOpen, setProfileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
-  const { refresh } = useCatalog();
+  const { catalog, refresh } = useCatalog();
   const { lang, setLang, t, tx, translating } = useLanguage();
+  const [readNotifIds, setReadNotifIds] = useState<Set<string>>(() =>
+    user ? loadReadNotifIds(user.id) : new Set(),
+  );
+
+  useEffect(() => {
+    if (!user) return;
+    const syncRead = () => setReadNotifIds(loadReadNotifIds(user.id));
+    syncRead();
+    window.addEventListener("meridian:notifications-updated", syncRead);
+    window.addEventListener("storage", syncRead);
+    return () => {
+      window.removeEventListener("meridian:notifications-updated", syncRead);
+      window.removeEventListener("storage", syncRead);
+    };
+  }, [user]);
+
+  const unreadNotifCount = user
+    ? buildPanelNotifications(user.role === "admin" ? "admin" : "writer", catalog, user).filter(
+        (item) => !readNotifIds.has(item.id),
+      ).length
+    : 0;
+  const notifHref =
+    user?.role === "admin"
+      ? "/admin/notifications"
+      : user?.role === "writer"
+        ? "/writer/notifications"
+        : "/notifications";
   const pathname = usePathname();
   const navigate = useNavigate();
 
@@ -245,6 +273,20 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                 />
               </form>
 
+              <Link
+                href={notifHref}
+                className="relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-slate-600 transition hover:bg-slate-50 hover:text-brand sm:h-9 sm:w-9"
+                aria-label={unreadNotifCount > 0 ? `Notifications (${unreadNotifCount} unread)` : "Notifications"}
+                title="Notifications"
+              >
+                <Bell className="h-4 w-4" aria-hidden="true" />
+                {unreadNotifCount > 0 ? (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold text-white">
+                    {unreadNotifCount > 9 ? "9+" : unreadNotifCount}
+                  </span>
+                ) : null}
+              </Link>
+
               {!user ? (
                 <>
                   <Link
@@ -271,7 +313,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                     aria-haspopup="menu"
                     aria-expanded={profileOpen}
                     aria-label="Open profile menu"
-                    className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-line transition hover:ring-2 hover:ring-brand/25 focus:outline-none focus:ring-2 focus:ring-brand/40"
+                    className="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-line transition hover:ring-2 hover:ring-brand/25 focus:outline-none focus:ring-2 focus:ring-brand/40"
                   >
                     <img
                       src={user.avatar ?? "/images/author-elena.webp"}

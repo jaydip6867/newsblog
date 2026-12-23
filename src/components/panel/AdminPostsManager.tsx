@@ -3,7 +3,7 @@
 import { Link } from "@/lib/next-compat";
 import { useRouter } from "@/lib/next-compat";
 import { useMemo, useState } from "react";
-import { Check, CircleX, LoaderCircle, Pencil, Search, Star, Trash } from "lucide-react";
+import { Check, CircleX, Eye, FilePenLine, LoaderCircle, Pencil, Search, Star, Trash } from "lucide-react";
 import { ArticleBody } from "@/components/ui/ArticleBody";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useCatalog } from "@/context/CatalogContext";
@@ -166,6 +166,7 @@ export function AdminPostsManager({
             <th scope="col" className="px-4 py-3">Post</th>
             <th scope="col" className="px-3 py-3">Author</th>
             <th scope="col" className="px-3 py-3">Category</th>
+            <th scope="col" className="px-3 py-3">Views</th>
             <th scope="col" className="px-3 py-3">Updated</th>
             <th scope="col" className="px-3 py-3">Status</th>
             <th scope="col" className="px-4 py-3 text-right">Actions</th>
@@ -199,6 +200,12 @@ export function AdminPostsManager({
                   <span className="text-xs text-muted">{post.category.name}</span>
                 </TableCell>
                 <TableCell>
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-ink">
+                    <Eye className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                    {post.views.toLocaleString()}
+                  </span>
+                </TableCell>
+                <TableCell>
                   <span className="text-xs text-muted">
                     {formatDate(post.updatedAt, { month: "short", year: "numeric" })}
                   </span>
@@ -227,6 +234,19 @@ export function AdminPostsManager({
                     >
                       Review
                     </button>
+                    {post.status !== "draft" ? (
+                      <button
+                        type="button"
+                        onClick={() => action(post.id, { action: "move-to-draft" })}
+                        disabled={busy}
+                        className="btn btn-secondary cursor-pointer px-2.5 text-xs"
+                        aria-label={`Move ${post.title} to draft`}
+                        title="Move to draft"
+                      >
+                        <FilePenLine className="h-3.5 w-3.5" aria-hidden="true" />
+                        Draft
+                      </button>
+                    ) : null}
                     {post.status === "pending" ? (
                       <button
                         type="button"
@@ -282,7 +302,7 @@ export function AdminPostsManager({
                 </span>
               ) : null}
               <span className="text-[11px] text-slate-500">
-                {review.wordCount} words · {review.readingTime} min read
+                {review.wordCount} words · {review.readingTime} min read · {review.views.toLocaleString()} views
               </span>
             </div>
 
@@ -360,6 +380,17 @@ export function AdminPostsManager({
                   {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                   Approve &amp; publish
                 </button>
+                {review.status !== "draft" ? (
+                  <button
+                    type="button"
+                    onClick={() => action(review.id, { action: "move-to-draft" })}
+                    disabled={busy}
+                    className="btn btn-secondary cursor-pointer"
+                  >
+                    <FilePenLine className="h-4 w-4" aria-hidden="true" />
+                    Move to draft
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => setRejecting(true)}

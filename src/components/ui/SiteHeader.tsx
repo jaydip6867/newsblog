@@ -129,7 +129,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
   return (
     <>
       <div className="hidden border-b border-slate-800 bg-ink text-[0.8rem] text-slate-200 md:block">
-        <div className="shell flex min-h-9 items-center justify-between gap-4 py-1.5">
+        <div className="mx-auto flex min-h-9 w-full max-w-[1240px] items-center justify-between gap-4 px-5 py-1.5 sm:px-6 2xl:max-w-[1440px]">
           <div className="flex min-w-0 items-center gap-2.5 overflow-hidden">
             <span className="inline-flex shrink-0 items-center gap-1 rounded bg-accent px-2 py-0.5 text-[0.7rem] font-bold uppercase tracking-[0.05em] text-white">
               <Zap className="h-3 w-3" aria-hidden="true" />
@@ -164,7 +164,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
         >
           Skip to content
         </a>
-        <div className="shell">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-6 2xl:max-w-[1440px]">
           <div className="flex min-w-0 items-center justify-between gap-2 py-0 h-[60px] sm:h-[68px] sm:gap-3">
             <Link
               href="/"
@@ -177,7 +177,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
               <span className="hidden sm:inline">Meridian Press</span>
             </Link>
 
-            <nav aria-label="Primary" className="hidden min-w-0 items-center gap-0.5 xl:flex 2xl:gap-1.5">
+            <nav aria-label="Primary" className="hidden min-w-0 shrink-0 items-center gap-0.5 xl:flex 2xl:gap-1">
               {parents.map((parent) => {
                 const children = childrenByParent[parent.slug] ?? [];
                 const isOpen = categoriesOpen === parent.id;
@@ -191,7 +191,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                   >
                     <Link
                       href={`/category/${parent.slug}`}
-                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-[7px] px-1.5 py-1.5 text-[0.78rem] font-semibold transition-colors 2xl:px-2.5 2xl:text-[0.86rem] ${
+                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-[7px] px-1.5 py-1.5 text-[0.78rem] font-semibold transition-colors 2xl:px-2 2xl:text-[0.84rem] ${
                         isActive
                           ? "bg-brand-soft text-brand"
                           : "text-muted hover:bg-brand-soft hover:text-brand"
@@ -231,7 +231,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
               })}
               <Link
                 href="/about"
-                className={`whitespace-nowrap rounded-[7px] px-1.5 py-1.5 text-[0.78rem] font-semibold transition-colors 2xl:px-2.5 2xl:text-[0.86rem] ${
+                className={`whitespace-nowrap rounded-[7px] px-1.5 py-1.5 text-[0.78rem] font-semibold transition-colors 2xl:px-2 2xl:text-[0.84rem] ${
                   pathname === "/about"
                     ? "bg-brand-soft text-brand"
                     : "text-muted hover:bg-brand-soft hover:text-brand"
@@ -241,7 +241,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
               </Link>
               <Link
                 href="/contact"
-                className={`whitespace-nowrap rounded-[7px] px-1.5 py-1.5 text-[0.78rem] font-semibold transition-colors 2xl:px-2.5 2xl:text-[0.86rem] ${
+                className={`whitespace-nowrap rounded-[7px] px-1.5 py-1.5 text-[0.78rem] font-semibold transition-colors 2xl:px-2 2xl:text-[0.84rem] ${
                   pathname === "/contact"
                     ? "bg-brand-soft text-brand"
                     : "text-muted hover:bg-brand-soft hover:text-brand"

@@ -20,6 +20,7 @@ import {
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { KpiCard } from "@/components/panel/KpiCard";
+import { Modal } from "@/components/panel/Modal";
 
 type ActivityItem = {
   id: string;
@@ -96,6 +97,18 @@ export function AdminActivityLog() {
   const [dateTo, setDateTo] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportCriteria, setExportCriteria] = useState({
+    q: "",
+    userEmail: "",
+    category: "all",
+    role: "all",
+    dateFrom: "",
+    dateTo: "",
+    limit: "5000",
+  });
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   const fetchLogs = useCallback(
@@ -161,29 +174,83 @@ export function AdminActivityLog() {
     setPage(1);
   }
 
-  function exportCsv() {
-    if (!items.length) return;
-    const escapeCsv = (val: string | number | null | undefined) =>
-      `"${String(val ?? "").replace(/"/g, '""')}"`;
-    const header = ["Date & Time", "User", "Email", "Role", "Category", "Action", "Description", "IP"];
-    const rows = items.map((row) => [
-      escapeCsv(new Date(row.createdAt).toLocaleString()),
-      escapeCsv(row.userName),
-      escapeCsv(row.userEmail),
-      escapeCsv(row.userRole),
-      escapeCsv(row.category),
-      escapeCsv(row.action),
-      escapeCsv(row.description),
-      escapeCsv(row.ip),
-    ]);
-    const csv = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `meridian-activity-log-page-${page}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+  function openExportModal() {
+    setExportCriteria({
+      q: query.trim(),
+      userEmail: "",
+      category,
+      role,
+      dateFrom,
+      dateTo,
+      limit: "5000",
+    });
+    setError("");
+    setExportOpen(true);
+  }
+
+  function applyExportPreset(days: number | "today" | "all") {
+    const today = new Date();
+    const fmtDate = (d: Date) => d.toISOString().slice(0, 10);
+    if (days === "all") {
+      setExportCriteria((prev) => ({ ...prev, dateFrom: "", dateTo: "" }));
+      return;
+    }
+    if (days === "today") {
+      const iso = fmtDate(today);
+      setExportCriteria((prev) => ({ ...prev, dateFrom: iso, dateTo: iso }));
+      return;
+    }
+    const start = new Date(today.getTime() - (days - 1) * 24 * 60 * 60 * 1000);
+    setExportCriteria((prev) => ({ ...prev, dateFrom: fmtDate(start), dateTo: fmtDate(today) }));
+  }
+
+  async function downloadFilteredCsv(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setExporting(true);
+    setError("");
+    setNotice("");
+    try {
+      const params = new URLSearchParams({
+        format: "csv",
+        category: exportCriteria.category,
+        role: exportCriteria.role,
+        limit: exportCriteria.limit,
+      });
+      if (exportCriteria.q.trim()) params.set("q", exportCriteria.q.trim());
+      if (exportCriteria.userEmail.trim()) params.set("userEmail", exportCriteria.userEmail.trim());
+      if (exportCriteria.dateFrom) params.set("dateFrom", exportCriteria.dateFrom);
+      if (exportCriteria.dateTo) params.set("dateTo", exportCriteria.dateTo);
+
+      const res = await apiFetch(`/api/admin/activity?${params.toString()}`, {
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(data.error ?? "Could not export activity log CSV.");
+        return;
+      }
+      const csvText = await res.text();
+      const rowCount = Number(res.headers.get("X-Export-Count") ?? "0");
+      const disposition = res.headers.get("Content-Disposition") ?? "";
+      const matchName = disposition.match(/filename="([^"]+)"/);
+      const fileName = matchName?.[1] ?? "meridian-activity-log.csv";
+
+      const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      setExportOpen(false);
+      setNotice(`Downloaded ${rowCount} activity log record(s) to ${fileName}.`);
+      void fetchLogs({ silent: true });
+    } catch {
+      setError("Network error while exporting CSV.");
+    } finally {
+      setExporting(false);
+    }
   }
 
   return (
@@ -199,9 +266,8 @@ export function AdminActivityLog() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={exportCsv}
-            disabled={!items.length}
-            className="btn btn-secondary cursor-pointer text-xs disabled:opacity-50"
+            onClick={openExportModal}
+            className="btn btn-secondary cursor-pointer text-xs"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Export CSV
@@ -317,6 +383,11 @@ export function AdminActivityLog() {
       {error ? (
         <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700" role="alert">
           {error}
+        </p>
+      ) : null}
+      {notice ? (
+        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-700" role="status">
+          {notice}
         </p>
       ) : null}
 
@@ -490,6 +561,159 @@ export function AdminActivityLog() {
           </>
         )}
       </div>
+
+      <Modal
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        title="Export activity log CSV"
+        description="Download all matching records across every page based on your selected criteria."
+      >
+        <form onSubmit={downloadFilteredCsv} className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="export-category" className="mb-1 block text-xs font-semibold text-ink">
+                Category
+              </label>
+              <select
+                id="export-category"
+                value={exportCriteria.category}
+                onChange={(e) => setExportCriteria({ ...exportCriteria, category: e.target.value })}
+                className="field"
+              >
+                <option value="all">All categories</option>
+                <option value="auth">Auth &amp; logins</option>
+                <option value="posts">Posts</option>
+                <option value="media">Media</option>
+                <option value="users">Users</option>
+                <option value="settings">Settings &amp; pages</option>
+                <option value="public">Public forms</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="export-role" className="mb-1 block text-xs font-semibold text-ink">
+                User role
+              </label>
+              <select
+                id="export-role"
+                value={exportCriteria.role}
+                onChange={(e) => setExportCriteria({ ...exportCriteria, role: e.target.value })}
+                className="field"
+              >
+                <option value="all">All roles</option>
+                <option value="admin">Admin</option>
+                <option value="writer">Writer</option>
+                <option value="public">Public / Reader</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="export-email" className="mb-1 block text-xs font-semibold text-ink">
+              Specific user email <span className="font-normal text-muted">(optional)</span>
+            </label>
+            <input
+              id="export-email"
+              type="text"
+              value={exportCriteria.userEmail}
+              onChange={(e) => setExportCriteria({ ...exportCriteria, userEmail: e.target.value })}
+              placeholder="e.g. daniel@meridian.press"
+              className="field"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="export-q" className="mb-1 block text-xs font-semibold text-ink">
+              Keyword / action / IP <span className="font-normal text-muted">(optional)</span>
+            </label>
+            <input
+              id="export-q"
+              type="text"
+              value={exportCriteria.q}
+              onChange={(e) => setExportCriteria({ ...exportCriteria, q: e.target.value })}
+              placeholder="e.g. Signed in, Deleted, 110.226..."
+              className="field"
+            />
+          </div>
+
+          <div>
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-ink">Date range</span>
+              <div className="flex flex-wrap gap-1.5">
+                {([
+                  { label: "Today", value: "today" },
+                  { label: "7 days", value: 7 },
+                  { label: "30 days", value: 30 },
+                  { label: "All time", value: "all" },
+                ] as const).map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => applyExportPreset(preset.value)}
+                    className="cursor-pointer rounded-full border border-line bg-canvas px-2 py-0.5 text-[10px] font-semibold text-ink transition hover:border-ink hover:bg-ink hover:text-white"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                type="date"
+                aria-label="Export from date"
+                value={exportCriteria.dateFrom}
+                onChange={(e) => setExportCriteria({ ...exportCriteria, dateFrom: e.target.value })}
+                className="field"
+              />
+              <input
+                type="date"
+                aria-label="Export to date"
+                value={exportCriteria.dateTo}
+                onChange={(e) => setExportCriteria({ ...exportCriteria, dateTo: e.target.value })}
+                className="field"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="export-limit" className="mb-1 block text-xs font-semibold text-ink">
+              Max rows
+            </label>
+            <select
+              id="export-limit"
+              value={exportCriteria.limit}
+              onChange={(e) => setExportCriteria({ ...exportCriteria, limit: e.target.value })}
+              className="field"
+            >
+              <option value="500">Up to 500 rows</option>
+              <option value="2000">Up to 2,000 rows</option>
+              <option value="5000">Up to 5,000 rows</option>
+              <option value="10000">Up to 10,000 rows</option>
+            </select>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-3">
+            <button
+              type="button"
+              onClick={() => setExportOpen(false)}
+              className="btn btn-secondary cursor-pointer text-xs"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={exporting}
+              className="btn btn-primary cursor-pointer text-xs disabled:opacity-60"
+            >
+              {exporting ? (
+                <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              Download CSV
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

@@ -2,13 +2,15 @@
 
 import { Link } from "@/lib/next-compat";
 import { usePathname } from "@/lib/next-compat";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, Check, ChevronDown, Globe, LayoutDashboard, LogOut, Menu, PenLine, Search, ShieldCheck, X, Zap } from "lucide-react";
+import { Bell, Check, ChevronDown, FileText, Globe, LayoutDashboard, LogOut, Menu, PenLine, Search, ShieldCheck, X, Zap } from "lucide-react";
 import { useCatalog } from "@/context/CatalogContext";
 import { LANGUAGES, useLanguage } from "@/context/LanguageContext";
 import { apiFetch } from "@/lib/api";
+import { getPublishedPostsFromCatalog } from "@/lib/catalog-helpers";
 import { buildPanelNotifications, loadReadNotifIds } from "@/lib/notifications";
+import { getSearchSuggestions } from "@/lib/search";
 import type { CategoryItem, UserListItem } from "@/lib/types";
 
 type HeaderProps = {
@@ -24,11 +26,21 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
   const [langOpen, setLangOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const desktopSearchRef = useRef<HTMLDivElement>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
   const { catalog, refresh } = useCatalog();
   const { lang, setLang, t, tx, translating } = useLanguage();
+  const publishedPosts = useMemo(
+    () => (catalog ? getPublishedPostsFromCatalog(catalog) : []),
+    [catalog],
+  );
+  const searchSuggestions = useMemo(
+    () => getSearchSuggestions(catalog, publishedPosts, query),
+    [catalog, publishedPosts, query],
+  );
   const [readNotifIds, setReadNotifIds] = useState<Set<string>>(() =>
     user ? loadReadNotifIds(user.id) : new Set(),
   );
@@ -93,6 +105,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmed = query.trim();
+    setSearchOpen(false);
     navigate(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search");
     setMobileOpen(false);
   }
@@ -101,7 +114,26 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
     setMobileOpen(false);
     setCategoriesOpen(null);
     setProfileOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    function onDocClick(event: MouseEvent) {
+      if (desktopSearchRef.current && !desktopSearchRef.current.contains(event.target as Node)) {
+        setSearchOpen(false);
+      }
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setSearchOpen(false);
+    }
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [searchOpen]);
 
   useEffect(() => {
     if (!profileOpen) return;
@@ -315,25 +347,85 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                 <Search className="h-[15px] w-[15px]" aria-hidden="true" />
               </Link>
 
-              <form
-                onSubmit={handleSearchSubmit}
-                role="search"
-                className="hidden items-center gap-1.5 rounded-lg border border-line bg-surface-muted px-3 py-[0.32rem] 2xl:flex"
-              >
-                <Search className="h-[15px] w-[15px] shrink-0 text-muted" aria-hidden="true" />
-                <label htmlFor="header-search" className="sr-only">
-                  {t.searchPlaceholder}
-                </label>
-                <input
-                  id="header-search"
-                  name="q"
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t.searchPlaceholder}
-                  className="w-[120px] bg-transparent text-[0.86rem] text-ink placeholder:text-slate-400 focus:outline-none 2xl:w-[145px]"
-                />
-              </form>
+              <div ref={desktopSearchRef} className="relative hidden 2xl:block">
+                <form
+                  onSubmit={handleSearchSubmit}
+                  role="search"
+                  className="flex items-center gap-1.5 rounded-lg border border-line bg-surface-muted px-3 py-[0.32rem] focus-within:border-brand focus-within:bg-white"
+                >
+                  <Search className="h-[15px] w-[15px] shrink-0 text-muted" aria-hidden="true" />
+                  <label htmlFor="header-search" className="sr-only">
+                    {t.searchPlaceholder}
+                  </label>
+                  <input
+                    id="header-search"
+                    name="q"
+                    type="search"
+                    autoComplete="off"
+                    value={query}
+                    onFocus={() => setSearchOpen(true)}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setSearchOpen(true);
+                    }}
+                    placeholder={t.searchPlaceholder}
+                    className="w-[145px] bg-transparent text-[0.86rem] text-ink placeholder:text-slate-400 focus:outline-none"
+                  />
+                </form>
+                {searchOpen && (searchSuggestions.keywords.length > 0 || searchSuggestions.articles.length > 0) ? (
+                  <div
+                    role="listbox"
+                    aria-label="Search suggestions"
+                    className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-xl border border-line bg-white shadow-[0_14px_32px_rgba(15,23,42,0.14)]"
+                  >
+                    {searchSuggestions.keywords.length > 0 ? (
+                      <div className="p-3">
+                        <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                          {query.trim() ? "Suggested keywords" : "Popular keywords"}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {searchSuggestions.keywords.map((word) => (
+                            <button
+                              key={word}
+                              type="button"
+                              onClick={() => {
+                                setQuery(word);
+                                setSearchOpen(false);
+                                navigate(`/search?q=${encodeURIComponent(word)}`);
+                              }}
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
+                            >
+                              <Search className="h-2.5 w-2.5 opacity-60" aria-hidden="true" />
+                              {word}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+                    {searchSuggestions.articles.length > 0 ? (
+                      <div className="border-t border-line p-2">
+                        <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                          Matching &amp; similar articles
+                        </p>
+                        {searchSuggestions.articles.map((article) => (
+                          <Link
+                            key={article.id}
+                            href={`/blog/${article.slug}`}
+                            onClick={() => setSearchOpen(false)}
+                            className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-brand-soft"
+                          >
+                            <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-semibold text-ink">{tx(article.title)}</p>
+                              <p className="text-[10px] text-muted">{tx(article.category)}</p>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
 
               {user ? (
                 <Link
@@ -455,12 +547,50 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                   id="mobile-search"
                   name="q"
                   type="search"
+                  autoComplete="off"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t.searchPlaceholder}
                   className="field pl-9"
                 />
               </div>
+              {query.trim() && (searchSuggestions.keywords.length > 0 || searchSuggestions.articles.length > 0) ? (
+                <div className="mt-2 overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+                  {searchSuggestions.keywords.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5 p-2.5">
+                      {searchSuggestions.keywords.map((word) => (
+                        <button
+                          key={word}
+                          type="button"
+                          onClick={() => {
+                            setQuery(word);
+                            setMobileOpen(false);
+                            navigate(`/search?q=${encodeURIComponent(word)}`);
+                          }}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink hover:border-ink hover:bg-ink hover:text-white"
+                        >
+                          {word}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                  {searchSuggestions.articles.length > 0 ? (
+                    <div className="border-t border-line p-1.5">
+                      {searchSuggestions.articles.map((article) => (
+                        <Link
+                          key={article.id}
+                          href={`/blog/${article.slug}`}
+                          onClick={() => setMobileOpen(false)}
+                          className="block rounded-lg px-2.5 py-2 text-xs font-semibold text-ink hover:bg-brand-soft"
+                        >
+                          <p className="truncate">{tx(article.title)}</p>
+                          <p className="text-[10px] font-normal text-muted">{tx(article.category)}</p>
+                        </Link>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
             </form>
             <nav aria-label="Mobile" className="space-y-1">
               <Link
@@ -473,7 +603,7 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
               >
                 {t.home}
               </Link>
-              <details className="group rounded-lg">
+              <details className="group rounded-lg" open={pathname.startsWith("/category/")}>
                 <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-brand-soft hover:text-brand [&::-webkit-details-marker]:hidden">
                   <span>{t.categories}</span>
                   <ChevronDown

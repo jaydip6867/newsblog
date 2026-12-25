@@ -80,6 +80,9 @@ export function CategoryPage() {
     return `/category/${slug}${qs ? `?${qs}` : ""}`;
   };
 
+  const navParent = parent ?? category;
+  const navChildren = catalog.categories.filter((item) => item.parentId === navParent.id);
+
   return (
     <div className="shell py-8">
       <Breadcrumbs
@@ -99,26 +102,26 @@ export function CategoryPage() {
         </p>
       </header>
 
-      {children.length ? (
+      {navChildren.length ? (
         <nav aria-label="Sub-categories" className="mt-5 flex flex-wrap items-center gap-2">
           <Link
-            href={`/category/${slug}`}
+            href={`/category/${navParent.slug}`}
             className={
-              sub === ""
+              !parent && sub === ""
                 ? "rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-white"
-                : "rounded-full border border-line px-3.5 py-1.5 text-xs font-semibold text-muted hover:border-brand hover:text-brand"
+                : "rounded-full border border-line bg-canvas px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
             }
           >
-            {t.all} {tx(category.name)}
+            {t.all} {tx(navParent.name)}
           </Link>
-          {children.map((child) => (
+          {navChildren.map((child) => (
             <Link
               key={child.id}
               href={`/category/${child.slug}`}
               className={
-                sub === child.slug
+                category.id === child.id || sub === child.slug
                   ? "rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-white"
-                  : "rounded-full border border-line px-3.5 py-1.5 text-xs font-semibold text-muted hover:border-brand hover:text-brand"
+                  : "rounded-full border border-line bg-canvas px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white"
               }
             >
               {tx(child.name)}

@@ -112,7 +112,7 @@ export function SiteFooter({ categories }: { categories: CategoryItem[] }) {
             </nav>
           </div>
 
-          <div className="mt-8 flex flex-wrap justify-between gap-2 border-t border-slate-800 pt-5 text-[0.84rem] text-slate-500">
+          <div className="mt-8 flex flex-col items-center justify-center gap-2 border-t border-slate-800 pt-5 text-center text-[0.84rem] text-slate-500 sm:flex-row sm:justify-between sm:text-left">
             <span>© {year} Meridian Press. {t.allRightsReserved}</span>
             <span>hello@meridian.press</span>
           </div>

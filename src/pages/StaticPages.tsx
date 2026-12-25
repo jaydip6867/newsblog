@@ -5,7 +5,6 @@ import { LegalPage } from "@/components/ui/LegalPage";
 import { StaticPage } from "@/components/ui/StaticPage";
 import { useCatalog } from "@/context/CatalogContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { getPublishedPostsFromCatalog } from "@/lib/catalog-helpers";
 import { formatDate } from "@/lib/content";
 import { Link } from "@/lib/next-compat";
 import { usePageSeo } from "@/lib/seo";
@@ -113,10 +112,10 @@ export function LegalRoutePage({ slug }: { slug: string; eyebrow?: string }) {
 }
 
 export function NotificationsPage() {
-  const { catalog, user } = useCatalog();
+  const { user } = useCatalog();
   usePageSeo({
     title: "Notifications",
-    description: "Latest published blogs and personal notifications on Meridian Press.",
+    description: "Personal notifications on Meridian Press.",
   });
   if (user) {
     return (
@@ -125,73 +124,22 @@ export function NotificationsPage() {
       </div>
     );
   }
-  const publicAlerts = (catalog?.notifications ?? []).filter((n) => n.audience === "all");
-  const alertHrefs = new Set(publicAlerts.map((n) => n.href));
-  const latest = catalog
-    ? getPublishedPostsFromCatalog(catalog)
-        .filter((post) => !alertHrefs.has(`/blog/${post.slug}`))
-        .slice(0, 6)
-    : [];
-  const fmt = (iso: string) =>
-    new Date(iso).toLocaleString(undefined, {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
 
   return (
-    <div className="shell py-8">
-      <div className="mx-auto max-w-3xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="eyebrow">Updates</p>
-            <h1 className="mt-1 font-serif text-3xl text-ink">Notifications</h1>
-            <p className="mt-1 text-sm text-muted">
-              Latest published blogs and updates. Sign in for your personal alerts.
-            </p>
-          </div>
+    <div className="shell py-12">
+      <div className="card mx-auto max-w-md p-8 text-center">
+        <p className="eyebrow">Account required</p>
+        <h1 className="mt-2 font-serif text-2xl text-ink">Sign in to view notifications</h1>
+        <p className="mt-2 text-sm text-muted">
+          Notifications are available only for signed-in writer and administrator accounts.
+        </p>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
           <Link href="/writer/login" className="btn btn-primary cursor-pointer text-xs">
-            Sign in
+            Writer login
           </Link>
-        </div>
-        <div className="card divide-y divide-line overflow-hidden">
-          {publicAlerts.map((alert) => (
-            <Link
-              key={alert.id}
-              href={alert.href}
-              className="block p-4 transition hover:bg-slate-50"
-            >
-              <div className="flex items-center gap-2 text-[11px] text-slate-500">
-                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                  New blog
-                </span>
-                <span>{fmt(alert.createdAt)}</span>
-              </div>
-              <p className="mt-1 text-sm font-semibold text-ink">{alert.title}</p>
-              <p className="mt-0.5 line-clamp-2 text-xs text-muted">{alert.description}</p>
-            </Link>
-          ))}
-          {latest.map((post) => (
-            <Link
-              key={post.id}
-              href={`/blog/${post.slug}`}
-              className="block p-4 transition hover:bg-slate-50"
-            >
-              <div className="flex items-center gap-2 text-[11px] text-slate-500">
-                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                  New article
-                </span>
-                <span>{fmt(post.publishedAt ?? post.updatedAt)}</span>
-              </div>
-              <p className="mt-1 text-sm font-semibold text-ink">{post.title}</p>
-              <p className="mt-0.5 line-clamp-2 text-xs text-muted">{post.excerpt}</p>
-            </Link>
-          ))}
-          {!publicAlerts.length && !latest.length ? (
-            <p className="p-8 text-center text-sm text-slate-500">No updates yet.</p>
-          ) : null}
+          <Link href="/admin/login" className="btn btn-secondary cursor-pointer text-xs">
+            Admin login
+          </Link>
         </div>
       </div>
     </div>

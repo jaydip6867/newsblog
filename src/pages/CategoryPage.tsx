@@ -84,7 +84,7 @@ export function CategoryPage() {
     <div className="shell py-8">
       <Breadcrumbs
         items={[
-          parent ? { label: tx(parent.name), href: `/category/${parent.slug}` } : { label: t.categories },
+          ...(parent ? [{ label: tx(parent.name), href: `/category/${parent.slug}` }] : []),
           { label: tx(category.name) },
         ]}
       />

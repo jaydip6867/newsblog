@@ -335,19 +335,21 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                 />
               </form>
 
-              <Link
-                href={notifHref}
-                className="relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-slate-600 transition hover:bg-slate-50 hover:text-brand sm:h-9 sm:w-9"
-                aria-label={unreadNotifCount > 0 ? `Notifications (${unreadNotifCount} unread)` : "Notifications"}
-                title="Notifications"
-              >
-                <Bell className="h-4 w-4" aria-hidden="true" />
-                {unreadNotifCount > 0 ? (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold text-white">
-                    {unreadNotifCount > 9 ? "9+" : unreadNotifCount}
-                  </span>
-                ) : null}
-              </Link>
+              {user ? (
+                <Link
+                  href={notifHref}
+                  className="relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-slate-600 transition hover:bg-slate-50 hover:text-brand sm:h-9 sm:w-9"
+                  aria-label={unreadNotifCount > 0 ? `Notifications (${unreadNotifCount} unread)` : "Notifications"}
+                  title="Notifications"
+                >
+                  <Bell className="h-4 w-4" aria-hidden="true" />
+                  {unreadNotifCount > 0 ? (
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold text-white">
+                      {unreadNotifCount > 9 ? "9+" : unreadNotifCount}
+                    </span>
+                  ) : null}
+                </Link>
+              ) : null}
 
               {!user ? (
                 <>

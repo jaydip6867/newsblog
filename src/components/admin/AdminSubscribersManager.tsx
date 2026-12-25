@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { KpiCard } from "./KpiCard";
+import { KpiCard } from "@/components/panel/KpiCard";
 
 type SubscriberItem = {
   id: number;

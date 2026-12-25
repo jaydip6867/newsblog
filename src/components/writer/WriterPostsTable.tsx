@@ -8,8 +8,8 @@ import { apiFetch } from "@/lib/api";
 import { formatDate } from "@/lib/content";
 import type { PostDetail } from "@/lib/types";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { DataTable, TableCell, TableHead, TableRow } from "./DataTable";
-import { Modal } from "./Modal";
+import { DataTable, TableCell, TableHead, TableRow } from "@/components/panel/DataTable";
+import { Modal } from "@/components/panel/Modal";
 
 export function WriterPostsTable({
   posts,

@@ -3,9 +3,9 @@ import { useLanguage } from "@/context/LanguageContext";
 import { formatDate } from "@/lib/content";
 import type { PageItem } from "@/lib/types";
 import { AdSlot } from "./AdSlot";
-import { ArticleBody } from "./ArticleBody";
-import { Breadcrumbs } from "./Breadcrumbs";
-import { TableOfContents } from "./TableOfContents";
+import { ArticleBody } from "@/components/blog/ArticleBody";
+import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { TableOfContents } from "@/components/blog/TableOfContents";
 
 export function StaticPage({
   page,

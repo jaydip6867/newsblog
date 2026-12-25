@@ -6,9 +6,9 @@ import { AuthForm } from "@/components/panel/AuthForm";
 import { KpiCard } from "@/components/panel/KpiCard";
 import { NotificationsView } from "@/components/panel/NotificationsView";
 import { PanelShell } from "@/components/panel/PanelShell";
-import { PostEditor } from "@/components/panel/PostEditor";
+import { PostEditor } from "@/components/writer/PostEditor";
 import { ProfileForm } from "@/components/panel/ProfileForm";
-import { WriterPostsTable } from "@/components/panel/WriterPostsTable";
+import { WriterPostsTable } from "@/components/writer/WriterPostsTable";
 import { useCatalog } from "@/context/CatalogContext";
 import { Link } from "@/lib/next-compat";
 

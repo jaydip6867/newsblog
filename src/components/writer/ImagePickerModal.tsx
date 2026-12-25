@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ImageOff, LoaderCircle, Search } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import type { MediaItem } from "@/lib/types";
-import { Modal } from "./Modal";
+import { Modal } from "@/components/panel/Modal";
 
 export type PickedImage = { src: string; alt: string; caption: string };
 

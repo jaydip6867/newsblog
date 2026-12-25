@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Clock, PenLine, Zap } from "lucide-react";
-import { BlogCard } from "@/components/ui/BlogCard";
+import { BlogCard } from "@/components/blog/BlogCard";
 import { useCatalog } from "@/context/CatalogContext";
 import { useLanguage } from "@/context/LanguageContext";
 import {

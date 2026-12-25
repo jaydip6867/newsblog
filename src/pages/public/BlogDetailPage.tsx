@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { AdSlot } from "@/components/ui/AdSlot";
-import { ArticleBody } from "@/components/ui/ArticleBody";
-import { AuthorBox } from "@/components/ui/AuthorBox";
-import { BlogCard } from "@/components/ui/BlogCard";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { Comments } from "@/components/ui/Comments";
-import { NewsletterForm } from "@/components/ui/NewsletterForm";
-import { ShareButtons } from "@/components/ui/ShareButtons";
-import { TableOfContents } from "@/components/ui/TableOfContents";
+import { ArticleBody } from "@/components/blog/ArticleBody";
+import { AuthorBox } from "@/components/blog/AuthorBox";
+import { BlogCard } from "@/components/blog/BlogCard";
+import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { Comments } from "@/components/blog/Comments";
+import { NewsletterForm } from "@/components/forms/NewsletterForm";
+import { ShareButtons } from "@/components/blog/ShareButtons";
+import { TableOfContents } from "@/components/blog/TableOfContents";
 import { useCatalog } from "@/context/CatalogContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { apiFetch } from "@/lib/api";
@@ -17,7 +17,7 @@ import { formatDate } from "@/lib/content";
 import { imageSize, responsiveImageProps } from "@/lib/image-dimensions";
 import { Link } from "@/lib/next-compat";
 import { usePageSeo } from "@/lib/seo";
-import { NotFoundPage } from "@/pages/StaticPages";
+import { NotFoundPage } from "@/pages/public/StaticPages";
 
 export function BlogDetailPage() {
   const { slug } = useParams();

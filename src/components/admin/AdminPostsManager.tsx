@@ -4,16 +4,16 @@ import { Link } from "@/lib/next-compat";
 import { useRouter } from "@/lib/next-compat";
 import { useMemo, useState } from "react";
 import { Check, CircleX, Eye, FilePenLine, LoaderCircle, Pencil, Search, Star, Trash } from "lucide-react";
-import { ArticleBody } from "@/components/ui/ArticleBody";
+import { ArticleBody } from "@/components/blog/ArticleBody";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useCatalog } from "@/context/CatalogContext";
 import { apiFetch } from "@/lib/api";
 import { formatDate, runSeoChecks } from "@/lib/content";
 import { cn } from "@/lib/cn";
 import type { PostDetail, PostStatus } from "@/lib/types";
-import { DataTable, TableCell, TableHead, TableRow } from "./DataTable";
-import { Modal } from "./Modal";
-import { SeoChecker } from "./SeoChecker";
+import { DataTable, TableCell, TableHead, TableRow } from "@/components/panel/DataTable";
+import { Modal } from "@/components/panel/Modal";
+import { SeoChecker } from "@/components/writer/SeoChecker";
 
 const TABS: { key: "all" | PostStatus; label: string }[] = [
   { key: "all", label: "All" },

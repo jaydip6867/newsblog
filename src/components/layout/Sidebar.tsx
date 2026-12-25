@@ -2,7 +2,7 @@
 import { useLanguage } from "@/context/LanguageContext";
 import { Link } from "@/lib/next-compat";
 import type { PostCard } from "@/lib/types";
-import { AdSlot } from "./AdSlot";
+import { AdSlot } from "@/components/ui/AdSlot";
 
 export function Sidebar({
   posts,

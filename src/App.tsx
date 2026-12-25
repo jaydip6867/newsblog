@@ -2,117 +2,117 @@ import { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { CatalogProvider } from "@/context/CatalogContext";
 import { LanguageProvider } from "@/context/LanguageContext";
-import { HomePage } from "@/pages/HomePage";
-import { SiteLayout } from "@/pages/SiteLayout";
+import { HomePage } from "@/pages/public/HomePage";
+import { SiteLayout } from "@/pages/public/SiteLayout";
 
 // Code-split every secondary, auth, writer, and admin route so initial homepage JS stays minimal
 const BlogDetailPage = lazy(() =>
-  import("@/pages/BlogDetailPage").then((m) => ({ default: m.BlogDetailPage })),
+  import("@/pages/public/BlogDetailPage").then((m) => ({ default: m.BlogDetailPage })),
 );
 const CategoryPage = lazy(() =>
-  import("@/pages/CategoryPage").then((m) => ({ default: m.CategoryPage })),
+  import("@/pages/public/CategoryPage").then((m) => ({ default: m.CategoryPage })),
 );
 const AuthorPage = lazy(() =>
-  import("@/pages/AuthorPage").then((m) => ({ default: m.AuthorPage })),
+  import("@/pages/public/AuthorPage").then((m) => ({ default: m.AuthorPage })),
 );
 const SearchPage = lazy(() =>
-  import("@/pages/SearchPage").then((m) => ({ default: m.SearchPage })),
+  import("@/pages/public/SearchPage").then((m) => ({ default: m.SearchPage })),
 );
 const AboutPage = lazy(() =>
-  import("@/pages/StaticPages").then((m) => ({ default: m.AboutPage })),
+  import("@/pages/public/StaticPages").then((m) => ({ default: m.AboutPage })),
 );
 const ContactPage = lazy(() =>
-  import("@/pages/StaticPages").then((m) => ({ default: m.ContactPage })),
+  import("@/pages/public/StaticPages").then((m) => ({ default: m.ContactPage })),
 );
 const LegalRoutePage = lazy(() =>
-  import("@/pages/StaticPages").then((m) => ({ default: m.LegalRoutePage })),
+  import("@/pages/public/StaticPages").then((m) => ({ default: m.LegalRoutePage })),
 );
 const NotificationsPage = lazy(() =>
-  import("@/pages/StaticPages").then((m) => ({ default: m.NotificationsPage })),
+  import("@/pages/public/StaticPages").then((m) => ({ default: m.NotificationsPage })),
 );
 const NotFoundPage = lazy(() =>
-  import("@/pages/StaticPages").then((m) => ({ default: m.NotFoundPage })),
+  import("@/pages/public/StaticPages").then((m) => ({ default: m.NotFoundPage })),
 );
 
 const ForgotPasswordPage = lazy(() =>
-  import("@/pages/PasswordResetPages").then((m) => ({ default: m.ForgotPasswordPage })),
+  import("@/pages/auth/PasswordResetPages").then((m) => ({ default: m.ForgotPasswordPage })),
 );
 const ResetPasswordPage = lazy(() =>
-  import("@/pages/PasswordResetPages").then((m) => ({ default: m.ResetPasswordPage })),
+  import("@/pages/auth/PasswordResetPages").then((m) => ({ default: m.ResetPasswordPage })),
 );
 const VerifyEmailPage = lazy(() =>
-  import("@/pages/VerifyEmailPage").then((m) => ({ default: m.VerifyEmailPage })),
+  import("@/pages/auth/VerifyEmailPage").then((m) => ({ default: m.VerifyEmailPage })),
 );
 
 const WriterLoginPage = lazy(() =>
-  import("@/pages/WriterPages").then((m) => ({ default: m.WriterLoginPage })),
+  import("@/pages/writer/WriterPages").then((m) => ({ default: m.WriterLoginPage })),
 );
 const WriterSignupPage = lazy(() =>
-  import("@/pages/WriterPages").then((m) => ({ default: m.WriterSignupPage })),
+  import("@/pages/writer/WriterPages").then((m) => ({ default: m.WriterSignupPage })),
 );
 const WriterLayout = lazy(() =>
-  import("@/pages/WriterPages").then((m) => ({ default: m.WriterLayout })),
+  import("@/pages/writer/WriterPages").then((m) => ({ default: m.WriterLayout })),
 );
 const WriterDashboardPage = lazy(() =>
-  import("@/pages/WriterPages").then((m) => ({ default: m.WriterDashboardPage })),
+  import("@/pages/writer/WriterPages").then((m) => ({ default: m.WriterDashboardPage })),
 );
 const WriterPostsPage = lazy(() =>
-  import("@/pages/WriterPages").then((m) => ({ default: m.WriterPostsPage })),
+  import("@/pages/writer/WriterPages").then((m) => ({ default: m.WriterPostsPage })),
 );
 const WriterEditorPage = lazy(() =>
-  import("@/pages/WriterPages").then((m) => ({ default: m.WriterEditorPage })),
+  import("@/pages/writer/WriterPages").then((m) => ({ default: m.WriterEditorPage })),
 );
 const WriterMediaPage = lazy(() =>
-  import("@/pages/WriterPages").then((m) => ({ default: m.WriterMediaPage })),
+  import("@/pages/writer/WriterPages").then((m) => ({ default: m.WriterMediaPage })),
 );
 const WriterNotificationsPage = lazy(() =>
-  import("@/pages/WriterPages").then((m) => ({ default: m.WriterNotificationsPage })),
+  import("@/pages/writer/WriterPages").then((m) => ({ default: m.WriterNotificationsPage })),
 );
 const WriterProfilePage = lazy(() =>
-  import("@/pages/WriterPages").then((m) => ({ default: m.WriterProfilePage })),
+  import("@/pages/writer/WriterPages").then((m) => ({ default: m.WriterProfilePage })),
 );
 
 const AdminLoginPage = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminLoginPage })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminLoginPage })),
 );
 const AdminLayout = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminLayout })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminLayout })),
 );
 const AdminDashboardPage = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminDashboardPage })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminDashboardPage })),
 );
 const AdminPostsPage = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminPostsPage })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminPostsPage })),
 );
 const AdminCurationPage = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminCurationPage })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminCurationPage })),
 );
 const AdminCategoriesPage = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminCategoriesPage })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminCategoriesPage })),
 );
 const AdminUsersPage = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminUsersPage })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminUsersPage })),
 );
 const AdminMediaPage = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminMediaPage })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminMediaPage })),
 );
 const AdminMessagesPage = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminMessagesPage })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminMessagesPage })),
 );
 const AdminSubscribersPage = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminSubscribersPage })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminSubscribersPage })),
 );
 const AdminActivityPage = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminActivityPage })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminActivityPage })),
 );
 const AdminNotificationsPage = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminNotificationsPage })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminNotificationsPage })),
 );
 const AdminPagesPage = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminPagesPage })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminPagesPage })),
 );
 const AdminSettingsPage = lazy(() =>
-  import("@/pages/AdminPages").then((m) => ({ default: m.AdminSettingsPage })),
+  import("@/pages/admin/AdminPages").then((m) => ({ default: m.AdminSettingsPage })),
 );
 
 function RouteFallback() {

@@ -3,11 +3,11 @@
 import { useRouter } from "@/lib/next-compat";
 import { useState } from "react";
 import { Eye, LoaderCircle, Save } from "lucide-react";
-import { ArticleBody } from "@/components/ui/ArticleBody";
+import { ArticleBody } from "@/components/blog/ArticleBody";
 import { apiFetch } from "@/lib/api";
 import { blocksToMarkdown, formatDate, markdownToBlocks } from "@/lib/content";
 import type { PageItem } from "@/lib/types";
-import { Modal } from "./Modal";
+import { Modal } from "@/components/panel/Modal";
 
 export function AdminPagesManager({ pages }: { pages: PageItem[] }) {
   const router = useRouter();

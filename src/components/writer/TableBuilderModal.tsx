@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Plus, Table as TableIcon, Trash } from "lucide-react";
-import { Modal } from "./Modal";
+import { Modal } from "@/components/panel/Modal";
 
 const DEFAULT_HEAD = ["Feature", "Option A", "Option B"];
 const DEFAULT_ROWS = [

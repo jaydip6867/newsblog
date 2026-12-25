@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
-import { BlogCard } from "@/components/ui/BlogCard";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { Sidebar } from "@/components/ui/Sidebar";
+import { BlogCard } from "@/components/blog/BlogCard";
+import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { Sidebar } from "@/components/layout/Sidebar";
 import { useCatalog } from "@/context/CatalogContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { parseSiteCuration, resolveCategoryPosts } from "@/lib/curation";
@@ -13,7 +13,7 @@ import {
 } from "@/lib/catalog-helpers";
 import { Link } from "@/lib/next-compat";
 import { usePageSeo } from "@/lib/seo";
-import { NotFoundPage } from "@/pages/StaticPages";
+import { NotFoundPage } from "@/pages/public/StaticPages";
 
 export function CategoryPage() {
   const { slug = "" } = useParams();

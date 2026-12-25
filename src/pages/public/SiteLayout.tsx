@@ -1,7 +1,7 @@
 import { Outlet } from "react-router-dom";
 import { AdSlot } from "@/components/ui/AdSlot";
-import { SiteFooter } from "@/components/ui/SiteFooter";
-import { SiteHeader } from "@/components/ui/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import { useCatalog } from "@/context/CatalogContext";
 import { getPublishedPostsFromCatalog } from "@/lib/catalog-helpers";
 

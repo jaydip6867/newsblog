@@ -15,7 +15,7 @@ import {
   Upload,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
-import { ArticleBody } from "@/components/ui/ArticleBody";
+import { ArticleBody } from "@/components/blog/ArticleBody";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
   markdownToBlocks,
@@ -25,11 +25,11 @@ import {
   wordCount,
 } from "@/lib/content";
 import type { CategoryItem, MediaItem, PostDetail, TagItem } from "@/lib/types";
-import { ImagePickerModal } from "./ImagePickerModal";
-import { RichTextToolbar, type EditorAction } from "./RichTextToolbar";
-import { SeoChecker } from "./SeoChecker";
-import { TableBuilderModal } from "./TableBuilderModal";
-import { Modal } from "./Modal";
+import { ImagePickerModal } from "@/components/writer/ImagePickerModal";
+import { RichTextToolbar, type EditorAction } from "@/components/writer/RichTextToolbar";
+import { SeoChecker } from "@/components/writer/SeoChecker";
+import { TableBuilderModal } from "@/components/writer/TableBuilderModal";
+import { Modal } from "@/components/panel/Modal";
 
 type Props = {
   post: PostDetail | null;

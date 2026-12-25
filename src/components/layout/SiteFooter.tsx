@@ -1,7 +1,7 @@
 import { Link } from "@/lib/next-compat";
 import { useLanguage } from "@/context/LanguageContext";
 import type { CategoryItem } from "@/lib/types";
-import { AdSlot } from "./AdSlot";
+import { AdSlot } from "@/components/ui/AdSlot";
 
 export function SiteFooter({ categories }: { categories: CategoryItem[] }) {
   const { t, tx } = useLanguage();

@@ -6,7 +6,7 @@ import { FolderTree, LoaderCircle, Pencil, Plus, Tag, Trash } from "lucide-react
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import type { CategoryItem, PostDetail, TagItem } from "@/lib/types";
-import { Modal } from "./Modal";
+import { Modal } from "@/components/panel/Modal";
 
 type CategoryForm = { id?: number; name: string; description: string; parentId: number | null };
 

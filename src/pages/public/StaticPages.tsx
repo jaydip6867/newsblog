@@ -1,6 +1,6 @@
 import { NotificationsView } from "@/components/panel/NotificationsView";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { ContactForm } from "@/components/ui/ContactForm";
+import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { ContactForm } from "@/components/forms/ContactForm";
 import { LegalPage } from "@/components/ui/LegalPage";
 import { StaticPage } from "@/components/ui/StaticPage";
 import { useCatalog } from "@/context/CatalogContext";

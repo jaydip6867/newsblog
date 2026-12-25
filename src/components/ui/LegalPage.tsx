@@ -1,5 +1,5 @@
 import { useCatalog } from "@/context/CatalogContext";
-import { NotFoundPage } from "@/pages/StaticPages";
+import { NotFoundPage } from "@/pages/public/StaticPages";
 import { StaticPage } from "./StaticPage";
 
 export function LegalPage({ slug }: { slug: string }) {

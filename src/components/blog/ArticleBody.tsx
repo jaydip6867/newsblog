@@ -1,8 +1,8 @@
 import type { Block } from "@/lib/content";
 import { assignHeadingIds } from "@/lib/content";
 import { imageSize, responsiveImageProps } from "@/lib/image-dimensions";
-import { AdSlot } from "./AdSlot";
-import { RichText } from "./RichText";
+import { AdSlot } from "@/components/ui/AdSlot";
+import { RichText } from "@/components/blog/RichText";
 
 type ListNode = {
   text: string;

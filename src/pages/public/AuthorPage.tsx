@@ -1,14 +1,14 @@
 import { useParams } from "react-router-dom";
 import { AtSign, ExternalLink, Globe } from "lucide-react";
 import { AdSlot } from "@/components/ui/AdSlot";
-import { BlogCard } from "@/components/ui/BlogCard";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { BlogCard } from "@/components/blog/BlogCard";
+import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { useCatalog } from "@/context/CatalogContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { getAuthorByUsernameFromCatalog, getPublishedPostsFromCatalog } from "@/lib/catalog-helpers";
 import { Link } from "@/lib/next-compat";
 import { usePageSeo } from "@/lib/seo";
-import { NotFoundPage } from "@/pages/StaticPages";
+import { NotFoundPage } from "@/pages/public/StaticPages";
 
 export function AuthorPage() {
   const { username = "" } = useParams();

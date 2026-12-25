@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { FileText, Search, Sparkles } from "lucide-react";
-import { BlogCard } from "@/components/ui/BlogCard";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { BlogCard } from "@/components/blog/BlogCard";
+import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { useCatalog } from "@/context/CatalogContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { getPublishedPostsFromCatalog } from "@/lib/catalog-helpers";

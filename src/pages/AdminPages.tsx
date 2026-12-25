@@ -9,6 +9,7 @@ import { AdminMessagesInbox } from "@/components/panel/AdminMessagesInbox";
 import { AdminPagesManager } from "@/components/panel/AdminPagesManager";
 import { AdminPostsManager } from "@/components/panel/AdminPostsManager";
 import { AdminSettingsManager } from "@/components/panel/AdminSettingsManager";
+import { AdminSubscribersManager } from "@/components/panel/AdminSubscribersManager";
 import { AdminUsersManager } from "@/components/panel/AdminUsersManager";
 import { AuthForm } from "@/components/panel/AuthForm";
 import { KpiCard } from "@/components/panel/KpiCard";
@@ -139,6 +140,10 @@ export function AdminMessagesPage() {
 
 export function AdminActivityPage() {
   return <AdminActivityLog />;
+}
+
+export function AdminSubscribersPage() {
+  return <AdminSubscribersManager />;
 }
 
 export function AdminPagesPage() {

@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   LayoutTemplate,
   LogOut,
+  Mail,
   Menu,
   Newspaper,
   Settings,
@@ -49,6 +50,7 @@ const NAV: Record<"admin" | "writer", NavEntry[]> = {
     { label: "SEO & AdSense", href: "/admin/settings", icon: Settings },
     { label: "Media library", href: "/admin/media", icon: Image },
     { label: "Messages", href: "/admin/messages", icon: Inbox },
+    { label: "Subscribers", href: "/admin/subscribers", icon: Mail },
     { label: "Activity log", href: "/admin/activity", icon: Activity },
   ],
 };

@@ -15,6 +15,7 @@ import {
   AdminPagesPage,
   AdminPostsPage,
   AdminSettingsPage,
+  AdminSubscribersPage,
   AdminUsersPage,
 } from "@/pages/AdminPages";
 import { AuthorPage } from "@/pages/AuthorPage";
@@ -110,6 +111,7 @@ export function App() {
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="media" element={<AdminMediaPage />} />
             <Route path="messages" element={<AdminMessagesPage />} />
+            <Route path="subscribers" element={<AdminSubscribersPage />} />
             <Route path="activity" element={<AdminActivityPage />} />
             <Route path="notifications" element={<AdminNotificationsPage />} />
             <Route path="pages" element={<AdminPagesPage />} />

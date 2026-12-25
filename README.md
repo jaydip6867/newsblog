@@ -9,7 +9,7 @@ React 19 + Vite 8 + Tailwind CSS v4 SPA deployed on Vercel.
 - `pages/admin/` — Admin panel routes.
 - `components/layout/` — Header, footer, sidebar, breadcrumbs.
 - `components/blog/` — Blog cards, article body, author box, comments, rich text, share buttons, TOC.
-- `components/forms/` — Contact, newsletter, and search forms.
+- `components/forms/` — Contact and newsletter forms.
 - `components/ui/` — Shared UI primitives and static/legal templates.
 - `components/panel/` — Shared Admin/Writer panel shell, auth form, modals, KPIs, data table, profile, notifications, media library.
 - `components/writer/` — Article editor, rich-text toolbar, SEO checker, table builder, image picker, writer posts table.

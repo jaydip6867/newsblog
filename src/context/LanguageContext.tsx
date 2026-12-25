@@ -488,6 +488,20 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    // Lazy-load Devanagari / Gujarati webfonts only when the user switches language
+    if (lang === "hi" || lang === "gu") {
+      const id = `meridian-font-${lang}`;
+      if (!document.getElementById(id)) {
+        const link = document.createElement("link");
+        link.id = id;
+        link.rel = "stylesheet";
+        link.href =
+          lang === "hi"
+            ? "https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap"
+            : "https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600&display=swap";
+        document.head.appendChild(link);
+      }
+    }
   }, [lang]);
 
   const setLang = useCallback((code: LangCode) => {

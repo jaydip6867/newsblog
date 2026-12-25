@@ -1,0 +1,17 @@
+# Meridian Press
+
+> An independent editorial publication covering technology, personal thoughts, lifestyle, and business.
+
+## Primary Sections
+- [Home](https://newsblog-beta.vercel.app/)
+- [Technology](https://newsblog-beta.vercel.app/category/technology)
+- [Personal Thoughts](https://newsblog-beta.vercel.app/category/personal-thoughts)
+- [Lifestyle](https://newsblog-beta.vercel.app/category/lifestyle)
+- [Business](https://newsblog-beta.vercel.app/category/business)
+- [Search Archive](https://newsblog-beta.vercel.app/search)
+- [About](https://newsblog-beta.vercel.app/about)
+- [Contact](https://newsblog-beta.vercel.app/contact)
+
+## Discovery
+- [XML Sitemap](https://newsblog-beta.vercel.app/sitemap.xml)
+- [Robots](https://newsblog-beta.vercel.app/robots.txt)

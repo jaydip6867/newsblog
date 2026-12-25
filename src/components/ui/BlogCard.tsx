@@ -73,8 +73,8 @@ export function BlogCard({
             <img
               src={post.image}
               alt={post.imageAlt ?? post.title}
-              width={size?.width}
-              height={size?.height}
+              width={size?.width ?? 64}
+              height={size?.height ?? 64}
               loading="lazy"
               className="h-16 w-16 rounded-lg object-cover transition-transform duration-300 hover:scale-105"
             />
@@ -107,8 +107,8 @@ export function BlogCard({
             <img
               src={post.image}
               alt={post.imageAlt ?? post.title}
-              width={size?.width}
-              height={size?.height}
+              width={size?.width ?? 800}
+              height={size?.height ?? 600}
               loading="lazy"
               className="aspect-[16/10] w-full object-cover transition-transform duration-300 hover:scale-105 sm:aspect-[4/3]"
             />
@@ -141,8 +141,8 @@ export function BlogCard({
               isHero ? "(max-width: 1024px) 100vw, 760px" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px",
             )}
             alt={post.imageAlt ?? post.title}
-            width={size?.width}
-            height={size?.height}
+            width={size?.width ?? 1200}
+            height={size?.height ?? 675}
             loading={isHero ? "eager" : "lazy"}
             decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"

@@ -474,6 +474,8 @@ export function SiteHeader({ parents, childrenByParent, user, latestBrief }: Hea
                     <img
                       src={user.avatar ?? "/images/author-elena.webp"}
                       alt={user.name}
+                      width={36}
+                      height={36}
                       className="h-full w-full object-cover"
                     />
                   </button>

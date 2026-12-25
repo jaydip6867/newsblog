@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LoaderCircle, Search } from "lucide-react";
+import { ImageOff, LoaderCircle, Search } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import type { MediaItem } from "@/lib/types";
 import { Modal } from "./Modal";
@@ -27,6 +27,7 @@ export function ImagePickerModal({
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [brokenIds, setBrokenIds] = useState<Set<number>>(() => new Set());
 
   useEffect(() => {
     if (!open) {
@@ -145,8 +146,28 @@ export function ImagePickerModal({
                   : "overflow-hidden rounded-lg border border-line hover:border-slate-400"
               }
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image.url} alt="" className="h-24 w-full object-cover" loading="lazy" />
+              {brokenIds.has(image.id) ? (
+                <div className="flex h-24 w-full flex-col items-center justify-center gap-1 bg-slate-100 text-[10px] text-slate-400">
+                  <ImageOff className="h-4 w-4" aria-hidden="true" />
+                  <span>Missing</span>
+                </div>
+              ) : (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={image.url}
+                  alt=""
+                  onError={() =>
+                    setBrokenIds((prev) => {
+                      if (prev.has(image.id)) return prev;
+                      const next = new Set(prev);
+                      next.add(image.id);
+                      return next;
+                    })
+                  }
+                  className="h-24 w-full object-cover"
+                  loading="lazy"
+                />
+              )}
             </button>
           ))}
           {!filtered.length ? (

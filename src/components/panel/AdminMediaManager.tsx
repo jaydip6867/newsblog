@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import {
   Check,
+  ImageOff,
   ImagePlus,
   LoaderCircle,
   Pencil,
@@ -39,6 +40,7 @@ export function AdminMediaManager({ media }: { media: MediaItem[] }) {
   const [busy, setBusy] = useState(false);
   const [togglingId, setTogglingId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [brokenIds, setBrokenIds] = useState<Set<number>>(() => new Set());
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -311,15 +313,33 @@ export function AdminMediaManager({ media }: { media: MediaItem[] }) {
               className={cn("card overflow-hidden transition", !active && "opacity-75")}
             >
               <div className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.url}
-                  alt={item.alt}
-                  width={item.width}
-                  height={item.height}
-                  loading="lazy"
-                  className={cn("aspect-[4/3] w-full object-cover", !active && "grayscale-[40%]")}
-                />
+                {brokenIds.has(item.id) ? (
+                  <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1.5 bg-slate-100 px-3 text-center text-slate-500">
+                    <ImageOff className="h-6 w-6 text-slate-400" aria-hidden="true" />
+                    <span className="text-[11px] font-semibold text-slate-600">Image file missing</span>
+                    <span className="text-[10px] leading-tight text-slate-400">
+                      Re-upload or delete this item
+                    </span>
+                  </div>
+                ) : (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={item.url}
+                    alt={item.alt}
+                    width={item.width}
+                    height={item.height}
+                    loading="lazy"
+                    onError={() =>
+                      setBrokenIds((prev) => {
+                        if (prev.has(item.id)) return prev;
+                        const next = new Set(prev);
+                        next.add(item.id);
+                        return next;
+                      })
+                    }
+                    className={cn("aspect-[4/3] w-full object-cover", !active && "grayscale-[40%]")}
+                  />
+                )}
                 <span className="absolute left-2 top-2 rounded bg-slate-900/80 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
                   {item.format}
                 </span>
@@ -552,12 +572,27 @@ export function AdminMediaManager({ media }: { media: MediaItem[] }) {
         <form onSubmit={saveEdit} className="space-y-3">
           {editing ? (
             <div className="overflow-hidden rounded-xl border border-line bg-slate-50">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={editing.url}
-                alt={editing.alt || "Preview"}
-                className="h-40 w-full object-cover"
-              />
+              {brokenIds.has(editing.id) ? (
+                <div className="flex h-40 w-full flex-col items-center justify-center gap-1 bg-slate-100 text-slate-500">
+                  <ImageOff className="h-6 w-6 text-slate-400" aria-hidden="true" />
+                  <span className="text-xs font-medium">Image file missing</span>
+                </div>
+              ) : (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={editing.url}
+                  alt={editing.alt || "Preview"}
+                  onError={() =>
+                    setBrokenIds((prev) => {
+                      if (prev.has(editing.id)) return prev;
+                      const next = new Set(prev);
+                      next.add(editing.id);
+                      return next;
+                    })
+                  }
+                  className="h-40 w-full object-cover"
+                />
+              )}
             </div>
           ) : null}
           <div>
